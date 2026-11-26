@@ -1,0 +1,118 @@
+/*
+  Light / dark colors for the index, me and me/* pages.
+  Dark is the normal look. js/darkmode.js adds .light-theme to <body> to switch.
+  Load this after basic.css so the fixed buttons pick up the theme.
+*/
+
+:root {
+  --kz-blue: #56ccff;
+  --kz-blue-hover: #34a6d6;
+  --apple-white: #f5f5f7; /* main text */
+  --gray: #a3a3a3; /* secondary text */
+  --muted: #888888; /* bio and quiet links */
+
+  --bg: #171717;
+  --card-gray: #292929;
+  --card-translucent: rgba(41, 41, 41, 0.75);
+  --card-hover-gray: #1d1d1d;
+  --card-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  --edge: #424242; /* card and button borders */
+  --edge-hover: #303030;
+  --head-bg: #424242;
+  --head-txt: #fbfbfb;
+  --sep: #303030; /* lines between items */
+  --head-shadow: 0 3px 8px rgba(0, 0, 0, 0.35); /* the card clips it, so it shows only under the header */
+  --btn-shadow: 0 3px 7px rgba(0, 0, 0, 0.8);
+  --btn-hover-shadow: 0 3px 14px rgba(0, 0, 0, 0.2);
+  --sel-txt: #000000;
+  --sel-bg: #f4f4f4;
+
+  --btn-border-color: #424242;
+  --btn-border-hover-color: #303030;
+  --ttt-bg-color: rgba(41, 41, 41, 0.5);
+  --ttt-hover-bg-color: rgba(255, 255, 255, 0.125);
+  --ttt-shadow: 0 2px 7px rgba(0, 0, 0, 0.6);
+  --ttt-hover-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  --swmode-shadow: 0 2px 7px rgba(0, 0, 0, 0.6);
+  --swmode-hover-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  --icon-rotation: 0deg;
+}
+
+.light-theme {
+  --kz-blue: #0b84b8;
+  --kz-blue-hover: #066994;
+  --apple-white: #000000;
+  --gray: #666666;
+  --muted: #666666;
+
+  --bg: #f4f4f4;
+  --card-gray: #fafafa;
+  --card-translucent: rgba(250, 250, 250, 0.9);
+  --card-hover-gray: #ebebeb;
+  --card-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  --edge: #d0d0d0;
+  --edge-hover: #b0b0b0;
+  --head-bg: #fafafa;
+  --head-txt: #000000;
+  --sep: #d8d8d8;
+  --head-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+  --btn-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  --btn-hover-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  --sel-txt: #f4f4f4;
+  --sel-bg: #111111;
+
+  --btn-border-color: #b8b8b8;
+  --btn-border-hover-color: #888888;
+  --ttt-bg-color: rgba(255, 255, 255, 0.25);
+  --ttt-hover-bg-color: rgba(188, 188, 188, 0.25);
+  --ttt-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  --ttt-hover-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  --swmode-shadow: 0 -1px 4px rgba(0, 0, 0, 0.15); /* the switch is turned 180deg in light mode, so -y lands below */
+  --swmode-hover-shadow: 0 -2px 6px rgba(0, 0, 0, 0.2);
+  --icon-rotation: 180deg;
+}
+
+body {
+  background-color: var(--bg);
+  transition: background-color 300ms;
+}
+::selection {
+  color: var(--sel-txt);
+  background: var(--sel-bg);
+}
+
+/* ---------- fixed buttons from basic.css (light mode only, dark stays as basic.css) ---------- */
+
+.light-theme .swmode.fa-solid {
+  rotate: var(--icon-rotation);
+}
+.light-theme .ttt,
+.light-theme .swmode,
+.light-theme .lang-th,
+.light-theme .lang-en {
+  background-color: var(--ttt-bg-color);
+}
+.light-theme .ttt,
+.light-theme .lang-th,
+.light-theme .lang-en {
+  box-shadow: var(--ttt-shadow);
+}
+.light-theme .swmode {
+  box-shadow: var(--swmode-shadow);
+}
+.light-theme .ttt:hover,
+.light-theme .lang-th:hover,
+.light-theme .lang-en:hover {
+  background-color: var(--ttt-hover-bg-color);
+  box-shadow: var(--ttt-hover-shadow);
+}
+.light-theme .swmode:hover {
+  background-color: var(--ttt-hover-bg-color);
+  box-shadow: var(--swmode-hover-shadow);
+}
+.light-theme .ttt:hover.fa-solid,
+.light-theme .swmode:hover.fa-solid,
+.light-theme .lang-th:hover,
+.light-theme .lang-en:hover {
+  color: var(--apple-white);
+}

@@ -1,18 +1,12 @@
-:root {
-  --kz-blue: #56ccff;
-  --apple-white: #f5f5f7;
-  --gray: #a3a3a3;
-  --card-gray: #292929;
-  --card-hover-gray: #1d1d1d;
-  --font: Inter, Arial, sans-serif;
+:root {  --font: Inter, Arial, sans-serif;
   --font-ui: -apple-system, BlinkMacSystemFont, Inter, Arial, sans-serif;
 }
 
 /* ---------- base ---------- */
 
 ::selection {
-  color: #000000;
-  background: #f4f4f4;
+  color: var(--sel-txt);
+  background: var(--sel-bg);
 }
 html {
   scroll-behavior: smooth;
@@ -27,11 +21,11 @@ html {
   background: var(--kz-blue);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #34a6d6;
+  background: var(--kz-blue-hover);
 }
 body {
   margin: 0;
-  background: #171717;
+  background: var(--bg);
   font-family: var(--font);
   color: var(--apple-white);
 }
@@ -61,19 +55,19 @@ footer {
 }
 .btn {
   padding: 10px 16px;
-  border: 2px solid #424242;
+  border: 2px solid var(--edge);
   border-radius: 24px;
   font-size: 16px;
   font-weight: bold;
   text-align: center;
   background-color: var(--card-gray);
-  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.8);
+  box-shadow: var(--btn-shadow);
 }
 .btn:hover {
   color: var(--gray);
   background-color: var(--card-hover-gray);
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.2);
-  border-color: #303030;
+  box-shadow: var(--btn-hover-shadow);
+  border-color: var(--edge-hover);
 }
 .btn > i {
   margin-right: 8px;
@@ -89,7 +83,7 @@ footer {
 .sns-button > a {
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: #404040;
+  text-decoration-color: var(--edge);
 }
 .sns-button > a > i {
   font-size: 16px;
@@ -111,15 +105,16 @@ footer {
   max-width: calc(100vw - 20px);
   margin: 0 8px 20px;
   background-color: var(--card-gray);
-  border: 2px solid #424242;
+  border: 2px solid var(--edge);
   border-radius: 16px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--card-shadow);
+  overflow: hidden; /* clips the header shadow to the card */
 }
 .card-head {
   padding: 18px 0;
-  background-color: #424242;
+  background-color: var(--head-bg);
   border-radius: 14px 14px 0 0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--head-shadow);
 }
 .card-title {
   margin: 0 0 0 18px;
@@ -160,11 +155,11 @@ footer {
   margin-left: 20px;
   font-size: 16px;
   line-height: 24px;
-  color: #888888;
+  color: var(--muted);
 }
 .data-link-888888:link,
 .data-link-888888:visited {
-  color: #888888;
+  color: var(--muted);
   text-decoration: none;
   transition: 200ms;
 }
@@ -183,7 +178,7 @@ footer {
   transition: all 200ms;
 }
 .item + .item {
-  border-top: 2px solid #303030;
+  border-top: 2px solid var(--sep);
 }
 .item:last-child {
   border-radius: 0 0 16px 16px;
