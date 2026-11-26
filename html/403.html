@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -158,7 +158,9 @@
         border-radius: 24px;
         font-size: 16px;
         text-decoration: none;
-        transition: color, background-color 100ms;
+        transition:
+          color,
+          background-color 100ms;
         text-align: center;
         margin-bottom: 10px;
         font-family: Inter, Arial, sans-serif;
@@ -252,7 +254,7 @@
     <div class="maing">
       <div>
         <div class="big403">👀</div>
-        <div class="main403">
+        <div id="splash" class="main403">
           what are you trying to do? this area is forbidden!
         </div>
         <div class="sub403">403 - forbidden</div>
@@ -284,5 +286,34 @@
         </div>
       </div>
     </footer>
+    <script>
+      // A different message each time. Add or change lines here; the text already in the
+      // page stays as the fallback if JavaScript is off.
+      const messages = [
+        "what are you trying to do? this area is forbidden!",
+        "nice try, but this door stays locked",
+        "you need a key to enter, but the only one is mine",
+        "restricted area. nothing to see here (really)",
+        "this is a no-entry zone. turn back now",
+        "the guard dog says you shall not pass",
+        "access denied. the secrets stay secret",
+        "whatever you were looking for, it's not for you",
+      ];
+
+      const splash = document.getElementById("splash");
+      let last = null;
+      try {
+        last = localStorage.getItem("last403");
+      } catch (e) {}
+
+      // Pick at random, but never the same line twice in a row.
+      const options = messages.filter((m) => m !== last);
+      const pick = options[Math.floor(Math.random() * options.length)];
+      splash.textContent = pick;
+
+      try {
+        localStorage.setItem("last403", pick);
+      } catch (e) {}
+    </script>
   </body>
 </html>

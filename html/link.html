@@ -85,296 +85,174 @@
     />
     <meta name="theme-color" content="#111111" />
     <title>Link Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="../css/link.css" />
     <link rel="stylesheet" href="../css/footer.css" />
     <script
       src="https://kit.fontawesome.com/d68c00e31a.js"
       crossorigin="anonymous"
     ></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <script>
-      function copyToClipboard(element) {
-        var $temp = $("<input>");
-        $("body").append($temp);
-        $temp.val($(element).text().trim()).select();
-        document.execCommand("copy");
-        $temp.remove();
-      }
-    </script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
   </head>
-  <body style="margin: 0px; background-color: #111111">
-    <div class="g-header">
-      <img class="header" src="../img/elements/link.webp" />
-    </div>
-    <div class="g-title">
-      <span class="title"
-        >Link Center<br />
-        รวบรวมลิงก์ที่ฝากไว้ทั้งหมด
-      </span>
-    </div>
-    <div class="table">
-      <div class="g-table">
-        <div class="table-head">
-          <div class="table-name">All of the links ever hosted before</div>
-          <div class="table-desc">
-            If you wanna put a link in the table, please contact admin
-          </div>
+  <body data-api="/api/links.php">
+    <img class="banner" src="../img/elements/link.webp" alt="" />
+    <h1 class="page-title">
+      Link Center
+      <span class="page-subtitle">รวบรวมลิงก์ที่ฝากไว้ทั้งหมด</span>
+    </h1>
+    <nav class="menu-button">
+      <a class="btn" href="https://812003.xyz"
+        ><i class="fa-solid fa-house"></i> Home Page</a
+      >
+      <button class="btn" id="admin-toggle" type="button">
+        <i class="fa-solid fa-lock"></i> <span>Admin</span>
+      </button>
+    </nav>
+
+    <section class="center-card" id="login-card" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Admin login</h2>
         </div>
-        <div>
-          <div class="link-slot-odd">
-            <div class="link-name">
-              html
-              <div class="l-kz">kritzy_8</div>
-            </div>
-            <div class="g-link-info">
-              <div id="html" class="link-info vertical-scroll">
-                https://drive.google.com/drive/folders/1Ib1fRz0eThXV20uQCbQZfX8-oT6qnflY?usp=sharing
-              </div>
-              <div class="link-button">
-                <span onclick="copyToClipboard('#html')">
-                  <i class="fa-solid fa-copy"></i>
-                </span>
-                <a
-                  href="https://drive.google.com/drive/folders/1Ib1fRz0eThXV20uQCbQZfX8-oT6qnflY?usp=sharing"
-                  target="_blank"
-                  ><i class="fa-solid fa-arrow-up-right-from-square"></i
-                ></a>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="link-slot-even">
-            <span class="link-name"
-              >SSS2024 soundtrack
-              <div class="l-smd">SMD</div></span
-            >
-            <div class="g-link-info">
-              <span id="SSS2024soundtrack" class="link-info vertical-scroll">
-                https://youtu.be/4c4NDi25h0w
-              </span>
-              <div class="link-button">
-                <span onclick="copyToClipboard('#SSS2024soundtrack')">
-                  <i class="fa-solid fa-copy"></i>
-                </span>
-                <a
-                  class="link-open"
-                  href="https://youtu.be/4c4NDi25h0w"
-                  target="_blank"
-                  ><i class="fa-solid fa-arrow-up-right-from-square"></i
-                ></a>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="link-slot-odd">
-            <span class="link-name"
-              >SSS2023 soundtrack
-              <div class="l-smd">SMD</div></span
-            >
-            <div class="g-link-info">
-              <span id="SSS2023soundtrack" class="link-info vertical-scroll">
-                https://youtu.be/_r7c69WlzEU
-              </span>
-              <div class="link-button">
-                <span onclick="copyToClipboard('#SSS2023soundtrack')">
-                  <i class="fa-solid fa-copy"></i>
-                </span>
-                <a
-                  class="link-open"
-                  href="https://youtu.be/_r7c69WlzEU"
-                  target="_blank"
-                  ><i class="fa-solid fa-arrow-up-right-from-square"></i
-                ></a>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="link-slot-even">
-            <span class="link-name"
-              >SSS2022 soundtrack
-              <div class="l-smd">SMD</div></span
-            >
-            <div class="g-link-info">
-              <span id="SSS2022soundtrack" class="link-info vertical-scroll">
-                https://youtu.be/a0Cota5dno0
-              </span>
-              <div class="link-button">
-                <span onclick="copyToClipboard('#SSS2022soundtrack')">
-                  <i class="fa-solid fa-copy"></i>
-                </span>
-                <a
-                  class="link-open"
-                  href="https://youtu.be/a0Cota5dno0"
-                  target="_blank"
-                  ><i class="fa-solid fa-arrow-up-right-from-square"></i
-                ></a>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="link-slot-odd">
-            <span class="link-name"
-              >SSS2021 soundtrack
-              <div class="l-smd">SMD</div></span
-            >
-            <div class="g-link-info">
-              <span id="SSS2021soundtrack" class="link-info vertical-scroll">
-                https://youtu.be/PeGHSedDGcU
-              </span>
-              <div class="link-button">
-                <span onclick="copyToClipboard('#SSS2021soundtrack')">
-                  <i class="fa-solid fa-copy"></i>
-                </span>
-                <a
-                  class="link-open"
-                  href="https://youtu.be/PeGHSedDGcU"
-                  target="_blank"
-                  ><i class="fa-solid fa-arrow-up-right-from-square"></i
-                ></a>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="link-slot-even">
-            <span class="link-name"
-              >SSS2020 soundtrack
-              <div class="l-smd">SMD</div></span
-            >
-            <div class="g-link-info">
-              <span id="SSS2020soundtrack" class="link-info vertical-scroll">
-                https://youtu.be/7q_V6RsThTY
-              </span>
-              <div class="link-button">
-                <span onclick="copyToClipboard('#SSS2020soundtrack')">
-                  <i class="fa-solid fa-copy"></i>
-                </span>
-                <a
-                  class="link-open"
-                  href="https://youtu.be/7q_V6RsThTY"
-                  target="_blank"
-                  ><i class="fa-solid fa-arrow-up-right-from-square"></i
-                ></a>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="link-slot-odd">
-            <span class="link-name"
-              >SSS2019 soundtrack
-              <div class="l-smd">SMD</div></span
-            >
-            <div class="g-link-info">
-              <span id="SSS2019soundtrack" class="link-info vertical-scroll">
-                https://youtu.be/FnyhMNWGOlI
-              </span>
-              <div class="link-button">
-                <span onclick="copyToClipboard('#SSS2019soundtrack')">
-                  <i class="fa-solid fa-copy"></i>
-                </span>
-                <a
-                  class="link-open"
-                  href="https://youtu.be/FnyhMNWGOlI"
-                  target="_blank"
-                  ><i class="fa-solid fa-arrow-up-right-from-square"></i
-                ></a>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="link-slot-even">
-            <span class="link-name"
-              >KKUIC 2023 Timetable (Semester 2)
-              <div class="l-kkuic">KKUIC</div></span
-            >
-            <div class="g-link-info">
-              <span id="ttb2023" class="link-info vertical-scroll">
-                https://docs.google.com/spreadsheets/u/0/d/1nBi0CWdtPG_mqwO0_YqsXEw3QR-l-ILULrkiiTic2Gc/htmlview#gid=106940637
-              </span>
-              <div class="link-button">
-                <span onclick="copyToClipboard('#ttb2023')">
-                  <i class="fa-solid fa-copy"></i>
-                </span>
-                <a
-                  class="link-open"
-                  href="https://docs.google.com/spreadsheets/u/0/d/1nBi0CWdtPG_mqwO0_YqsXEw3QR-l-ILULrkiiTic2Gc/htmlview#gid=106940637"
-                  target="_blank"
-                  ><i class="fa-solid fa-arrow-up-right-from-square"></i
-                ></a>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="link-slot-odd">
-            <span class="link-name"
-              >KKUIC 2023 Student Handbook
-              <div class="l-kkuic">KKUIC</div></span
-            >
-            <div class="g-link-info">
-              <span id="hb2023" class="link-info vertical-scroll">
-                https://www.ic.kku.ac.th/wp-content/uploads/2023/08/KKUICStudentHandbook2023-updated-31-Aug-2023.pdf
-              </span>
-              <div class="link-button">
-                <span onclick="copyToClipboard('#hb2023')">
-                  <i class="fa-solid fa-copy"></i>
-                </span>
-                <a
-                  class="link-open"
-                  href="https://www.ic.kku.ac.th/wp-content/uploads/2023/08/KKUICStudentHandbook2023-updated-31-Aug-2023.pdf"
-                  target="_blank"
-                  ><i class="fa-solid fa-arrow-up-right-from-square"></i
-                ></a>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="link-slot-even-last">
-            <span class="link-name"
-              >SHEOUT mockup
-              <div class="l-frg">FRG</div></span
-            >
-            <div class="g-link-info">
-              <span id="sheout-mockup" class="link-info vertical-scroll">
-                https://www.figma.com/proto/2qNM5w3WEiPIBLChSxJFnH/SHEOUT?type=design&node-id=61-2&t=NxpAqy5EUowYYMTS-1&scaling=scale-down&page-id=0%3A1&starting-point-node-id=61%3A2&mode=design
-              </span>
-              <div class="link-button">
-                <span onclick="copyToClipboard('#sheout-mockup')">
-                  <i class="fa-solid fa-copy"></i>
-                </span>
-                <a
-                  class="link-open"
-                  href="https://www.figma.com/proto/2qNM5w3WEiPIBLChSxJFnH/SHEOUT?type=design&node-id=61-2&t=NxpAqy5EUowYYMTS-1&scaling=scale-down&page-id=0%3A1&starting-point-node-id=61%3A2&mode=design"
-                  target="_blank"
-                  ><i class="fa-solid fa-arrow-up-right-from-square"></i
-                ></a>
-              </div>
-            </div>
-          </div>
-        </div>
+        <form class="form" id="login-form">
+          <label class="field">
+            <span class="field-label">Password</span>
+            <input class="input" id="login-password" type="password" autocomplete="current-password" required />
+          </label>
+          <button class="btn btn-primary" type="submit">Log in</button>
+          <p class="status" id="login-status" role="status"></p>
+        </form>
       </div>
-    </div>
+    </section>
+
+    <section class="center-card" id="add-card" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Add or shorten a link</h2>
+        </div>
+        <form class="form" id="add-form">
+          <label class="field">
+            <span class="field-label">Name</span>
+            <input class="input" id="add-name" maxlength="100" required placeholder="e.g. SSS2025 soundtrack" />
+          </label>
+          <label class="field">
+            <span class="field-label">Link</span>
+            <input class="input" id="add-url" type="url" required placeholder="https://..." />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Tag (optional)</span>
+              <input class="input" id="add-tag" maxlength="30" placeholder="e.g. SMD" />
+            </label>
+            <label class="field">
+              <span class="field-label">Short name (optional)</span>
+              <input class="input" id="add-slug" maxlength="32" pattern="[A-Za-z0-9_\-]{2,32}" placeholder="leave empty for a random one" />
+            </label>
+          </div>
+          <div class="color-row">
+            <span class="field-label">Tag color</span>
+            <label class="check">
+              <input id="add-color-auto" type="checkbox" checked />
+              <span>Automatic</span>
+            </label>
+            <input class="color-input" id="add-color" type="color" value="#56ccff" disabled aria-label="Tag color" />
+          </div>
+          <label class="check">
+            <input id="add-short" type="checkbox" checked />
+            <span>Make a short link</span>
+          </label>
+          <label class="check">
+            <input id="add-hidden" type="checkbox" />
+            <span>Admin only (hide from the public table)</span>
+          </label>
+          <button class="btn btn-primary" type="submit">Add to table</button>
+          <p class="status" id="add-status" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="center-card">
+      <div class="card card-wide">
+        <div class="card-head card-head-row">
+          <h2 class="card-title">All of the links ever hosted</h2>
+          <span class="count" id="count"></span>
+        </div>
+        <div class="toolbar">
+          <input class="input" id="search" type="search" placeholder="Search by name, tag or link" aria-label="Search links" />
+        </div>
+        <div class="table-wrap">
+          <table class="links" id="links-table">
+            <thead>
+              <tr>
+                <th class="name">Name</th>
+                <th class="url">Original link</th>
+                <th class="short">Short link</th>
+                <th class="num">Clicks</th>
+                <th class="actions"></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty" hidden>No links found.</p>
+        <p class="note">If you want a link in this table, please contact admin.</p>
+      </div>
+    </section>
+
+    <dialog class="modal" id="edit-dialog">
+      <div class="card-head">
+        <h2 class="card-title">Edit link</h2>
+      </div>
+      <form class="form" id="edit-form">
+        <label class="field">
+          <span class="field-label">Name</span>
+          <input class="input" id="edit-name" maxlength="100" required />
+        </label>
+        <label class="field">
+          <span class="field-label">Original link</span>
+          <input class="input" id="edit-url" type="url" required />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Tag (optional)</span>
+            <input class="input" id="edit-tag" maxlength="30" />
+          </label>
+          <label class="field">
+            <span class="field-label">Short name (optional)</span>
+            <input class="input" id="edit-slug" maxlength="32" pattern="[A-Za-z0-9_\-]{2,32}" />
+          </label>
+        </div>
+        <div class="color-row">
+          <span class="field-label">Tag color</span>
+          <label class="check">
+            <input id="edit-color-auto" type="checkbox" checked />
+            <span>Automatic</span>
+          </label>
+          <input class="color-input" id="edit-color" type="color" value="#56ccff" disabled aria-label="Tag color" />
+        </div>
+        <p class="hint" id="edit-hint"></p>
+        <label class="check">
+          <input id="edit-hidden" type="checkbox" />
+          <span>Admin only (hide from the public table)</span>
+        </label>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Save</button>
+          <button class="btn" id="edit-cancel" type="button">Cancel</button>
+        </div>
+        <p class="status" id="edit-status" role="status"></p>
+      </form>
+    </dialog>
 
     <footer id="footer"></footer>
+    <script src="../js/link.js"></script>
     <script>
       fetch("/html/footer")
         .then((response) => response.text())
-        .then((data) => {
-          document.getElementById("footer").innerHTML = data;
-        });
+        .then((html) => (document.getElementById("footer").innerHTML = html));
     </script>
   </body>
 </html>

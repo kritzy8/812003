@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -155,7 +155,9 @@
         border-radius: 24px;
         font-size: 16px;
         text-decoration: none;
-        transition: color, background-color 200ms;
+        transition:
+          color,
+          background-color 200ms;
         text-align: center;
         margin-bottom: 10px;
         font-family: Inter, Arial, sans-serif;
@@ -281,5 +283,33 @@
         </div>
       </div>
     </footer>
+    <script>
+      // A different message each time. Add or change lines here; the text already in the
+      // page stays as the fallback if JavaScript is off.
+      const messages = [
+        "maybe you just slipped through space and time",
+        "you are in the void",
+        "nothing here but us and the silence",
+        "you've wandered off the map",
+        "this link led somewhere that doesn't exist",
+        "the page you wanted is on a long vacation",
+        "congratulations, you found the secret empty room",
+      ];
+
+      const splash = document.getElementById("splash");
+      let last = null;
+      try {
+        last = localStorage.getItem("last404");
+      } catch (e) {}
+
+      // Pick at random, but never the same line twice in a row.
+      const options = messages.filter((m) => m !== last);
+      const pick = options[Math.floor(Math.random() * options.length)];
+      splash.textContent = pick;
+
+      try {
+        localStorage.setItem("last404", pick);
+      } catch (e) {}
+    </script>
   </body>
 </html>

@@ -676,3 +676,16 @@ html {
   max-width: 600px;
   max-height: 848.7px;
 }
+
+.proj-desc {
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+.block > .media-container,
+.block > .photo-container {
+  margin-top: 10px;
+}
+
+html[lang="th"] :where(.title-txt, .title-date, .body-txt, .card-head-txt, .card-head-date, .btn) {
+  font-family: "Noto Sans Thai", Inter, Arial, sans-serif;
+}

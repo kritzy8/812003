@@ -1,0 +1,97 @@
+{
+  "links": [
+    {
+      "id": "seed00",
+      "name": "html",
+      "tag": "kritzy_8",
+      "url": "https://drive.google.com/drive/folders/1Ib1fRz0eThXV20uQCbQZfX8-oT6qnflY?usp=sharing",
+      "slug": null,
+      "clicks": 0,
+      "created": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "id": "seed01",
+      "name": "SSS2024 soundtrack",
+      "tag": "SMD",
+      "url": "https://youtu.be/4c4NDi25h0w",
+      "slug": null,
+      "clicks": 0,
+      "created": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "id": "seed02",
+      "name": "SSS2023 soundtrack",
+      "tag": "SMD",
+      "url": "https://youtu.be/_r7c69WlzEU",
+      "slug": null,
+      "clicks": 0,
+      "created": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "id": "seed03",
+      "name": "SSS2022 soundtrack",
+      "tag": "SMD",
+      "url": "https://youtu.be/a0Cota5dno0",
+      "slug": null,
+      "clicks": 0,
+      "created": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "id": "seed04",
+      "name": "SSS2021 soundtrack",
+      "tag": "SMD",
+      "url": "https://youtu.be/PeGHSedDGcU",
+      "slug": null,
+      "clicks": 0,
+      "created": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "id": "seed05",
+      "name": "SSS2020 soundtrack",
+      "tag": "SMD",
+      "url": "https://youtu.be/7q_V6RsThTY",
+      "slug": null,
+      "clicks": 0,
+      "created": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "id": "seed06",
+      "name": "SSS2019 soundtrack",
+      "tag": "SMD",
+      "url": "https://youtu.be/FnyhMNWGOlI",
+      "slug": null,
+      "clicks": 0,
+      "created": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "id": "seed07",
+      "name": "KKUIC 2023 Timetable (Semester 2)",
+      "tag": "KKUIC",
+      "url": "https://docs.google.com/spreadsheets/u/0/d/1nBi0CWdtPG_mqwO0_YqsXEw3QR-l-ILULrkiiTic2Gc/htmlview#gid=106940637",
+      "slug": "ttb2023-2",
+      "clicks": 0,
+      "created": "2026-01-01T00:00:00+00:00",
+      "static": true
+    },
+    {
+      "id": "seed08",
+      "name": "KKUIC 2023 Student Handbook",
+      "tag": "KKUIC",
+      "url": "https://www.ic.kku.ac.th/wp-content/uploads/2023/08/KKUICStudentHandbook2023-updated-31-Aug-2023.pdf",
+      "slug": "hb2023",
+      "clicks": 0,
+      "created": "2026-01-01T00:00:00+00:00",
+      "static": true
+    },
+    {
+      "id": "seed09",
+      "name": "SHEOUT mockup",
+      "tag": "FRG",
+      "url": "https://www.figma.com/proto/2qNM5w3WEiPIBLChSxJFnH/SHEOUT?type=design&node-id=61-2&t=NxpAqy5EUowYYMTS-1&scaling=scale-down&page-id=0%3A1&starting-point-node-id=61%3A2&mode=design",
+      "slug": "sheout-mockup",
+      "clicks": 0,
+      "created": "2026-01-01T00:00:00+00:00",
+      "static": true
+    }
+  ]
+}

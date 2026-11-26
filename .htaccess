@@ -1,28 +1,29 @@
 RewriteEngine On
 
-RewriteCond %{THE_REQUEST} /([^.]+)\.html [NC]
-RewriteRule ^ /%1 [NC,L,R]
+# /x.html -> /x
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/([^\s?]+)\.html[\s?]
+RewriteRule ^ /%1 [R=302,L]
 
+# /x -> /x.html (internal) when the file exists
+RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
-RewriteRule ^ %{REQUEST_URI}.html [NC,L]
+RewriteRule ^ %{REQUEST_URI}.html [L]
 
-RewriteRule ^/$ index.html
 RewriteRule ^me/?$ /html/me.html
 RewriteRule ^th/?$ /index-th.html
-RewriteRule ^th/me/?$ /html/me_th.html
+RewriteRule ^th/me/?$ /html/me-th.html
 RewriteRule ^card/?$ /html/card.html
 RewriteRule ^link/?$ /html/link.html
 RewriteRule ^mymidnight/?$ /html/my_midnight.html
 RewriteRule ^intern/?$ /html/kkuicinterncoopguide.html
 RewriteRule ^kkuiccourse/?$ /html/kkuiccourse.html
-RewriteRule ^love/?$ /html//love404.html
+RewriteRule ^love/?$ /html/love404.html
 RewriteRule ^404/?$ /html/404.html
 RewriteRule ^403/?$ /html/403.html
 
 RewriteRule ^ttotwkatfp/?$ /ttotwkatfp/ttotwkatfp.html
 RewriteRule ^200yrs/?$ /200yrs/200yrs.html
 RewriteRule ^mynextdoorneighbor/?$ /mynextdoorneighbor/mynextdoorneighbor.html
-RewriteRule ^mnnexample/?$ /mynextdoorneighbor/Example%20-%20My%20Next-door%20Neighbor.pdf
 Redirect /mnnexample https://812003.xyz/mynextdoorneighbor/Example%20-%20My%20Next-door%20Neighbor.pdf
 RewriteRule ^fs2/?$ /frozenserver2/html/fs2.html
 RewriteRule ^fs2map/?$ /frozenserver2/fs2map
@@ -63,8 +64,16 @@ Redirect /lovsterraw https://www.readawrite.com/a/aca30166b840f1726c680c3311e515
 Redirect /untiltheendoftimedoc https://docs.google.com/document/d/1Nci7q3WjK8u9vR9445Y9RwabIo3bZ20MPHTCH_Q2Kes/edit?usp=sharing
 Redirect /untiltheendoftimeraw https://www.readawrite.com/a/c0253a5b10ec99ee2847db20821d1a21
 
+Redirect /checker https://script.google.com/macros/s/AKfycbzySE16f8Z_ixAxwzwbpap_wU5UbBXizqgqubyJzjlf3S_ydKRFC5zl-Gxtj_UCVgmtAA/exec
+
 Redirect /hbd https://youtu.be/FXgBBsbKwMI?si=-2itD4hHLv8gpZyO&t=45
 RewriteRule ^valentine/?$ /html/valentine.html
+
+# Short links made on /link (see api/go.php). Anything else that is not a real file or folder
+# is looked up there, and shows the 404 page when nothing matches.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([A-Za-z0-9_-]+)/?$ /api/go.php?s=$1 [L]
 
 Options -Indexes
 
