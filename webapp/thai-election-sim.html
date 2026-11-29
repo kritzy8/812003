@@ -79,7 +79,7 @@
   <main class="frame wide layout">
     <section class="col-main">
       <div class="sec-head"><span class="mono">04</span><h2>แผนที่</h2><span class="mono">/ map</span></div>
-      <p class="hint legend">สีเข้ม = ชนะขาด · สีอ่อน = เอนเอียง · เทา = สูสี · ว่าง = ยังไม่กำหนด · คลิกหรือลากเมาส์เพื่อระบาย</p>
+      <p class="hint legend">สีทึบ = ชนะขาด · ลายทแยงถี่ = ค่อนข้างแน่ · ลายทแยงห่าง = เอนเอียง · เทา = สูสี · ว่าง = ยังไม่กำหนด · คลิกหรือลากเมาส์เพื่อระบาย</p>
       <div id="mapbar" class="mapbar">
       <div id="viewbar">
         <span class="seg">
@@ -164,6 +164,7 @@
           <div class="sec-head"><span class="mono">08</span><h2>ตั้งค่าพรรค</h2><span class="mono">/ parties</span></div>
           <div id="partyEditor"></div>
           <button id="addParty"><i class="fa-solid fa-plus" aria-hidden="true"></i>เพิ่มพรรค</button>
+          <button id="resetIde"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>คืนค่าอุดมการณ์เริ่มต้น</button>
         </div>
       </div>
     </aside>
@@ -1190,7 +1191,7 @@ function updateSummary() {
 
   renderRegionBars();
   updateFlipCount();
-  if (S.fc.on) { updateForecastTable(R); updateFcShares(); }
+  if (S.fc.on) { updateForecastTable(R); updateFcShares(); updateIdeSwings(); }
   renderCoalition(R);
 }
 
@@ -1232,11 +1233,14 @@ function renderPL() {
       <td><input type="text" inputmode="decimal" data-pl="${p.id}" value="${S.pl[p.id] ? plFmt(S.pl[p.id]) : ''}"></td>
       <td class="num hint" id="plp-${p.id}"></td><td class="num hint" id="plb-${p.id}"></td><td class="num" id="pls-${p.id}">0</td></tr>`).join('');
 }
+const ideSlider = (attrs, ax, v) => `<label class="ideax"><span class="idel">${IDE_AXES[ax][2]} <small>${IDE_AXES[ax][0]} ↔ ${IDE_AXES[ax][1]}</small></span>
+  <button type="button" class="idstep" ${attrs} data-dir="-1" title="ลด 1 (Shift = 5)" aria-label="ลด">−</button><input type="range" min="-100" max="100" step="1" value="${v}" ${attrs}><button type="button" class="idstep" ${attrs} data-dir="1" title="เพิ่ม 1 (Shift = 5)" aria-label="เพิ่ม">+</button><input type="number" class="idev" min="-100" max="100" step="1" value="${v}" ${attrs} aria-label="${IDE_AXES[ax][2]}"></label>`;
 function renderPartyEditor() {
-  $('#partyEditor').innerHTML = S.parties.map(p => `<div class="perow">
+  $('#partyEditor').innerHTML = S.parties.map(p => `<div class="pecard"><div class="perow">
     <input type="color" value="${p.color}" data-pc="${p.id}">
     <input type="text" value="${esc(p.name)}" data-pn="${p.id}">
-    <button data-pdel="${p.id}" title="ลบพรรค">✕</button></div>`).join('');
+    <button data-pdel="${p.id}" title="ลบพรรค">✕</button></div>
+    <div class="peide">${['ec', 'au'].map(ax => ideSlider(`data-pe="${ax}" data-pid="${p.id}"`, ax, ideOf(p, ax))).join('')}</div></div>`).join('');
 }
 
 /* ===================== 13) กรอกคะแนนรายเขต ===================== */
@@ -1245,7 +1249,7 @@ function openVote(i) {
   const d = DISTRICTS[i], v = (S.d[i] && S.d[i].v) || {};
   $('#voteTitle').textContent = `${d.prov} เขต ${d.no}`;
   $('#voteInputs').innerHTML = S.parties.map(p => `<label class="vrow"><span><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</span>
-    <input type="text" inputmode="numeric" data-p="${p.id}" value="${v[p.id] || ''}"></label>`).join('');
+    <input type="text" inputmode="numeric" data-p="${p.id}" value="${v[p.id] ? plFmt(v[p.id]) : ''}"></label>`).join('');
   updateVoteInfo();
   const dlg = $('#voteDlg'); dlg.returnValue = ''; dlg.showModal();
 }
@@ -1305,7 +1309,15 @@ async function randomFill() {
     const ww = w.map((x, i) => i === regBoost[reg] ? x * 3 : x), tw = ww.reduce((a, b) => a + b, 0);
     let r = Math.random() * tw; for (let i = 0; i < n; i++) { r -= ww[i]; if (r <= 0) return S.parties[i].id; } return S.parties[n - 1].id;
   };
-  S.d = DISTRICTS.map(d => Math.random() < 0.05 ? { l: 0 } : { p: pick(d.reg), l: 1 + Math.floor(Math.random() * 3) });
+  // every district gets vote counts, so the hover card shows scores and the margin decides the level (stripes)
+  S.d = DISTRICTS.map(d => {
+    const k = Math.min(n, 3 + Math.floor(Math.random() * 4)), ids = [];
+    for (let t = 0; ids.length < k && t < 60; t++) { const id = pick(d.reg); if (!ids.includes(id)) ids.push(id); }
+    let sh = 1; const share = ids.map((_, i) => i === 0 ? 1 : (sh *= i === 1 ? 0.4 + Math.random() * 0.58 : 0.35 + Math.random() * 0.55));
+    const sum = share.reduce((a, b) => a + b, 0), total = 55000 + Math.random() * 75000, v = {};
+    ids.forEach((id, i) => v[id] = Math.max(1, Math.round(share[i] / sum * total)));
+    return { v };
+  });
   const tw = w.reduce((a, b) => a + b, 0);
   S.pl = {}; S.parties.forEach((p, i) => S.pl[p.id] = Math.round(w[i] / tw * 37000000 * (0.7 + Math.random() * 0.6)));
   renderAll();
@@ -1346,13 +1358,147 @@ function ensureParty(name) {
   return p.id;
 }
 const priorIds = () => PRIOR.p.map(ensureParty);
-const swingOf = (reg, id) => (S.fc.nat[id] || 0) + ((S.fc.reg[reg] || {})[id] || 0);
+/* Ideology: every party has a position on two axes, -100..100.
+   ec: economic, left (-) <-> right (+).   au: social, libertarian (-) <-> authoritarian (+).
+   The forecast can move the whole country along either axis (mood); a party gains vote share when the mood moves toward its
+   side: swing (points) = IDE_K * (mood.ec * pos.ec + mood.au * pos.au) / 10000, i.e. up to IDE_K points per axis. */
+const IDE_K = 15, IDE_AXES = { ec: ['ซ้าย', 'ขวา', 'เศรษฐกิจ'], au: ['เสรีนิยม', 'อำนาจนิยม', 'สังคม'] };
+/* Default positions by party name, as [x, y] from -1 to +1 (x: left/welfare - right/free market, y: libertarian - authoritarian).
+   A party's own value (set in ตั้งค่าพรรค) wins; a party without one uses this table, 0 if it is not listed. */
+const PARTY_IDEOLOGY = {
+  // --- 1. พรรคในระบบจำลองปี 2026 (24 พรรค) ---
+  "ประชาชน": [-0.55, -0.75],
+  "เพื่อไทย": [0.15, -0.10],
+  "ภูมิใจไทย": [0.30, 0.35],
+  "กล้าธรรม": [0.10, 0.45],
+  "ประชาธิปัตย์": [0.45, 0.25],
+  "รวมไทยสร้างชาติ": [0.40, 0.80],
+  "พลังประชารัฐ": [0.15, 0.70],
+  "ประชาชาติ": [-0.10, -0.25],
+  "ไทรวมพลัง": [0.05, 0.10],
+  "เศรษฐกิจ": [0.55, 0.05],
+  "ไทยสร้างไทย": [0.10, -0.35],
+  "โอกาสใหม่": [0.25, 0.15],
+  "ชาติไทยพัฒนา": [0.35, 0.20],
+  "เสรีรวมไทย": [0.20, -0.45],
+  "ไทยภักดี": [0.35, 0.90],
+  "เพื่อชาติไทย": [-0.05, 0.20],
+  "รวมใจไทย": [0.10, 0.35],
+  "พรรคใหม่": [-0.10, -0.15],
+  "ไทยทรัพย์ทวี": [0.25, 0.15],
+  "ประชาธิปไตยใหม่": [-0.05, 0.25],
+  "มิติใหม่": [0.10, 0.10],
+  "รวมพลังประชาชน": [0.15, 0.40],
+  "ทางเลือกใหม่": [0.15, 0.05],
+  "อื่น ๆ": [0.00, 0.00],
+
+  // --- 2. พรรคจากการเลือกตั้งปี 2023 และ 2019 (อีก 77 ชื่อพรรค) ---
+  "ก้าวไกล": [-0.60, -0.80],
+  "อนาคตใหม่": [-0.60, -0.80],
+  "ชาติพัฒนากล้า": [0.60, 0.10],
+  "ชาติพัฒนา": [0.45, 0.15],
+  "เศรษฐกิจใหม่": [0.55, -0.10],
+  "รวมพลังประชาชาติไทย": [0.45, 0.80],
+  "รวมพลัง": [0.45, 0.75],
+  "เพื่อชาติ": [-0.25, -0.45],
+  "เพื่อธรรม": [0.10, -0.15],
+  "เพื่อคนไทย": [0.05, -0.10],
+  "เป็นธรรม": [-0.45, -0.75],
+  "สามัญชน": [-0.85, -0.85],
+  "สังคมประชาธิปไตยไทย": [-0.75, -0.60],
+  "แรงงานสร้างชาติ": [-0.60, -0.25],
+  "คนธรรมดาแห่งประเทศไทย": [-0.45, -0.65],
+  "เสมอภาค": [-0.25, -0.35],
+  "ชาติพันธุ์ไทย": [-0.25, -0.30],
+  "กรีน": [-0.30, -0.35],
+  "รักษ์ผืนป่าประเทศไทย": [-0.15, -0.05],
+  "เส้นด้าย": [0.20, -0.40],
+  "เปลี่ยน": [0.15, -0.30],
+  "มหาชน": [0.05, -0.30],
+  "พลังท้องถิ่นไท": [0.15, -0.10],
+  "ท้องที่ไทย": [0.05, 0.15],
+  "ใหม่": [-0.10, -0.15],
+  "เพื่อไทรวมพลัง": [0.05, 0.10],
+  "ครูไทยเพื่อประชาชน": [-0.15, 0.30],
+  "พลังครูไทย": [-0.15, 0.25],
+  "พลังสหกรณ์": [-0.35, 0.05],
+  "เครือข่ายชาวนาแห่งประเทศไทย": [-0.40, 0.05],
+  "ภาคเครือข่ายไทย": [-0.15, -0.05],
+  "พลังปวงชนไทย": [0.05, 0.30],
+  "พลังชาติไทย": [0.15, 0.65],
+  "รวมแผ่นดิน": [0.25, 0.70],
+  "ประชานิยม": [0.15, 0.65],
+  "ประชาชนปฏิรูป": [0.30, 0.85],
+  "ไทยศรีวิไลย์": [-0.05, 0.40],
+  "ประชาภิวัฒน์": [0.10, 0.55],
+  "แผ่นดินธรรม": [0.10, 0.60],
+  "พลังธรรมใหม่": [-0.10, 0.20],
+  "แทนคุณแผ่นดิน": [0.15, 0.50],
+  "ถิ่นกาขาวชาววิไล": [0.05, 0.35],
+  "ประชากรไทย": [0.25, 0.55],
+  "ความหวังใหม่": [0.10, 0.25],
+  "เพื่อแผ่นดิน": [0.20, 0.15],
+  "ภราดรภาพ": [0.15, -0.10],
+  "พลเมืองไทย": [0.20, 0.20],
+  "ประชาธรรมไทย": [0.05, 0.35],
+  "ไทรักธรรม": [-0.05, 0.25],
+  "พลังไทยรักไทย": [-0.10, 0.15],
+  "พลังไทยรักชาติ": [0.20, 0.55],
+  "พลังไทสร้างชาติ": [0.15, 0.45],
+  "คลองไทย": [0.10, 0.25],
+  "อนาคตไทย": [0.05, -0.05],
+  "เพื่ออนาคตไทย": [0.05, 0.05],
+  "พลังสังคมใหม่": [-0.05, 0.15],
+  "พลังสังคม": [-0.10, 0.10],
+  "พลัง": [0.10, 0.25],
+  "ไทยพร้อม": [0.20, 0.20],
+  "ไทยสมาร์ท": [0.25, -0.05],
+  "ไทยก้าวหน้า": [0.10, 0.15],
+  "ไทยชนะ": [0.25, 0.50],
+  "ไทยเป็นหนึ่ง": [0.20, 0.45],
+  "ไทยรุ่งเรือง": [0.20, 0.20],
+  "ไทยรวมไทย": [0.10, 0.20],
+  "ไทยธรรม": [0.05, 0.35],
+  "ช่วยชาติ": [0.20, 0.45],
+  "แนวทางใหม่": [0.15, 0.10],
+  "ราษฎร์วิถี": [0.05, 0.20],
+  "สยามพัฒนา": [0.20, 0.25],
+  "ประชาไทย": [0.05, 0.15],
+  "พลังประชาธิปไตย": [0.00, -0.10],
+  "พลังรัก": [0.05, 0.10],
+  "พลังศรัทธา": [0.10, 0.40],
+  "พลังแผ่นดินทอง": [0.15, 0.35],
+  "ผงึ้ หลวง": [0.05, 0.20],
+  "ผึ้งหลวง": [0.05, 0.20],
+  "กลาง": [0.00, 0.00]
+};
+const defIde = (name, ax) => { const v = PARTY_IDEOLOGY[name]; return v ? Math.round(v[ax === 'ec' ? 0 : 1] * 100) : 0; };
+const ideOf = (p, ax) => p[ax] != null ? p[ax] : defIde(p.name, ax);
+const ide = () => (S.fc.ide ||= { nat: { ec: 0, au: 0 }, pos: {} });
+const posOf = (p, ax) => { const o = S.fc.ide && S.fc.ide.pos[p.id]; return o && o[ax] != null ? o[ax] : ideOf(p, ax); };
+function ideSwing(id) {
+  const m = S.fc.ide && S.fc.ide.nat, p = partyById(id);
+  if (!m || !p || (!m.ec && !m.au)) return 0;
+  return IDE_K * ((m.ec || 0) * posOf(p, 'ec') + (m.au || 0) * posOf(p, 'au')) / 10000;
+}
+const swingOf = (reg, id) => (S.fc.nat[id] || 0) + ((S.fc.reg[reg] || {})[id] || 0) + ideSwing(id);
 const fmtSw = v => (v > 0 ? '+' : '') + Number(v).toFixed(1);
 
 function forecastDistrict(d, ids) {
   const e = PRIOR.d[d.prov + '|' + d.no]; if (!e) return null;
   const tot = e.reduce((s, a) => s + a[1], 0); if (!tot) return null;
   const sh = {}; e.forEach(([i, x]) => sh[ids[i]] = x / tot);
+  const mood = S.fc.ide && S.fc.ide.nat;
+  if (mood && (mood.ec || mood.au)) {
+    // with an ideology shift every party moves (a party at 0,0 such as "อื่น ๆ" must not absorb what the others lose):
+    // add each party's swing, floor at 0, then scale all of them together back to 100%
+    const adj = {}; let sum = 0;
+    for (const id in sh) { adj[id] = Math.max(0, sh[id] + swingOf(d.reg, id) / 100); sum += adj[id]; }
+    if (sum <= 0) return null;
+    const v = {};
+    for (const id in adj) { const x = adj[id] / sum * tot; if (x >= 1) v[id] = Math.round(x); }
+    return Object.keys(v).length ? { v } : null;
+  }
   const fixed = {}; let fixedSum = 0, freeSum = 0;
   for (const id in sh) {
     const s = swingOf(d.reg, id);
@@ -1399,6 +1545,30 @@ async function loadPrior(silent) {
   renderAll();
   if (!silent) $('#fcCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+/* ideology controls of the forecast tab: the mood of the whole country, then the position of each party */
+function ideRow(label, key, v, tip) {
+  return `<div class="fcrow"><span>${label}</span>
+    <button type="button" class="idstep" data-ik="${key}" data-dir="-1" title="ลด 1 (Shift = 5)" aria-label="ลด">−</button><input type="range" min="-100" max="100" step="1" value="${v}" data-ik="${key}"><button type="button" class="idstep" data-ik="${key}" data-dir="1" title="เพิ่ม 1 (Shift = 5)" aria-label="เพิ่ม">+</button><input type="number" class="fcv" min="-100" max="100" step="1" value="${v}" data-ik="${key}" data-num="1" aria-label="${esc(tip)}"></div>`;
+}
+function ideForecastHtml() {
+  const m = ide().nat;
+  const nat = ['ec', 'au'].map(ax => ideRow(`${IDE_AXES[ax][2]}: <span class="hint">${IDE_AXES[ax][0]} ↔ ${IDE_AXES[ax][1]}</span>`, 'nat.' + ax, m[ax] || 0, 'ทั้งประเทศ ' + IDE_AXES[ax][2])).join('');
+  const parties = S.parties.map(p => {
+    const rows = ['ec', 'au'].map(ax => ideRow(`<span class="hint">${IDE_AXES[ax][2]} ${IDE_AXES[ax][0]} ↔ ${IDE_AXES[ax][1]}</span>`, `pos.${p.id}.${ax}`, posOf(p, ax), p.name + ' ' + IDE_AXES[ax][2])).join('');
+    return `<div class="idep"><div class="idename"><span class="dot" style="background:${p.color}"></span>${esc(p.name)} <span class="adj" id="ids-${p.id}"></span></div>${rows}</div>`;
+  }).join('');
+  return `<div class="idebox"><h4>อุดมการณ์</h4>
+    <div class="hint">เลื่อนทั้งประเทศไปทางซ้าย/ขวา หรือเสรีนิยม/อำนาจนิยม: พรรคที่อยู่ฝั่งนั้นจะได้คะแนนเพิ่ม (สูงสุด ${IDE_K} จุด ต่อแกน) พรรคฝั่งตรงข้ามจะเสีย ตำแหน่งพรรคตั้งค่าได้ที่แท็บ "ตั้งค่าพรรค" และปรับเฉพาะการพยากรณ์ได้ด้านล่าง</div>
+    <div class="idehead">ทั้งประเทศ</div>${nat}
+    <details class="idedet"><summary>ตำแหน่งอุดมการณ์ของแต่ละพรรค</summary>${parties}</details></div>`;
+}
+/* "(+2.1 จุด)": what the ideology mood adds to each party */
+function updateIdeSwings() {
+  document.querySelectorAll('[id^="ids-"]').forEach(el => {
+    const sw = ideSwing(el.id.slice(4)); el.textContent = Math.abs(sw) >= 0.05 ? `(${sw > 0 ? '+' : '−'}${Math.abs(sw).toFixed(1)} จุด)` : '';
+    el.className = 'adj ' + (sw > 0.05 ? 'up' : sw < -0.05 ? 'dn' : '');
+  });
+}
 function renderForecast() {
   const f = S.fc, body = $('#fcBody');
   $('#fcZero').style.display = $('#fcOff').style.display = f.on ? '' : 'none';
@@ -1417,6 +1587,7 @@ function renderForecast() {
       const c = partyById(id).color, v = tgt[id] || 0;
       return `<div class="fcrow"><span><span class="dot" style="background:${c}"></span>${esc(p.name)} <span class="hint">(จริง ${(p.share * 100).toFixed(1)}%<span class="adj" id="fcs-${id}" data-base="${p.share * 100}"></span>)</span></span>
         <button type="button" class="fcstep" data-step="${id}" data-dir="-1" title="ลด 0.25 (Shift = 1)" aria-label="ลด ${esc(p.name)}">−</button><input type="range" min="-100" max="100" step="0.25" value="${v}" data-fc="${id}"><button type="button" class="fcstep" data-step="${id}" data-dir="1" title="เพิ่ม 0.25 (Shift = 1)" aria-label="เพิ่ม ${esc(p.name)}">+</button><input type="number" class="fcv" id="fcv-${id}" data-fcn="${id}" min="-100" max="100" step="0.25" value="${v}" aria-label="ปรับ ${esc(p.name)} (จุด %)"></div>`; }).join('')}
+    ${ideForecastHtml()}
     <label class="hrow chk"><input type="checkbox" id="fcPl" ${f.pl ? 'checked' : ''}> ประมาณบัญชีรายชื่อจากคะแนนรวมของเขต (ปิด = ใช้คะแนนบัญชีรายชื่อจริงของ กกต.)</label>
     <table id="fcTable"></table>
     ${missing.length ? `<div class="hint">เขตที่ไม่มีข้อมูลครั้งก่อน (ยังไม่ตัดสิน): ${missing.map(esc).join(', ')}</div>` : ''}`;
@@ -1529,14 +1700,18 @@ function bindEvents() {
     updateTile(i); changed();
   });
 
-  $('#plTable').addEventListener('input', e => {
-    const id = e.target.dataset.pl; if (!id) return;
-    // keep commas in the thousands while typing, and keep the caret next to the same digit
-    const el = e.target, raw = el.value, before = raw.slice(0, el.selectionStart || 0).replace(/[^\d.]/g, '').length;
+  // keep commas in the thousands while typing, and keep the caret next to the same digit
+  const commaTyping = el => {
+    const raw = el.value, before = raw.slice(0, el.selectionStart || 0).replace(/[^\d.]/g, '').length;
     const clean = raw.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'), [ip, fp] = clean.split('.');
     const shown = (ip ? Number(ip).toLocaleString('en-US') : '') + (clean.includes('.') ? '.' + (fp || '') : '');
     if (shown !== raw) { el.value = shown; let pos = 0, seen = 0; while (pos < shown.length && seen < before) { if (/[\d.]/.test(shown[pos])) seen++; pos++; } el.setSelectionRange(pos, pos); }
-    const v = parseFloat(el.value.replace(/,/g, ''));
+  };
+  $('#voteInputs').addEventListener('input', e => { if (e.target.dataset.p) commaTyping(e.target); });
+  $('#plTable').addEventListener('input', e => {
+    const id = e.target.dataset.pl; if (!id) return;
+    commaTyping(e.target);
+    const el = e.target, v = parseFloat(el.value.replace(/,/g, ''));
     if (v > 0) S.pl[id] = v; else delete S.pl[id];
     changed();
   });
@@ -1572,7 +1747,27 @@ function bindEvents() {
     const b = e.target.closest('[data-use]'); if (b) { S.coal = b.dataset.use.split(','); changed(); }
   });
 
+  // ideology of a party (setup tab): - / + buttons (1 per click, 5 with Shift) drive the slider, then it behaves like a drag
+  $('#partyEditor').addEventListener('click', e => {
+    const b = e.target.closest('.idstep'); if (!b) return;
+    const sl = b.closest('.ideax').querySelector('input[type=range]');
+    sl.value = Math.max(-100, Math.min(100, (+sl.value) + (+b.dataset.dir) * (e.shiftKey ? 5 : 1)));
+    sl.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  // ideology of a party (setup tab): slider and number box stay in step
+  $('#partyEditor').addEventListener('input', e => {
+    const t = e.target, ax = t.dataset.pe, p = partyById(t.dataset.pid); if (!ax || !p) return;
+    if (t.value === '' || isNaN(t.valueAsNumber)) return;
+    const v = Math.max(-100, Math.min(100, Math.round(t.valueAsNumber)));
+    p[ax] = v;
+    t.closest('.ideax').querySelectorAll('input').forEach(i => { if (i !== t) i.value = v; });
+    const ov = S.fc.ide && S.fc.ide.pos[p.id];
+    if (!(ov && ov[ax] != null)) document.querySelectorAll(`[data-ik="pos.${p.id}.${ax}"]:not(button)`).forEach(i => i.value = v);   // the forecast tab follows, unless that party was adjusted there
+    const m = S.fc.ide && S.fc.ide.nat;
+    if (S.fc.on && m && (m.ec || m.au)) { applyForecast(); updateIdeSwings(); } else changed();
+  });
   $('#partyEditor').addEventListener('change', e => {
+    if (e.target.dataset.pe) { e.target.value = Math.max(-100, Math.min(100, Math.round(e.target.valueAsNumber || 0))); return; }
     const t = e.target, p = partyById(t.dataset.pc || t.dataset.pn); if (!p) return;
     if (t.dataset.pc) p.color = t.value; else p.name = t.value.trim() || p.name;
     renderAll();
@@ -1586,7 +1781,16 @@ function bindEvents() {
     delete S.pl[id];
     renderAll();
   });
-  $('#addParty').onclick = () => { S.parties.push({ id: 'x' + Date.now().toString(36), name: 'พรรคใหม่', color: randColor() }); renderAll(); };
+  $('#resetIde').onclick = async () => {
+    if (!await ask('ตำแหน่งอุดมการณ์ที่แก้ไว้ของทุกพรรคจะกลับเป็นค่าเริ่มต้น (รวมค่าที่ปรับเฉพาะในแท็บพยากรณ์ด้วย)', { title: 'คืนค่าอุดมการณ์เริ่มต้น?', ok: 'คืนค่า' })) return;
+    S.parties.forEach(p => { delete p.ec; delete p.au; });
+    if (S.fc.ide) S.fc.ide.pos = {};
+    renderAll();
+    const m = S.fc.ide && S.fc.ide.nat;
+    if (S.fc.on && m && (m.ec || m.au)) applyForecast();
+    toast('คืนค่าอุดมการณ์เริ่มต้นแล้ว', 'ok');
+  };
+  $('#addParty').onclick = () => { S.parties.push({ id: 'x' + Date.now().toString(36), name: 'พรรคใหม่', color: randColor(), ec: 0, au: 0 }); renderAll(); };
 
   $('#btnShare').onclick = async () => {
     if (typeof LZString === 'undefined') return toast('โหลดไลบรารีบีบอัดไม่สำเร็จ', 'bad');
@@ -1622,7 +1826,7 @@ function bindEvents() {
     DISTRICTS.forEach(d => updateTile(d.idx));
     if (ONLY_FLIP && !n) toast('ยังไม่มีเขตที่ผู้ชนะต่างจากผลจริงปี 2026 ลองเลื่อนปรับกระแสของพรรคดู', 'info');
   };
-  $('#fcZero').onclick = () => { S.fc.nat = {}; S.fc.reg = {}; renderForecast(); applyForecast(); };
+  $('#fcZero').onclick = () => { S.fc.nat = {}; S.fc.reg = {}; delete S.fc.ide; renderForecast(); applyForecast(); };
   $('#fcOff').onclick = () => { S.fc.on = false; renderForecast(); changed(); };
   $('#fcCard').addEventListener('input', e => {
     const id = e.target.dataset.fc || e.target.dataset.fcn; if (!id) return;
@@ -1634,7 +1838,25 @@ function bindEvents() {
     if (typed) document.querySelector(`input[type=range][data-fc="${id}"]`).value = v; else $('#fcv-' + id).value = v;
     applyForecast();
   });
-  // − / + at the ends of each slider: 0.25 per click, 1 with Shift held
+  // ideology sliders (country mood and party positions): range, number box and - / + share one key such as "nat.ec" or "pos.<party>.au"
+  const ideSet = (key, v) => {
+    const [kind, a, b] = key.split('.'); v = Math.max(-100, Math.min(100, Math.round(v)));
+    if (kind === 'nat') ide().nat[a] = v;
+    else { const p = partyById(a); if (!p) return; const o = (ide().pos[a] ||= {}); if (v === ideOf(p, b)) { delete o[b]; if (!Object.keys(o).length) delete ide().pos[a]; } else o[b] = v; }
+    document.querySelectorAll(`[data-ik="${key}"]:not(button)`).forEach(i => { if (document.activeElement !== i || i.type === 'range') i.value = v; });
+    applyForecast(); updateIdeSwings();
+  };
+  $('#fcCard').addEventListener('input', e => {
+    const key = e.target.dataset.ik; if (!key || isNaN(e.target.valueAsNumber)) return;
+    ideSet(key, e.target.valueAsNumber);
+  });
+  $('#fcCard').addEventListener('change', e => { if (e.target.dataset.ik && e.target.dataset.num) e.target.value = Math.max(-100, Math.min(100, Math.round(e.target.valueAsNumber || 0))); });
+  $('#fcCard').addEventListener('click', e => {
+    const b = e.target.closest('.idstep'); if (!b) return;
+    const sl = document.querySelector(`input[type=range][data-ik="${b.dataset.ik}"]`);
+    ideSet(b.dataset.ik, (+sl.value) + (+b.dataset.dir) * (e.shiftKey ? 5 : 1));
+  });
+  // - / + at the ends of each slider: 0.25 per click, 1 with Shift held
   $('#fcCard').addEventListener('click', e => {
     const b = e.target.closest('.fcstep'); if (!b) return;
     const sl = document.querySelector(`input[type=range][data-fc="${b.dataset.step}"]`);

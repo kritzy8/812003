@@ -783,7 +783,8 @@
   background: none;
   cursor: pointer;
 }
-.sim #addParty {
+.sim #addParty,
+.sim #resetIde {
   margin-top: 6px;
 }
 
@@ -1402,7 +1403,9 @@
 }
 
 /* − / + buttons at the ends of a forecast slider */
-.sim .fcrow .fcstep {
+.sim .fcrow .fcstep,
+.sim .fcrow .idstep,
+.sim .ideax .idstep {
   width: 24px;
   height: 24px;
   padding: 0;
@@ -1424,4 +1427,78 @@
 }
 .sim .real.deep .pb {
   stroke-width: 2.4px;
+}
+
+/* ideology: party setup tab */
+.sim .pecard {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--line-2);
+}
+.sim .pecard .perow {
+  margin-bottom: 4px;
+}
+.sim .peide {
+  display: grid;
+  gap: 2px;
+  padding-left: 48px;
+}
+.sim .ideax {
+  display: grid;
+  grid-template-columns: 150px 24px minmax(0, 1fr) 24px 52px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.sim .ideax small {
+  white-space: nowrap;
+  color: var(--faint);
+  font-size: 11px;
+}
+.sim .ideax input[type="range"] {
+  width: 100%;
+}
+.sim .idev {
+  width: 100%;
+  padding: 2px 4px;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--txt);
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+  -moz-appearance: textfield;
+}
+.sim .idev::-webkit-outer-spin-button,
+.sim .idev::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+/* ideology: forecast tab */
+.sim .idebox {
+  margin: 14px 0 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-2);
+}
+.sim .idebox h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.sim .idehead,
+.sim .idename {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sim .idedet {
+  margin-top: 10px;
+}
+.sim .idedet summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.sim .idep {
+  margin-top: 6px;
 }

@@ -1,61 +1,79 @@
 # Thai Parliamentary Election Simulator
 
-A single-file, browser-based simulator for Thailand's House of Representatives elections (400 constituency seats + 100 party-list seats). Paint a map, enter vote counts, and see how the seats and possible coalition governments would shake out.
+A browser-based simulator for Thailand's House of Representatives elections (400 constituency seats + 100 party-list seats). It opens on the real February 2026 result. You can repaint the map, enter votes, forecast with swing and ideology sliders, compare with 2023 and 2019, and see which coalitions could form a government.
 
 The interface is in Thai. This tool is for scenario exploration only. It is not a poll or an official forecast.
+
+On the site it lives at `/election` (the `.htaccess` rule rewrites it to `webapp/thai-election-sim.html`). It uses the site's "blueprint" design (see `DESIGN.md`), so it follows the light/dark theme switch.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `webapp/thai-election-sim.html` | The whole app: markup, script, and the embedded 2026 data |
+| `css/pages/election-sim.css` | Page styles, all scoped under `body.sim` |
+| `webapp/th-districts-2569.json` | Simplified 2026 constituency boundaries for the real map (about 300 KB; the file name keeps the Buddhist-era year) |
+| `webapp/elections-history.json` | District and party-list results of 2023 and 2019 for comparison (about 320 KB) |
+
+The two JSON files are fetched at run time, so the page must be served over HTTP (a local server is fine). Opening the HTML file straight from disk will not load the real map or the comparisons.
+
+External resources: Google Fonts (Inter, Noto Sans Thai, JetBrains Mono), Font Awesome (kit script), and [lz-string](https://github.com/pieroxy/lz-string) from jsDelivr (share links). If lz-string fails to load, everything works except the share-link button.
 
 ## Features
 
 - **Two ways to fill in results**
-  - **Rating mode:** pick a party and a strength (safe / likely / lean), then click or drag across districts to paint them. A "toss-up" brush and an eraser are included.
-  - **Vote mode:** click a district and enter votes per party. The winner and shade are derived from the margin (safe at 15% or more, likely at 7% or more, lean below that; an exact tie is shown as a tie).
+  - **Rating mode (โหมดระบายสี):** pick a party and a strength (ชนะขาด / ค่อนข้างแน่ / เอนเอียง), then click or drag across districts. A toss-up brush and an eraser are included. The brush scope can be one district, a whole province, or a whole region.
+  - **Vote mode (โหมดกรอกคะแนน):** click a district and enter votes per party (thousands separators are added as you type). The strength is derived from the margin.
+- **Close races are striped.** A solid fill is a safe seat (margin 15% or more). Thick stripes mean a likely seat (7% to under 15%), thin stripes with wider gaps mean a lean (under 7%). The colour of the party is never faded, so dark parties stay readable. An exact tie is shown as a toss-up.
 - **Three map views**
-  - **Real constituency map (default):** the 2026  district boundaries from [Thai-ECT-election-map](https://github.com/naponjatusripitak/Thai-ECT-election-map) (MIT), simplified into `th-districts-2569.json` (about 300 KB). Bangkok's 33 districts are also shown enlarged in an inset, since they are too small to click at country scale.
-  - **Country hex map:** one hexagon per district, all the same size, arranged roughly by geography. Includes zoom, optional province labels, and region and province borders.
-  - **Province grid:** districts grouped by region and province. Click a province name to paint the whole province.
-- **Seat summary:** hemicycle chart, seat bar with the majority line, a per-party table (district / party-list / total), and per-region bars.
-- **Party-list seats:** enter nationwide votes (or percentages) per party. The 100 seats are allocated with the largest remainder method. Helpers can fill totals from district votes or approximate them from district seat shares.
-- **Coalition builder**
-  - Tick parties to see whether the bloc reaches a majority, how many seats short or over it is, and whether any party in it can nominate a PM candidate.
-  - **Auto-find coalitions:** searches for minimal winning combinations in which every member is necessary (if any one leaves, the majority is lost). You can require a party, exclude parties, and cap the number of parties.
-- **Customizable parties:** rename, recolor, add, or delete parties.
-- **Save and share**
-  - Autosaves to the browser's `localStorage`.
-  - **Share link:** the full scenario is compressed into the URL hash.
-  - Export or import a scenario as JSON.
-  - Export or import district votes as CSV.
-- **Forecast mode from the previous election**
-  - The button **"ใช้ผลการเลือกตั้งครั้งก่อน (2026)"** (in the header and in the forecast card) loads the embedded previous-election constituency results as the baseline. Every district is filled in vote mode, so the map shows real winners and margins.
-  - **Swing sliders:** one slider per party, from -15 to +15 percentage points, applied nationally or to a single region (regional values add on top of the national value). The party's vote share changes in every district where it ran a candidate, the other parties are rescaled so each district still totals 100%, and winners are recalculated immediately.
-  - A comparison table shows each party's district seats in the previous election, the forecast, and the change, plus total seats including party-list.
-  - Party-list seats are estimated from the summed district votes (the previous-election data has no party-list votes). This can be switched off to enter party-list votes yourself.
-  - Moving a slider overwrites any districts you edited by hand. "รีเซ็ตการปรับ" clears all swings and "ออกจากโหมดพยากรณ์" leaves forecast mode while keeping the current map.
-- **Random fill** to try the tool quickly.
+  - **Real constituency map (default):** the 2026 boundaries from [Thai-ECT-election-map](https://github.com/naponjatusripitak/Thai-ECT-election-map) (MIT). Areas too small to click at country scale (Bangkok and its neighbours, Chiang Mai, Nakhon Ratchasima, Songkhla and others) are repeated enlarged in boxes beside the country.
+  - **Square-tile map:** one square per district, with every province drawn as its own block, placed by hand after the Nation TV election report. Region name boxes can be clicked to zoom.
+  - **Province table:** one full-width band per region, each province with its district squares. Click a province name to paint the whole province.
+- **Zoom steps (both maps):** whole country, then a region, then a province. Use the zoom menu in the top right of the map, click a region box or a province name, or use the back button. The mouse back button, the Esc key and the "ย้อนกลับ" button all zoom out one step. Painting works at every zoom level. In a zoomed view the other regions fade, the province borders get heavier, and the province names appear. On the real map the names are hidden in the country view unless "แสดงชื่อจังหวัด" is ticked.
+- **Map controls:** a sticky control bar keeps the brushes in reach while you work. The "ขยาย" slider enlarges the map, and the pan button (or the middle mouse button, or Space + drag) moves it. While panning, clicks never paint.
+- **Hover card:** hovering a district shows the top parties with votes and percentages, the total, the winning margin and, if a comparison is selected, who held the seat before.
+- **Seat summary:** hemicycle chart, seat bar with the majority line, a per-party table (district / party-list / total) and per-region bars. The seven regions are ภาคเหนือ, ภาคตะวันออกเฉียงเหนือ, ภาคกลาง, **กรุงเทพฯและปริมณฑล** (Bangkok, Nonthaburi, Pathum Thani, Samut Prakan, Nakhon Pathom, Samut Sakhon), ภาคตะวันออก, ภาคตะวันตก and ภาคใต้.
+- **Party-list seats (บัญชีรายชื่อ):** enter nationwide votes per party. The 100 seats are allocated by largest remainder. Helpers can fill the totals from district votes or approximate them from district seat shares.
+- **Coalition builder (รัฐบาล):** tick parties to see whether the bloc reaches a majority and whether a member can nominate a PM candidate. "Auto-find" searches for minimal winning combinations in which every member is necessary. You can require or exclude parties and cap the number of parties.
+- **Customizable parties (ตั้งค่าพรรค):** rename, recolor, add or delete parties, and set each party's ideology (see below).
+- **Messages:** notices appear as toasts and questions as dialogs, not browser alerts.
+- **Save and share:** autosave to `localStorage`, a share link (the scenario compressed into the URL hash), JSON export and import, and CSV export and import of district votes.
+- **Random fill (สุ่มทดลอง):** fills every district with random vote counts, so the hover card has scores and the margin decides the stripes, and also random party-list votes.
 
-## Quick start
+## Forecast mode (พยากรณ์)
 
-No build step or dependencies to install. Open `index.html` in a modern browser.
+The button **"โหลดผลเลือกตั้งครั้งล่าสุด (2026)"** loads the real 2026 result as the baseline. Every district is filled in vote mode.
 
-An internet connection is needed for two external resources:
+- **Swing sliders:** one per party, from -100 to +100 percentage points. Each has a − and + button (0.25 per click, 1 with Shift held) and a number box you can type into. A swing can apply to the whole country or to one region (regional values add on top of the national value). The party's share changes in every district where it ran, the other parties are rescaled so each district still totals 100%, and winners are recalculated at once.
+- **Adjusted share:** each party row shows the real share and the share after your adjustment, with the change in points, for example "(จริง 25.4% → 33.4% (+8.0))".
+- **Ideology (อุดมการณ์):** two sliders move the whole country along the economic axis (left ↔ right) or the social axis (libertarian ↔ authoritarian), also with − / + buttons (1 per click, 5 with Shift). A collapsible list gives every party its two positions for the forecast. See "Ideology" below.
+- **Comparison table:** each party's district seats in the real result and in the forecast, the change, and total seats including party-list.
+- **Show only changed districts:** a button filters the map to districts whose winner differs from the real 2026 winner.
+- **Party-list:** estimated from the summed district votes by default (or switch it off to use the EC's real party-list votes).
+- Moving a slider overwrites any districts you edited by hand. "รีเซ็ตการปรับ" clears all swings and ideology settings, and "ออกจากโหมดพยากรณ์" leaves forecast mode while keeping the current map.
 
-- Google Fonts (Sarabun)
-- [lz-string](https://github.com/pieroxy/lz-string) from jsDelivr (used for share links)
+### Ideology
 
-If lz-string fails to load, the app still works, but the share-link button will not.
+Each party has a position on two axes, from -100 to +100:
+
+- **เศรษฐกิจ (`ec`):** left / welfare state (-100) to right / free market (+100)
+- **สังคม (`au`):** libertarian / decentralist (-100) to authoritarian / conservative (+100)
+
+Defaults come from the `PARTY_IDEOLOGY` table in the script (values from -1.00 to +1.00, shown ×100). It covers the 2026 parties and the 2023 and 2019 parties, and lookup is by party name. A value you set yourself in ตั้งค่าพรรค overrides the table, and the forecast tab can override a party's position again for the forecast only. A party that is not in the table, or has been renamed, starts at 0 on both axes.
+
+The effect on the vote: with the country mood at `m` on an axis and a party at position `p`, the party's swing is `IDE_K × (m_ec × p_ec + m_au × p_au) / 10000` points, with `IDE_K = 15`. A mood of +100 gives a party at +100 up to +15 points on that axis, and a party at -100 loses 15. This swing is added to the party's normal national and regional swing. It is a simple model chosen for illustration, not an estimate.
+
+## Comparison with other elections
+
+The "เปรียบเทียบกับการเลือกตั้ง" menu chooses the baseline shown in the hover card and the change markers: the real 2026 result, 2023, or 2019 (district results for each, in `elections-history.json`). For 2023 a button also loads those results as the working data. Parties are matched across elections by name (ก้าวไกล and อนาคตใหม่ are shown as ประชาชน, เพื่อไทรวมพลัง as ไทรวมพลัง, and unknown small parties as อื่น ๆ). 2019 has 350 districts, so it is compared by province and district number.
 
 ## Default data: the 2026 election
 
-A first visit loads the real 8 February 2026 result: all 400 constituencies with votes per party, and the real party-list votes and seats (from the Wikipedia page *Results of the 2026 Thai general election*, which cites Thai PBS and the Election Commission). Party-list seats stay at the EC's real numbers until you edit a party-list vote. The page has a few internal inconsistencies (some row totals do not equal the sum of the party columns); the figures are used as published, except Nakhon Ratchasima 14, where the People's Party and Pheu Thai columns were swapped relative to the page's own winner column.
+A first visit loads the real 8 February 2026 result: all 400 constituencies with votes per party, and the real party-list votes and seats (from the Wikipedia page *Results of the 2026 Thai general election*, which cites Thai PBS and the Election Commission). Party colours follow that page. Party-list seats stay at the EC's real numbers until you edit a party-list vote.
 
-## Previous-election data
+The page has a few internal inconsistencies (some row totals do not equal the sum of the party columns). The figures are used as published, except Nakhon Ratchasima 14, where the People's Party and Pheu Thai columns were swapped relative to the page's own winner column.
 
-The previous election's constituency results are embedded in `index.html` as the `PRIOR` constant, built from `constituency.csv` (one row per candidate: province code, province, district, candidate number, name, party, votes).
-
-- It covers 397 of the 400 districts. Nan 1, Bangkok 15 and Prachinburi 2 are not in the source file and stay undecided in forecast mode.
-- Parties with meaningful votes or seats are kept as separate parties; the rest are grouped as "อื่น ๆ".
-- Obvious typos in party names were corrected (for example `กลาธรรม` to `กล้าธรรม`), and the English province name "Sakon Nakhon" was mapped to `สกลนคร`.
-- Parties in the data that were not in the default list (ไทรวมพลัง, เศรษฐกิจ, โอกาสใหม่, ไทยสร้างไทย) were added to `DEFAULT_PARTIES`. ชาติไทยพัฒนา had no candidates in the data and shows 0.
-- Data keys are `"province|district"`, with party order stored in `PRIOR.p`. To use a different election, regenerate `PRIOR` in the same shape.
+The 2026 results are embedded in the script as `PRIOR` (district votes, keys `"province|district"`, party order in `PRIOR.p`) and `PRIOR_PL` (party-list votes and seats). To use a different election, regenerate them in the same shape.
 
 ## Defaults and rules
 
@@ -68,7 +86,7 @@ The previous election's constituency results are embedded in `index.html` as the
 | Minimum seats to nominate a PM candidate | 25 |
 | "Comfortable majority" threshold | 300 |
 
-All of these live in the `CONFIG` object near the top of the script.
+All of these live in the `CONFIG` object near the top of the script. Margin thresholds for the strength levels (15% and 7%) are in `result()`.
 
 ## CSV format
 
@@ -80,34 +98,38 @@ Import and export use one row per district per party, with this header (Thai col
 เชียงใหม่,1,เพื่อไทย,38000
 ```
 
-Columns are province, district number, party name (or party id), and votes. (This is a different layout from the source `constituency.csv` used for the previous-election data.) Unknown party names are added automatically with a random color. Rows that do not match a known province and district are skipped, and the import reports how many.
+Columns are province, district number, party name (or party id), and votes. Unknown party names are added automatically with a random colour. Rows that do not match a known province and district are skipped, and the import reports how many.
 
-## JSON scenarios
+## JSON scenarios and saved data
 
-"Save file" writes the full state (parties, district results, party-list votes, coalition choices, view settings). "Open file" only accepts files whose district array matches the current number of districts. If you change the district layout, older scenario files will be rejected. Files and share links from before the forecast update (state version 1) are also rejected, because the district counts changed.
+"Save file" writes the full state (parties with their ideology, district results, party-list votes, coalition choices, forecast and view settings). "Open file" only accepts files whose district array matches the current number of districts (400).
+
+The state is version 2 and is autosaved under the key `th-election-sim-v2`. District order was changed once (อุทัยธานี, ตาก and others moved region), so older saves without `ord: 2` are remapped by province and district number when loaded. A forecast adjustment saved for the old region name "กรุงเทพมหานคร" is renamed to "กรุงเทพฯและปริมณฑล". The internal district order does not follow the display regions, so moving a province between regions never breaks saved files.
 
 ## Customizing
 
-Everything is in `index.html`:
+Everything is in `webapp/thai-election-sim.html`:
 
 - `CONFIG`: seat counts, majority, PM nomination threshold, stable-majority threshold.
-- `REGIONS`: districts per province, grouped by region. The total must equal `CONFIG.DISTRICT_SEATS`; otherwise a warning banner appears. Counts follow the previous-election file: Chiang Mai 10, Pathum Thani 8, Phang Nga 2, Nakhon Si Thammarat 9.
-- `PROV_POS`: approximate latitude and longitude per province, used to lay out the hex map.
-- `GEO`: layout tuning for the hex map (`k` for geographic spread, `pull` for how strongly provinces stay near their real position, `iter` for relaxation passes).
-- `DEFAULT_PARTIES`: starting parties, ids, and colors.
-- `PRIOR`: embedded previous-election results used by forecast mode.
-- `LEVELS` and the margin thresholds in `result()`: how vote margins map to shades.
+- `REGIONS_OLD`: districts per province in the fixed district order (do not reorder; saved files depend on it). `REGIONS` is derived from it, with Bangkok's neighbours moved into the Bangkok region (`BKK_MOVED`). The total must equal `CONFIG.DISTRICT_SEATS`; otherwise a warning banner appears.
+- `PROV_POS`, `LAYOUT`, `COLS`, `NUDGE`, `REGION_TAG`, `REGION_TAG_CELL`: placement of the square-tile map (province blocks, hand-set positions, and where the region name boxes go).
+- `INSETS`: which areas get an enlarged box on the real map.
+- `DEFAULT_PARTIES`, `COLOR_UPDATE`, `EXTRA_COLORS`: starting parties and their colours.
+- `PARTY_IDEOLOGY`, `IDE_K`: default ideology positions and the strength of the ideology swing.
+- `STRIPE`: stripe widths and gap tints for close races.
+- `PRIOR`, `PRIOR_PL`: the embedded 2026 results.
 
 ## How it works (briefly)
 
-- **Hex map:** provinces start at their geographic positions, are pushed apart so they do not overlap (similar to a Dorling cartogram), and then each province grows cell by cell around its center until it has one hexagon per district.
+- **Square-tile map:** every province is a compact block of squares (about as wide as it is tall), started at a hand-set position, pushed apart if blocks overlap, snapped to a grid and outlined. Province and region name boxes are placed by scoring candidate positions for overlap with squares and other names.
+- **Real map:** the SVG viewBox is animated between the country, region and province targets. Province names are sized in screen pixels for the current zoom, and names that would sit side by side are pushed apart. Stripes are SVG patterns, re-scaled on every zoom so they stay about 6 pixels wide. The enlarged boxes hold their own copies of the district shapes for the same reason.
 - **Coalition search:** brute-forces subsets of up to the 16 largest parties and keeps minimal winning sets, up to the party-count limit you set. At most 40 results are shown.
-- **Forecast:** for each district, previous vote shares are shifted by the party's national plus regional swing. Parties with a swing get exactly the adjusted share (floored at 0) and the unswung parties share the remainder in proportion to their previous shares. Votes are then rounded and fed through the normal vote-mode winner logic.
-- **State:** held in a single object (version 2), saved to `localStorage` under the key `th-election-sim-v2`.
+- **Forecast:** for each district, previous vote shares are shifted by the party's national, regional and ideology swing. Parties with a swing get exactly the adjusted share (floored at 0) and the unswung parties share the remainder in proportion to their previous shares. Votes are then rounded and fed through the normal vote-mode winner logic.
 
 ## Notes and limitations
 
-- The hex map is a schematic with one equal-size cell per district. Positions are approximate and are not real constituency boundaries.
+- The square-tile map is a schematic: positions are hand-placed and approximate, not real boundaries.
 - The district counts per province are defaults. Verify them against the latest announcement from Thailand's Election Commission (กกต.) before relying on them.
-- Forecasts are simple swing models on last election's district results. They ignore candidate effects, turnout changes, and parties that did not run in a district.
+- Forecasts are simple swing models on the real 2026 district results. They ignore candidate effects, turnout changes, and parties that did not run in a district. The ideology effect is a toy model and the default positions are rough estimates.
 - Party-list allocation is a simplified largest remainder calculation on the votes you enter. It does not model every detail of the legal formula.
+- The 2019 data is the preliminary count (28 March 2019), with 350 districts.
