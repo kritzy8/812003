@@ -1,0 +1,101 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/me",
+      "destination": "/html/me.html"
+    },
+    {
+      "source": "/th",
+      "destination": "/index-th.html"
+    },
+    {
+      "source": "/legacy",
+      "destination": "/html/legacy/index.html"
+    },
+    {
+      "source": "/legacy/th",
+      "destination": "/html/legacy/index-th.html"
+    },
+    {
+      "source": "/legacy/me",
+      "destination": "/html/legacy/me.html"
+    },
+    {
+      "source": "/legacy/th/me",
+      "destination": "/html/legacy/me-th.html"
+    },
+    {
+      "source": "/th/me",
+      "destination": "/html/me-th.html"
+    },
+    {
+      "source": "/card",
+      "destination": "/html/card.html"
+    },
+    {
+      "source": "/link",
+      "destination": "/html/link.html"
+    },
+    {
+      "source": "/mymidnight",
+      "destination": "/html/my_midnight.html"
+    },
+    {
+      "source": "/intern",
+      "destination": "/html/kkuicinterncoopguide.html"
+    },
+    {
+      "source": "/kkuiccourse",
+      "destination": "/html/kkuiccourse.html"
+    },
+    {
+      "source": "/love",
+      "destination": "/html/love404.html"
+    },
+    {
+      "source": "/404",
+      "destination": "/html/404.html"
+    },
+    {
+      "source": "/403",
+      "destination": "/html/403.html"
+    },
+    {
+      "source": "/ttotwkatfp",
+      "destination": "/ttotwkatfp/ttotwkatfp.html"
+    },
+    {
+      "source": "/200yrs",
+      "destination": "/200yrs/200yrs.html"
+    },
+    {
+      "source": "/mynextdoorneighbor",
+      "destination": "/mynextdoorneighbor/mynextdoorneighbor.html"
+    },
+    {
+      "source": "/fs2",
+      "destination": "/frozenserver2/html/fs2.html"
+    },
+    {
+      "source": "/fs2map",
+      "destination": "/frozenserver2/fs2map"
+    },
+    {
+      "source": "/lovster",
+      "destination": "/lovster/lovster.html"
+    },
+    {
+      "source": "/untiltheendoftime",
+      "destination": "/untiltheendoftime/untiltheendoftime.html"
+    },
+    {
+      "source": "/cooppaper",
+      "destination": "/files/pdf/Process_of_making_visual_design_in_the_3DEXPERIENCE_Works_Innovation_Day_2025_event.pdf"
+    },
+    {
+      "source": "/valentine",
+      "destination": "/html/valentine.html"
+    }
+  ]
+}

@@ -81,17 +81,25 @@ body {
   background: var(--sel-bg);
 }
 
-/* ---------- fixed buttons from basic.css (light mode only, dark stays as basic.css) ---------- */
+/* ---------- fixed buttons from basic.css (shadows and rotation are light mode only) ---------- */
 
 .light-theme .swmode.fa-solid {
   rotate: var(--icon-rotation);
 }
-.light-theme .ttt,
-.light-theme .swmode,
-.light-theme .lang-th,
-.light-theme .lang-en {
+/* the floating buttons share one background and one hover background, in both themes */
+.ttt,
+.swmode,
+.lang-th,
+.lang-en {
   background-color: var(--ttt-bg-color);
 }
+.ttt:hover,
+.swmode:hover,
+.lang-th:hover,
+.lang-en:hover {
+  background-color: var(--ttt-hover-bg-color);
+}
+
 .light-theme .ttt,
 .light-theme .lang-th,
 .light-theme .lang-en {
@@ -103,11 +111,9 @@ body {
 .light-theme .ttt:hover,
 .light-theme .lang-th:hover,
 .light-theme .lang-en:hover {
-  background-color: var(--ttt-hover-bg-color);
   box-shadow: var(--ttt-hover-shadow);
 }
 .light-theme .swmode:hover {
-  background-color: var(--ttt-hover-bg-color);
   box-shadow: var(--swmode-hover-shadow);
 }
 .light-theme .ttt:hover.fa-solid,

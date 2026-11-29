@@ -11,6 +11,10 @@ RewriteRule ^ %{REQUEST_URI}.html [L]
 
 RewriteRule ^me/?$ /html/me.html
 RewriteRule ^th/?$ /index-th.html
+RewriteRule ^legacy/?$ /html/legacy/index.html
+RewriteRule ^legacy/th/?$ /html/legacy/index-th.html
+RewriteRule ^legacy/me/?$ /html/legacy/me.html
+RewriteRule ^legacy/th/me/?$ /html/legacy/me-th.html
 RewriteRule ^th/me/?$ /html/me-th.html
 RewriteRule ^card/?$ /html/card.html
 RewriteRule ^link/?$ /html/link.html
