@@ -52,9 +52,9 @@
 }
 .ft-cols {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 32px 24px;
-  max-width: 520px;
+  max-width: 600px;
   margin: 44px 0 0 auto;
 }
 .ft-col {
