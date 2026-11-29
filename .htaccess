@@ -15,6 +15,9 @@ RewriteRule ^legacy/?$ /html/legacy/index.html
 RewriteRule ^legacy/th/?$ /html/legacy/index-th.html
 RewriteRule ^legacy/me/?$ /html/legacy/me.html
 RewriteRule ^legacy/th/me/?$ /html/legacy/me-th.html
+RewriteRule ^legacy/link/?$ /html/legacy/link.html
+RewriteRule ^legacy/404/?$ /html/legacy/404.html
+RewriteRule ^legacy/403/?$ /html/legacy/403.html
 RewriteRule ^th/me/?$ /html/me-th.html
 RewriteRule ^card/?$ /html/card.html
 RewriteRule ^link/?$ /html/link.html

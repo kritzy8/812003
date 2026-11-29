@@ -1,0 +1,62 @@
+/*
+  404 and 403 pages. Uses the blueprint look from /index.css; this file only adds the centered message.
+  The 403 page adds class "forbidden" to <body> to swap the blue accent for red.
+*/
+html,
+body {
+  min-height: 100vh;
+}
+body {
+  display: flex;
+  flex-direction: column;
+}
+body.forbidden {
+  --accent: #ff4d5e;
+  --accent-ink: #ffffff;
+}
+body.forbidden.light-theme {
+  --accent: #c4162a;
+  --accent-ink: #ffffff;
+}
+.err-band {
+  display: flex;
+  flex: 1;
+}
+.err-band .frame {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 48px 20px;
+}
+.err-box {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  padding: 36px 36px 40px;
+  background-color: var(--panel);
+}
+.err-box .mono {
+  color: var(--faint);
+}
+.err-big {
+  margin: 18px 0 14px;
+  font-size: clamp(56px, 12vw, 88px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+.err-msg {
+  font-size: clamp(18px, 3.4vw, 24px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.err-sub {
+  margin-top: 14px;
+}
+.err-box .btn {
+  margin-top: 28px;
+}

@@ -83,57 +83,67 @@
       name="msapplication-TileImage"
       content="../img/favicon/ms-icon-144x144.png"
     />
-    <meta name="theme-color" content="#111111" />
+    <meta name="theme-color" content="#08090a" />
     <title>Link Center</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Noto+Sans+Thai:wght@100;200;300;400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../footer.css" />
+    <link rel="stylesheet" href="../mainh.css" />
+    <link rel="stylesheet" href="../css/basic.css" />
+    <link rel="stylesheet" href="../index.css" />
     <link rel="stylesheet" href="../css/link.css" />
-    <link rel="stylesheet" href="../css/footer.css" />
     <script
       src="https://kit.fontawesome.com/d68c00e31a.js"
       crossorigin="anonymous"
     ></script>
   </head>
   <body data-api="/api/links.php">
-    <img class="banner" src="../img/elements/link.webp" alt="" />
-    <h1 class="page-title">
-      Link Center
-      <span class="page-subtitle">รวบรวมลิงก์ที่ฝากไว้ทั้งหมด</span>
-    </h1>
-    <nav class="menu-button">
-      <a class="btn" href="https://812003.xyz"
-        ><i class="fa-solid fa-house"></i> Home Page</a
-      >
-      <button class="btn" id="admin-toggle" type="button">
-        <i class="fa-solid fa-lock"></i> <span>Admin</span>
-      </button>
-    </nav>
+    <a href="#"><i class="ttt fa-solid fa-arrow-up"></i></a>
+    <a><i class="swmode fa-solid fa-circle-half-stroke" id="switchtheme" aria-label="Switch light / dark"></i></a>
+    <script src="../js/darkmode.js"></script>
 
-    <section class="center-card" id="login-card" hidden>
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Admin login</h2>
+    <div class="band">
+      <div class="frame page-head">
+        <span class="mono hero-kicker">/ link center</span>
+        <h1 class="name">Link Center</h1>
+        <p class="hero-bio">รวบรวมลิงก์ที่ฝากไว้ทั้งหมด</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="https://812003.xyz"><i class="fa-solid fa-house"></i> Home Page</a>
+          <button class="btn" id="admin-toggle" type="button">
+            <i class="fa-solid fa-lock"></i> <span>Admin</span>
+          </button>
         </div>
-        <form class="form" id="login-form">
-          <label class="field">
-            <span class="field-label">Password</span>
-            <input class="input" id="login-password" type="password" autocomplete="current-password" required />
-          </label>
-          <button class="btn btn-primary" type="submit">Log in</button>
-          <p class="status" id="login-status" role="status"></p>
-        </form>
       </div>
-    </section>
+    </div>
 
-    <section class="center-card" id="add-card" hidden>
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Add or shorten a link</h2>
+    <div class="band" id="login-card" hidden>
+      <div class="frame dotted pad">
+        <div class="box panel">
+          <div class="head"><span class="mono">01</span><h2>Admin login</h2><span class="mono">/ login</span></div>
+          <form class="form" id="login-form">
+            <label class="field">
+              <span class="field-label">Password</span>
+              <input class="input" id="login-password" type="password" autocomplete="current-password" required />
+            </label>
+            <button class="btn primary" type="submit">Log in</button>
+            <p class="status" id="login-status" role="status"></p>
+          </form>
         </div>
+      </div>
+    </div>
+
+    <div class="band" id="add-card" hidden>
+      <div class="frame dotted pad">
+        <div class="box panel">
+          <div class="head"><span class="mono">02</span><h2>Add or shorten a link</h2><span class="mono">/ add</span></div>
         <form class="form" id="add-form">
           <label class="field">
             <span class="field-label">Name</span>
@@ -169,23 +179,26 @@
             <input id="add-hidden" type="checkbox" />
             <span>Admin only (hide from the public table)</span>
           </label>
-          <button class="btn btn-primary" type="submit">Add to table</button>
+          <button class="btn primary" type="submit">Add to table</button>
           <p class="status" id="add-status" role="status"></p>
         </form>
+        </div>
       </div>
-    </section>
+    </div>
 
-    <section class="center-card">
-      <div class="card card-wide">
-        <div class="card-head card-head-row">
-          <h2 class="card-title">All of the links ever hosted</h2>
-          <span class="count" id="count"></span>
+    <div class="band">
+      <div class="frame">
+        <div class="head">
+          <span class="mono">03</span>
+          <h2>All of the links ever hosted</h2>
+          <span class="mono">/ links</span>
+          <span class="mono count" id="count"></span>
         </div>
         <div class="toolbar">
           <input class="input" id="search" type="search" placeholder="Search by name, tag or link" aria-label="Search links" />
         </div>
         <div class="table-wrap">
-          <table class="links" id="links-table">
+          <table class="link-table" id="links-table">
             <thead>
               <tr>
                 <th class="name">Name</th>
@@ -199,14 +212,12 @@
           </table>
         </div>
         <p class="empty" id="empty" hidden>No links found.</p>
-        <p class="note">If you want a link in this table, please contact admin.</p>
+        <p class="note mono">If you want a link in this table, please contact admin.</p>
       </div>
-    </section>
+    </div>
 
     <dialog class="modal" id="edit-dialog">
-      <div class="card-head">
-        <h2 class="card-title">Edit link</h2>
-      </div>
+      <div class="head"><span class="mono">EDIT</span><h2>Edit link</h2></div>
       <form class="form" id="edit-form">
         <label class="field">
           <span class="field-label">Name</span>
@@ -240,7 +251,7 @@
           <span>Admin only (hide from the public table)</span>
         </label>
         <div class="form-actions">
-          <button class="btn btn-primary" type="submit">Save</button>
+          <button class="btn primary" type="submit">Save</button>
           <button class="btn" id="edit-cancel" type="button">Cancel</button>
         </div>
         <p class="status" id="edit-status" role="status"></p>
@@ -250,6 +261,15 @@
     <footer id="footer"></footer>
     <script src="../js/link.js"></script>
     <script>
+      // Corner handles on every dashed box
+      document.querySelectorAll(".box").forEach((box) => {
+        ["tl", "tr", "bl", "br"].forEach((pos) => {
+          const corner = document.createElement("i");
+          corner.className = "corner " + pos;
+          box.appendChild(corner);
+        });
+      });
+
       fetch("/html/footer")
         .then((response) => response.text())
         .then((html) => (document.getElementById("footer").innerHTML = html));

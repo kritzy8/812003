@@ -1,28 +1,74 @@
+/*
+  The footer, shared by every page (html/footer.html). Same blueprint look as index.css, but it carries
+  its own colors so it also works on the older pages that do not load index.css.
+*/
 .footer {
-  background-color: #111111;
-  padding-top: 30px;
-  padding-bottom: 30px;
-  display: flex;
-  justify-content: center;
-  text-align: center;
+  --f-line: #24262b;
+  --f-bg: #0c0d0f;
+  --f-txt: #9a9ca3;
+  --f-faint: #62656d;
+  --f-hi: #f4f4f5;
+  --f-accent: #56ccff;
+  border-top: 1px solid var(--f-line);
+}
+.light-theme .footer {
+  --f-line: #cfcfc8;
+  --f-bg: #f9f9f7;
+  --f-txt: #55575c;
+  --f-faint: #8a8c91;
+  --f-hi: #101113;
+  --f-accent: #0b84b8;
+}
+/* the band above already draws this line on the blueprint pages */
+.band ~ footer .footer {
+  border-top: 0;
 }
 .g-f {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  margin-left: 8px;
-  margin-right: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 22px 28px;
+  background-color: var(--f-bg);
+  border-left: 1px solid var(--f-line);
+  border-right: 1px solid var(--f-line);
+}
+.g-f > div {
+  display: contents;
+}
+.g-f br {
+  display: none;
 }
 .footer-text,
 .footer-rc,
 .rc {
-  font-family: Inter, Arial, sans-serif;
+  font-family: "JetBrains Mono", "Noto Sans Thai", ui-monospace, Consolas, monospace;
   font-weight: normal;
-  color: #ffffff;
-  font-size: 12px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1.7;
+  color: var(--f-faint);
+}
+.footer-rc {
+  color: var(--f-txt);
 }
 .rc {
-  text-decoration: none;
+  color: var(--f-txt);
+  text-decoration: underline;
+  text-decoration-color: var(--f-line);
+  text-underline-offset: 3px;
+  transition: color 200ms, text-decoration-color 200ms;
 }
 .rc:hover {
-  text-decoration: underline;
+  color: var(--f-accent);
+  text-decoration-color: var(--f-accent);
+}
+@media all and (max-width: 560px) {
+  .g-f {
+    padding: 18px;
+  }
 }

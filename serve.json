@@ -26,6 +26,18 @@
       "destination": "/html/legacy/me-th.html"
     },
     {
+      "source": "/legacy/link",
+      "destination": "/html/legacy/link.html"
+    },
+    {
+      "source": "/legacy/404",
+      "destination": "/html/legacy/404.html"
+    },
+    {
+      "source": "/legacy/403",
+      "destination": "/html/legacy/403.html"
+    },
+    {
       "source": "/th/me",
       "destination": "/html/me-th.html"
     },
