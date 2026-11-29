@@ -1,5 +1,5 @@
 <?php
-// JSON API used by html/link.html.
+// JSON API used by pages/link.html.
 //   GET  /api/links.php                      -> { links: [...], admin: bool, base: "https://..." }
 //   POST /api/links.php  {action: "login",  password}
 //   POST /api/links.php  {action: "logout"}

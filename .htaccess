@@ -9,24 +9,24 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^ %{REQUEST_URI}.html [L]
 
-RewriteRule ^me/?$ /html/me.html
+RewriteRule ^me/?$ /pages/me.html
 RewriteRule ^th/?$ /index-th.html
-RewriteRule ^legacy/?$ /html/legacy/index.html
-RewriteRule ^legacy/th/?$ /html/legacy/index-th.html
-RewriteRule ^legacy/me/?$ /html/legacy/me.html
-RewriteRule ^legacy/th/me/?$ /html/legacy/me-th.html
-RewriteRule ^legacy/link/?$ /html/legacy/link.html
-RewriteRule ^legacy/404/?$ /html/legacy/404.html
-RewriteRule ^legacy/403/?$ /html/legacy/403.html
-RewriteRule ^th/me/?$ /html/me-th.html
-RewriteRule ^card/?$ /html/card.html
-RewriteRule ^link/?$ /html/link.html
-RewriteRule ^mymidnight/?$ /html/my_midnight.html
-RewriteRule ^intern/?$ /html/kkuicinterncoopguide.html
-RewriteRule ^kkuiccourse/?$ /html/kkuiccourse.html
-RewriteRule ^love/?$ /html/love404.html
-RewriteRule ^404/?$ /html/404.html
-RewriteRule ^403/?$ /html/403.html
+RewriteRule ^legacy/?$ /legacy/index.html
+RewriteRule ^legacy/th/?$ /legacy/index-th.html
+RewriteRule ^legacy/me/?$ /legacy/me.html
+RewriteRule ^legacy/th/me/?$ /legacy/me-th.html
+RewriteRule ^legacy/link/?$ /legacy/link.html
+RewriteRule ^legacy/404/?$ /legacy/404.html
+RewriteRule ^legacy/403/?$ /legacy/403.html
+RewriteRule ^th/me/?$ /pages/me-th.html
+RewriteRule ^card/?$ /pages/card.html
+RewriteRule ^link/?$ /pages/link.html
+RewriteRule ^mymidnight/?$ /pages/my_midnight.html
+RewriteRule ^intern/?$ /pages/kkuicinterncoopguide.html
+RewriteRule ^kkuiccourse/?$ /pages/kkuiccourse.html
+RewriteRule ^love/?$ /pages/love404.html
+RewriteRule ^404/?$ /error/404.html
+RewriteRule ^403/?$ /error/403.html
 
 RewriteRule ^ttotwkatfp/?$ /ttotwkatfp/ttotwkatfp.html
 RewriteRule ^200yrs/?$ /200yrs/200yrs.html
@@ -41,8 +41,8 @@ RewriteRule ^cooppaper/?$ /files/pdf/Process_of_making_visual_design_in_the_3DEX
 Redirect /coopslide https://www.canva.com/design/DAGbiEMAa4c/jwupmvxMic65SYiwjCdkDA/edit
 Redirect /cooplink https://drive.google.com/drive/u/1/folders/1-2sSW7y3RTSXQnIYJR8BisIIQ3_myzjm
 
-ErrorDocument 404 /html/404.html
-ErrorDocument 403 /html/403.html
+ErrorDocument 404 /error/404.html
+ErrorDocument 403 /error/403.html
 
 Redirect /discord https://discord.gg/MemFf9WyCV
 Redirect /fb https://facebook.com/kritzy08
@@ -74,7 +74,7 @@ Redirect /untiltheendoftimeraw https://www.readawrite.com/a/c0253a5b10ec99ee2847
 Redirect /checker https://script.google.com/macros/s/AKfycbzySE16f8Z_ixAxwzwbpap_wU5UbBXizqgqubyJzjlf3S_ydKRFC5zl-Gxtj_UCVgmtAA/exec
 
 Redirect /hbd https://youtu.be/FXgBBsbKwMI?si=-2itD4hHLv8gpZyO&t=45
-RewriteRule ^valentine/?$ /html/valentine.html
+RewriteRule ^valentine/?$ /pages/valentine.html
 
 # Short links made on /link (see api/go.php). Anything else that is not a real file or folder
 # is looked up there, and shows the 404 page when nothing matches.

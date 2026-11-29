@@ -97,10 +97,10 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="../footer.css" />
-    <link rel="stylesheet" href="../mainh.css" />
+    <link rel="stylesheet" href="/footer/footer.css" />
+    <link rel="stylesheet" href="/css/site/mainh.css" />
     <link rel="stylesheet" href="../css/basic.css" />
-    <link rel="stylesheet" href="../index.css" />
+    <link rel="stylesheet" href="/css/site/index.css" />
     <script
       src="https://kit.fontawesome.com/d68c00e31a.js"
       crossorigin="anonymous"
@@ -117,7 +117,7 @@
         <!-- gen:head -->
         <span class="mono fig">SUB_01</span>
         <span class="mono hero-kicker">พอร์ตโฟลิโอ / ประสบการณ์</span>
-        <h1 class="name"><span>รองประธานฝ่ายโสตทัศนูปกรณ์ โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)</span></h1>
+        <h1 class="name"><span>ผู้ช่วยฝ่ายโสตฯและสารสนเทศ โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)</span></h1>
         <p class="hero-bio">พ.ค. 2019 - มี.ค. 2020</p>
         <!-- /gen:head -->
         <div class="hero-actions">
@@ -193,7 +193,7 @@
         });
       });
 
-      fetch("/html/footer")
+      fetch("/footer/footer")
         .then((response) => response.text())
         .then((html) => (document.getElementById("footer").innerHTML = html));
     </script>

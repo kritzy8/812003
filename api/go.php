@@ -26,7 +26,7 @@ if ($target !== null) {
 }
 
 http_response_code(404);
-$page = dirname(__DIR__) . '/html/404.html';
+$page = dirname(__DIR__) . '/error/404.html';
 if (is_readable($page)) {
     readfile($page);
 } else {

@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/me",
-      "destination": "/html/me.html"
+      "destination": "/pages/me.html"
     },
     {
       "source": "/th",
@@ -11,67 +11,67 @@
     },
     {
       "source": "/legacy",
-      "destination": "/html/legacy/index.html"
+      "destination": "/legacy/index.html"
     },
     {
       "source": "/legacy/th",
-      "destination": "/html/legacy/index-th.html"
+      "destination": "/legacy/index-th.html"
     },
     {
       "source": "/legacy/me",
-      "destination": "/html/legacy/me.html"
+      "destination": "/legacy/me.html"
     },
     {
       "source": "/legacy/th/me",
-      "destination": "/html/legacy/me-th.html"
+      "destination": "/legacy/me-th.html"
     },
     {
       "source": "/legacy/link",
-      "destination": "/html/legacy/link.html"
+      "destination": "/legacy/link.html"
     },
     {
       "source": "/legacy/404",
-      "destination": "/html/legacy/404.html"
+      "destination": "/legacy/404.html"
     },
     {
       "source": "/legacy/403",
-      "destination": "/html/legacy/403.html"
+      "destination": "/legacy/403.html"
     },
     {
       "source": "/th/me",
-      "destination": "/html/me-th.html"
+      "destination": "/pages/me-th.html"
     },
     {
       "source": "/card",
-      "destination": "/html/card.html"
+      "destination": "/pages/card.html"
     },
     {
       "source": "/link",
-      "destination": "/html/link.html"
+      "destination": "/pages/link.html"
     },
     {
       "source": "/mymidnight",
-      "destination": "/html/my_midnight.html"
+      "destination": "/pages/my_midnight.html"
     },
     {
       "source": "/intern",
-      "destination": "/html/kkuicinterncoopguide.html"
+      "destination": "/pages/kkuicinterncoopguide.html"
     },
     {
       "source": "/kkuiccourse",
-      "destination": "/html/kkuiccourse.html"
+      "destination": "/pages/kkuiccourse.html"
     },
     {
       "source": "/love",
-      "destination": "/html/love404.html"
+      "destination": "/pages/love404.html"
     },
     {
       "source": "/404",
-      "destination": "/html/404.html"
+      "destination": "/error/404.html"
     },
     {
       "source": "/403",
-      "destination": "/html/403.html"
+      "destination": "/error/403.html"
     },
     {
       "source": "/ttotwkatfp",
@@ -107,7 +107,7 @@
     },
     {
       "source": "/valentine",
-      "destination": "/html/valentine.html"
+      "destination": "/pages/valentine.html"
     }
   ]
 }

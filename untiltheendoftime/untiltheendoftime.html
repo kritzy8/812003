@@ -115,7 +115,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="untiltheendoftime.css" />
-    <link rel="stylesheet" href="../css/footer.css" />
+    <link rel="stylesheet" href="/footer/footer.css" />
     <link rel="stylesheet" href="../css/mainh.css" />
     <link rel="stylesheet" href="../css/basic.css" />
   </head>
@@ -518,7 +518,7 @@
     <div style="margin-top: 100px"></div>
     <footer id="footer"></footer>
     <script>
-      fetch("../html/footer-untiltheendoftime")
+      fetch("/footer/footer-untiltheendoftime")
         .then((response) => response.text())
         .then((data) => {
           document.getElementById("footer").innerHTML = data;
