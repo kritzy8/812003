@@ -1,6 +1,7 @@
 /*
-  404 and 403 pages. Uses the blueprint look from /index.css; this file only adds the centered message.
-  The 403 page adds class "forbidden" to <body> to swap the blue accent for red.
+  404, 403 and 500 pages. Uses the blueprint look from /index.css; this file only adds the centered message.
+  The 403 page adds class "forbidden" to <body> to swap the blue accent for red;
+  the 500 page adds "servererror" for amber.
 */
 html,
 body {
@@ -16,6 +17,14 @@ body.forbidden {
 }
 body.forbidden.light-theme {
   --accent: #c4162a;
+  --accent-ink: #ffffff;
+}
+body.servererror {
+  --accent: #ffb020;
+  --accent-ink: #1a1200;
+}
+body.servererror.light-theme {
+  --accent: #e68e0a;
   --accent-ink: #ffffff;
 }
 .err-band {
