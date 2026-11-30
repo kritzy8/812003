@@ -1,145 +1,89 @@
-h3,
-h2 {
-  margin-right: 18px !important;
+/* KKUIC course tracker: course rows on top of index.css */
+.page-head h1.name {
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
 }
-h3 {
-  padding: 18px 0 18px 18px;
-  margin: 0 0 !important;
-  font-size: 20px !important;
-  font-family: Noto Sans Thai;
-  font-weight: 600;
-  background-color: #424242;
-  border-top-left-radius: 14px;
-  border-top-right-radius: 14px;
-  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.3);
+.row.course {
+  grid-template-columns: 210px 1fr auto;
+  align-items: start;
 }
-.center-card {
-  display: flex;
-  justify-content: center;
-}
-.card {
-  display: inline-block;
-  background-color: #292929;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
-  padding: 18px 18px 18px 18px;
-  border-radius: 14px;
-  margin: 0px 8px 20px 8px;
-  width: 800px;
-}
-.invis-card {
-  display: inline-block;
-  border-radius: 14px;
-  margin: 0px 8px 20px 8px;
-  width: 800px;
-}
-.nopadding {
-  padding: 0 !important;
-}
-.nobtmmargin {
-  margin-bottom: 0 !important;
-}
-.mainhr {
-  height: 1px;
-  background-color: #373737;
-  border-style: none;
-  margin: 0;
-}
-.item {
-  margin: 18px 18px;
-  display: flex;
-  justify-content: space-between;
-  column-gap: 16px;
-  text-decoration: none;
-}
-.course-info {
-}
-.course-status {
-  align-content: center;
-}
-a:link,
-a:visited {
-  text-decoration: none;
-}
-.stt-open,
-.stt-close,
-.stt-check,
-.stt-unk {
-  font-family: Inter, Arial, sans-serif;
-  color: #f5f5f7;
-  font-weight: 700;
-  font-size: 14px;
-  padding: 8px 22px;
-  border-radius: 20px;
-  border-style: solid;
-  border-width: 3px;
-}
-.stt-open {
-  border-color: #19aa5d;
-  background-color: #19aa5d40;
-}
-.stt-close {
-  border-color: #dc1421;
-  background-color: #dc142140;
-}
-.stt-close:hover,
-.stt-check:hover,
-.stt-unk:hover {
-  cursor: no-drop;
-}
-.stt-check {
-  border-color: #fcba03;
-  background-color: #fcba0340;
-}
-.stt-unk {
-  border-color: #888888;
-  background-color: #88888840;
-  white-space: nowrap;
-}
-.multisec {
+.course .when {
   display: flex;
   flex-direction: column;
+  gap: 6px;
 }
-.type-minor,
-.type-free {
-  font-family: Inter, Arial, sans-serif;
-  color: #f5f5f7;
-  font-weight: 600;
-  font-size: 14px;
-  padding: 5px 16px;
-  border-radius: 20px;
-  margin-right: 8px;
-}
-.type-minor {
-  background-color: #7f30bd;
-}
-.type-free {
-  background-color: #2456a1;
-}
-.course-name {
-  display: flex;
-}
-.title {
-  font-family: Inter, Arial, sans-serif;
-  color: #56ccff;
-  font-weight: 600;
-  font-size: 16px;
-}
-.g-info {
+.ctype {
   display: inline-block;
-  margin-top: 8px;
+  width: fit-content;
+  padding: 2px 6px;
+  border: 1px solid var(--line-2);
+  color: var(--muted);
 }
-.info {
-  font-family: Inter, Arial, sans-serif;
-  color: #f5f5f7;
-  font-weight: 500;
+.ctype.free {
+  color: var(--green);
+  border-color: var(--green);
+}
+.ctype.minor {
+  color: var(--purple);
+  border-color: var(--purple);
+}
+.secs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.sec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sec span:first-child {
+  color: var(--txt);
+  font-family: var(--mono);
   font-size: 12px;
-  margin-right: 8px;
+  text-transform: uppercase;
 }
-.end {
-  margin: 18px 0 18px 18px;
-  font-family: Noto Sans Thai;
-  font-weight: 400;
-  text-align: center;
-  background-color: transparent;
-  box-shadow: none;
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--line-2);
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 200ms;
+}
+.status.open {
+  color: var(--green);
+  border-color: var(--green);
+}
+.status.close {
+  color: var(--pink);
+  border-color: var(--pink);
+}
+a.status:hover {
+  background-color: var(--hover);
+}
+@media (max-width: 860px) {
+  .row.course {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .course .when {
+    flex-direction: row;
+    align-items: center;
+  }
+  .status {
+    justify-self: start;
+  }
 }
