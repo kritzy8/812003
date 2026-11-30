@@ -170,9 +170,22 @@
 /* ---------- layout: map on the left, panels on the right ---------- */
 
 .sim .layout {
+  --side: clamp(440px, 28vw, 560px);
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(440px, 28vw, 560px);
+  grid-template-columns: minmax(0, 1fr) var(--side);
   align-items: start;
+}
+/* the divider between the map and the side panel runs the whole height of the layout, even when the panel's content is short */
+.sim .layout::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: var(--side);
+  z-index: 7; /* above the sticky control bar (z-index 6), which reaches the edge of the column and used to hide the line */
+  border-left: 1px solid var(--line);
+  pointer-events: none;
 }
 .sim .col-main {
   min-width: 0;
@@ -180,7 +193,6 @@
 }
 .sim .col-side {
   min-width: 0;
-  border-left: 1px solid var(--line);
 }
 .sim .card {
   padding: 0 24px 22px;
@@ -245,6 +257,37 @@
 }
 .sim .legend {
   margin: 10px 0 14px;
+}
+.sim .legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.sim .legend .lgh {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.sim .legend .lgi {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sim .legend .lgsw {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 14px;
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.45);
+}
+.sim .legend .lgsep {
+  width: 1px;
+  height: 14px;
+  background: var(--line-2);
+}
+.sim .legend .lgnote {
+  margin-left: auto;
 }
 .sim #toolbar .hrow {
   margin: 4px 0;
@@ -427,11 +470,15 @@
   display: none;
 }
 /* the selected colour opens up to show its name right next to the swatch */
-.sim .palette .pbtn.on {
+.sim .palette .pbtn.on,
+.sim .palette .pbtn[data-t="erase"],
+.sim .palette .pbtn[data-t="toss"] {
   padding: 4px 10px 4px 6px;
   gap: 8px;
 }
-.sim .palette .pbtn.on .pn {
+.sim .palette .pbtn.on .pn,
+.sim .palette .pbtn[data-t="erase"] .pn,
+.sim .palette .pbtn[data-t="toss"] .pn {
   display: inline;
   font-size: 13px;
   font-weight: 600;
@@ -884,6 +931,20 @@
   padding-top: 3px;
   color: var(--faint);
 }
+.sim .notes ul {
+  max-width: 100ch;
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+.sim .notes li + li {
+  margin-top: 2px;
+}
+.sim .notes li::marker {
+  color: var(--faint);
+}
 .sim .notes p {
   max-width: 100ch;
   color: var(--muted);
@@ -966,6 +1027,9 @@
 @media all and (max-width: 1080px) {
   .sim .layout {
     grid-template-columns: 1fr;
+  }
+  .sim .layout::after {
+    display: none;
   }
   .sim .col-side {
     position: static;
@@ -1501,4 +1565,27 @@
 }
 .sim .idep {
   margin-top: 6px;
+}
+
+/* map header: the three views sit next to the title, the control bar is split into groups */
+.sim .sec-head.has-views {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.sim .sec-head.has-views .seg {
+  margin-left: 14px;
+}
+.sim .vgroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.sim .vgroup + .vgroup {
+  padding-left: 18px;
+  border-left: 1px solid var(--line-2);
+}
+.sim #viewbar.onegrp .vgroup {
+  padding-left: 0;
+  border-left: 0;
 }
