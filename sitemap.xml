@@ -4,168 +4,426 @@
     <loc>https://812003.xyz</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <lastmod>2024-09-25</lastmod>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/th</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <lastmod>2024-09-25</lastmod>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/me</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <lastmod>2024-09-25</lastmod>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/th/me</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <lastmod>2024-09-25</lastmod>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/avsmd</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/avsmd_th</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/kkuesports</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/kkuesports_th</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/msccontract</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/msccontract_th</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/msccoop</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/msccoop_th</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/scsmd</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/scsmd_th</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/sss</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/sss_th</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/universityprojects</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/me/universityprojects_th</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp</loc>
-    <changefreq>daily</changefreq>
+    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2024-10-13</lastmod>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch0</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch7</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
-</url>
-<url>
-    <loc>https://812003.xyz/ttotwkatfp/ch7</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch8</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch9</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch10</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch11</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch12</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2024-10-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/ttotwkatfp/ch13</loc>
-    <changefreq>daily</changefreq>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch14</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch15</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch16</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch17</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch18</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch19</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch20</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch21</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch22</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch23</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch24</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch25</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch26</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch27</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch28</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch29</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/ttotwkatfp/ch30</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/mynextdoorneighbor</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2024-10-13</lastmod>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
-    <loc>https://812003.xyz/ttotwkatfp/ch13</loc>
-    <changefreq>daily</changefreq>
+    <loc>https://812003.xyz/mynextdoorneighbor/ch0</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/mynextdoorneighbor/ch1</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/mynextdoorneighbor/ch2</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/mynextdoorneighbor/ch3</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/mynextdoorneighbor/ch4</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/mynextdoorneighbor/ch5</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/mynextdoorneighbor/ch6</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/mynextdoorneighbor/ch7</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/mynextdoorneighbor/ch8</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/mynextdoorneighbor/ch9</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/lovster</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2024-10-13</lastmod>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
-    <loc>https://812003.xyz/mymidnight</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <lastmod>2024-10-06</lastmod>
+    <loc>https://812003.xyz/untiltheendoftime</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
-    <loc>https://812003.xyz/intern</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <lastmod>2024-09-24</lastmod>
-</url>
-<url>
-    <loc>https://812003.xyz/card</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <lastmod>2024-09-25</lastmod>
+    <loc>https://812003.xyz/200yrs</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/link</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
-    <lastmod>2024-10-06</lastmod>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
-    <loc>https://812003.xyz/403</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-    <lastmod>2024-10-06</lastmod>
+    <loc>https://812003.xyz/election</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
-    <loc>https://812003.xyz/404</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-    <lastmod>2024-10-06</lastmod>
+    <loc>https://812003.xyz/card</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/kkuiccourse</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/mymidnight</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <lastmod>2026-11-30</lastmod>
+</url>
+<url>
+    <loc>https://812003.xyz/intern</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <lastmod>2026-11-30</lastmod>
 </url>
 <url>
     <loc>https://812003.xyz/love</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
-    <lastmod>2024-10-06</lastmod>
+    <lastmod>2026-11-30</lastmod>
 </url>
 </urlset>
