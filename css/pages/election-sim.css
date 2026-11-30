@@ -1589,3 +1589,8 @@
   padding-left: 0;
   border-left: 0;
 }
+
+/* real map: a strip above the map is left for the zoom menu, so the menu does not cover the enlarged boxes */
+.sim #map.rv #geoWrap {
+  padding-top: 62px;
+}

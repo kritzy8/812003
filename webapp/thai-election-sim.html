@@ -717,7 +717,7 @@
       ];
 
       /* ผลเลือกตั้ง ส.ส. 2026 (8 ก.พ. 2026) ครบ 400 เขต จาก en.wikipedia.org/wiki/Results_of_the_2026_Thai_general_election (ตาราง Detailed results, อ้างอิง Thai PBS / กกต.)
-   p = ชื่อพรรค, d = { "จังหวัด|เขต": [[ลำดับพรรค, คะแนน], ...] } เรียงจากมากไปน้อย; PRIOR_PL = คะแนนและที่นั่งบัญชีรายชื่อจริง */
+       p = ชื่อพรรค, d = { "จังหวัด|เขต": [[ลำดับพรรค, คะแนน], ...] } เรียงจากมากไปน้อย; PRIOR_PL = คะแนนและที่นั่งบัญชีรายชื่อจริง */
       const PRIOR = {
         p: [
           "ภูมิใจไทย",
@@ -4706,6 +4706,9 @@
           REGIONS[BKK_REG] = [...provs, ...moved];
         } else REGIONS[reg] = provs.filter((p) => !BKK_MOVED.includes(p[0]));
       }
+      // provinces are listed in Thai alphabetical order inside each region (the district order used by saved files comes from REGIONS_OLD, so it is unaffected)
+      for (const provs of Object.values(REGIONS))
+        provs.sort((a, b) => a[0].localeCompare(b[0], "th"));
       for (const [reg, provs] of Object.entries(REGIONS))
         provs.forEach((p) => (REG_OF[p[0]] = reg));
       const DISTRICTS = [];
@@ -4759,7 +4762,7 @@
         fc: { on: false, nat: {}, reg: {}, scope: "all", pl: true },
       });
       /* Saved scenarios list districts in the order of the provinces at the time. The order changed when ตาก, สมุทรสงคราม and
-   อุทัยธานี moved region, so states without ord: 2 are re-mapped by province and district number. */
+       อุทัยธานี moved region, so states without ord: 2 are re-mapped by province and district number. */
       const OLD_ORDER = [
         ["เชียงใหม่", 10],
         ["เชียงราย", 7],
@@ -5010,8 +5013,8 @@
         return (r * 299 + g * 587 + b * 114) / 1000 < 140;
       };
       /* Close races are drawn as diagonal stripes of the party colour: the colour itself stays true (no fading into the
-   background), and the narrower the margin, the thinner the stripes and the wider the gaps. The gap is a tint of the
-   same colour, lighter on dark colours and darker on light ones, so the stripes stay visible on every party. */
+       background), and the narrower the margin, the thinner the stripes and the wider the gaps. The gap is a tint of the
+       same colour, lighter on dark colours and darker on light ones, so the stripes stay visible on every party. */
       const STRIPE = {
           2: { w: 0.78, mix: 0.4 }, // ค่อนข้างแน่: mostly the party colour with thin pale lines
           1: { w: 0.3, mix: 0.62 }, // เอนเอียง: mostly pale with thin lines of the party colour
@@ -5027,7 +5030,7 @@
           .join(",")})`;
       }
       /* A district that changed hands (flip) gets a second set of stripes running the other way, in a strong tint of its colour,
-   on top of the margin stripes (or on top of the solid colour when the seat is safe). */
+       on top of the margin stripes (or on top of the solid colour when the seat is safe). */
       function flipTint(color) {
         const t = isDark(color) ? 255 : 0;
         return `rgb(${rgbOf(color)
@@ -5268,7 +5271,7 @@
       }
 
       /* Where each province block sits, read off the Nation TV tile map: the centre of the block in a 832 x 1217 picture
-   (PX pixels per square). Shapes follow the picture too: COLS lists the provinces that are not roughly square. */
+       (PX pixels per square). Shapes follow the picture too: COLS lists the provinces that are not roughly square. */
       const PX = 14.5;
       const LAYOUT = {
         พะเยา: [320, 65],
@@ -5557,6 +5560,7 @@
           $("#navGrp").style.display =
           $("#showGrp").style.display =
             S.view === "grid" ? "none" : "";
+        $("#map").classList.toggle("rv", S.view === "real"); // the real map keeps a strip at the top for the zoom menu
         $("#viewbar").classList.toggle("onegrp", S.view === "grid"); // only the stripe group is left: no divider before it
         $("#numBox").style.display = S.view === "geo" ? "" : "none";
         renderCrumbs();
@@ -5591,7 +5595,7 @@
             }).join("")
           : "";
         map.innerHTML = `<div id="geoWrap"><svg class="hexmap" xmlns="http://www.w3.org/2000/svg" viewBox="${(HEX.cur || HEX.vb).map((v) => v.toFixed(3)).join(" ")}">
-    ${polys}<path class="pb" d="${HEX.pb}"/><path class="rb" d="${HEX.rb}"/>${nums}<g id="tags"></g></svg></div>`;
+        ${polys}<path class="pb" d="${HEX.pb}"/><path class="rb" d="${HEX.rb}"/>${nums}<g id="tags"></g></svg></div>`;
         map
           .querySelectorAll("polygon[data-i]")
           .forEach((el) => (TILES[+el.dataset.i] = el));
@@ -5613,10 +5617,10 @@
         DISTRICTS.forEach((d) => updateTile(d.idx));
       }
       /* Name tags (boxed, always readable): region names on the country view, province names once a region is open,
-   the province's own name when one province is open. Clicking a tag zooms there. Sized in screen pixels, so they
-   look the same at every zoom step. */
+       the province's own name when one province is open. Clicking a tag zooms there. Sized in screen pixels, so they
+       look the same at every zoom step. */
       /* Size of a name box and the text baseline that puts the letters (tone marks included) exactly in the middle of it.
-   The letters are measured on a canvas, because the SVG text box is taller than the ink, which made the text look off-centre. */
+       The letters are measured on a canvas, because the SVG text box is taller than the ink, which made the text look off-centre. */
       const _tagCtx = document.createElement("canvas").getContext("2d");
       function measureTag(tx, px, py) {
         const cs = getComputedStyle(tx),
@@ -5925,13 +5929,13 @@
         const regs = Object.keys(REGIONS),
           provs = HZ.reg ? REGIONS[HZ.reg] : [];
         el.innerHTML = `<span class="mono">ซูม</span>
-    <select id="zReg" aria-label="ภาค"><option value="">ทั้งประเทศ</option>${regs.map((r) => `<option value="${esc(r)}" ${HZ.reg === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select>
-    <select id="zProv" aria-label="จังหวัด" ${HZ.reg ? "" : "disabled"}><option value="">${HZ.reg ? "ทุกจังหวัดในภาค" : "—"}</option>${provs.map(([pv, n]) => `<option value="${esc(pv)}" ${HZ.prov === pv ? "selected" : ""}>${esc(pv)} (${n})</option>`).join("")}</select>
-    ${HZ.reg || HZ.prov ? '<button id="zBack" title="ซูมออก (Esc)"><i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>ซูมออก</button>' : ""}`;
+        <select id="zReg" aria-label="ภาค"><option value="">ทั้งประเทศ</option>${regs.map((r) => `<option value="${esc(r)}" ${HZ.reg === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select>
+        <select id="zProv" aria-label="จังหวัด" ${HZ.reg ? "" : "disabled"}><option value="">${HZ.reg ? "ทุกจังหวัดในภาค" : "—"}</option>${provs.map(([pv, n]) => `<option value="${esc(pv)}" ${HZ.prov === pv ? "selected" : ""}>${esc(pv)} (${n})</option>`).join("")}</select>
+        ${HZ.reg || HZ.prov ? '<button id="zBack" title="ซูมออก (Esc)"><i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>ซูมออก</button>' : ""}`;
       }
       /* Real constituency boundaries (2026) from naponjatusripitak/Thai-ECT-election-map, MIT,
-   simplified into th-districts-2569.json by a build script. d = path per "province|district", b = province borders,
-   l = label positions. Shared borders are simplified once so neighbours still fit together. */
+       simplified into th-districts-2569.json by a build script. d = path per "province|district", b = province borders,
+       l = label positions. Shared borders are simplified once so neighbours still fit together. */
       function loadReal() {
         if (REAL || REAL_ERR) return;
         fetch("/webapp/th-districts-2569.json")
@@ -5979,7 +5983,7 @@
         REAL.nat = [-VPAD, 0, VW, REAL.h];
         const from = REAL.cur || REAL.nat;
         map.innerHTML = `<div id="geoWrap"><svg class="real" xmlns="http://www.w3.org/2000/svg" viewBox="${from.join(" ")}">
-    ${polys}<path class="pb" d="${pb}"/><path class="rb" d="${rb}"/><g id="rlabels"></g><g id="insets"></g><g id="rtags"></g></svg></div>`;
+        ${polys}<path class="pb" d="${pb}"/><path class="rb" d="${rb}"/><g id="rlabels"></g><g id="insets"></g><g id="rtags"></g></svg></div>`;
         map
           .querySelectorAll("path[data-i]")
           .forEach((el) => (TILES[+el.dataset.i] = el));
@@ -5997,7 +6001,7 @@
         REAL.bb = bb;
         const rowH = SZ + TH + GP,
           ox = W + MIDGAP;
-        const oy = (REAL.h - (3 * rowH + 2 * SZ + GP + TH)) / 2;
+        const oy = (REAL.h - (3 * rowH + 2 * SZ + GP + 2 * TH)) / 2;
         let out = "";
         INSETS.forEach((n, ni) => {
           const sel = DISTRICTS.filter((d) =>
@@ -6010,17 +6014,24 @@
             y0 = Math.min(...sel.map((d) => bb[d.idx].y));
           const x1 = Math.max(...sel.map((d) => bb[d.idx].x + bb[d.idx].width)),
             y1 = Math.max(...sel.map((d) => bb[d.idx].y + bb[d.idx].height));
-          const half = Math.max(x1 - x0, y1 - y0) * (0.5 + n.pad),
-            cx = (x0 + x1) / 2,
-            cy = (y0 + y1) / 2;
-          const size = (n.span || 1) * SZ + ((n.span || 1) - 1) * GP;
+          const cx = (x0 + x1) / 2 + (n.focus ? n.focus[0] * (x1 - x0) : 0), // focus: shift the window, as a fraction of the area's size (negative = west / north)
+            cy = (y0 + y1) / 2 + (n.focus ? n.focus[1] * (y1 - y0) : 0);
+          const sx = n.spanX || n.span || 1,
+            sy = n.spanY || n.span || 1,
+            sizeW = sx * SZ + (sx - 1) * GP,
+            sizeH = sy * SZ + (sy - 1) * (GP + TH);
           const bx = ox + n.c * (SZ + GP),
             by = oy + n.r * rowH + TH,
-            k = size / (2 * half);
-          const wx0 = cx - half,
-            wy0 = cy - half,
-            wx1 = cx + half,
-            wy1 = cy + half;
+            fit = 1 + 2 * n.pad,
+            k =
+              Math.min(sizeW / ((x1 - x0) * fit), sizeH / ((y1 - y0) * fit)) *
+              (n.zoom || 1); // the whole area fits, with its padding; zoom > 1 goes closer and crops the edges
+          const halfX = sizeW / (2 * k),
+            halfY = sizeH / (2 * k);
+          const wx0 = cx - halfX,
+            wy0 = cy - halfY,
+            wx1 = cx + halfX,
+            wy1 = cy + halfY;
           const inWin = DISTRICTS.filter((d) => {
             const b = bb[d.idx];
             return (
@@ -6043,10 +6054,10 @@
             })
             .join("");
           out += `<g class="inset"><text class="plab inset-t" x="${bx}" y="${by - 14}">${esc(n.t)}</text>
-      <rect class="inset-bg" x="${bx}" y="${by}" width="${size}" height="${size}"/>
-      <clipPath id="ic${ni}"><rect x="${bx}" y="${by}" width="${size}" height="${size}"/></clipPath>
-      <g clip-path="url(#ic${ni})"><g transform="translate(${bx - wx0 * k} ${by - wy0 * k}) scale(${k})">
-        ${inWin.map((d) => `<path class="hx" data-i="${d.idx}" data-k="${k.toFixed(3)}" d="${REAL.d[d.prov + "|" + d.no] || ""}"/>`).join("")}${nums}</g></g></g>`;
+          <rect class="inset-bg" x="${bx}" y="${by}" width="${sizeW}" height="${sizeH}"/>
+          <clipPath id="ic${ni}"><rect x="${bx}" y="${by}" width="${sizeW}" height="${sizeH}"/></clipPath>
+          <g clip-path="url(#ic${ni})"><g transform="translate(${bx - wx0 * k} ${by - wy0 * k}) scale(${k})">
+            ${inWin.map((d) => `<path class="hx" data-i="${d.idx}" data-k="${k.toFixed(3)}" d="${REAL.d[d.prov + "|" + d.no] || ""}"/>`).join("")}${nums}</g></g></g>`;
         });
         svg.querySelector("#insets").innerHTML = out;
         INSET_EL = DISTRICTS.map(() => []); // the boxes hold their own copies of the shapes (a <use> copy cannot have its own stripe size)
@@ -6276,12 +6287,20 @@
           t: "หาดใหญ่และสงขลา",
           it: [["สงขลา", [1, 2, 3]]],
           pad: 0.3,
-          c: 2,
-          r: 1,
+          c: 1,
+          r: 2,
         },
         { t: "ภูเก็ต", it: [["ภูเก็ต", null]], pad: 0.08, c: 0, r: 2 },
-        { t: "ชายฝั่งชลบุรี", it: [["ชลบุรี", null]], pad: 0.08, c: 1, r: 2 },
-        { t: "สมุทรสาคร", it: [["สมุทรสาคร", null]], pad: 0.2, c: 2, r: 2 },
+        {
+          t: "ชายฝั่งชลบุรี",
+          it: [["ชลบุรี", null]],
+          pad: 0.08,
+          c: 2,
+          r: 1,
+          spanY: 2,
+          zoom: 2.2,
+          focus: [-0.24, 0],
+        },
         {
           t: "กรุงเทพมหานครและปริมณฑล",
           it: [
@@ -6289,13 +6308,16 @@
             ["นนทบุรี", null],
             ["ปทุมธานี", null],
             ["สมุทรปราการ", null],
+            ["สมุทรสาคร", null],
+            ["นครปฐม", null],
           ],
           pad: 0.05,
           c: 0,
           r: 3,
-          span: 2,
+          spanX: 3,
+          spanY: 2,
+          focus: [0.02, -0.02],
         },
-        { t: "นครปฐม", it: [["นครปฐม", null]], pad: 0.15, c: 2, r: 3 },
       ];
       function applyZoom() {
         const svg = document.querySelector("#geoWrap svg");
@@ -6307,7 +6329,7 @@
         const z = (S.zoom || 100) / 100;
         // At 100% the whole map fits the box without scrolling: the box is as tall as the screen allows
         // (minus the page header and control bar), and never shorter than 520px. Zooming in makes it bigger than the box.
-        const room = "(100vh - 230px)";
+        const room = S.view === "real" ? "(100vh - 290px)" : "(100vh - 230px)"; // the real map gives up a strip at the top to the zoom menu
         const wrap = svg.parentElement,
           national = S.view === "geo" && !HZ.reg && !HZ.prov;
         if (national) {
@@ -6456,8 +6478,8 @@
       }
 
       /* ===== earlier elections to compare with: 2026 (the real 2026 result already inside the page), and 2023 / 2019 from
-   elections-history.json (made from your two spreadsheets). Party names are mapped to today's parties; the successors of
-   อนาคตใหม่ and ก้าวไกล count as ประชาชน, and parties that are not in the simulator are grouped as อื่น ๆ. ===== */
+       elections-history.json (made from your two spreadsheets). Party names are mapped to today's parties; the successors of
+       อนาคตใหม่ and ก้าวไกล count as ประชาชน, and parties that are not in the simulator are grouped as อื่น ๆ. ===== */
       const CMP_ALIAS = {
         ก้าวไกล: "ประชาชน",
         อนาคตใหม่: "ประชาชน",
@@ -6759,13 +6781,13 @@
               `<button class="pbtn ${brush.type === "party" && brush.p === p.id ? "on" : ""}" data-p="${p.id}" title="${esc(p.name)}" style="--c:${p.color}"><i></i><span class="pn">${esc(p.name)}</span></button>`,
           )
           .join("")}
-     <button class="pbtn ${brush.type === "toss" ? "on" : ""}" data-t="toss" title="สูสี" style="--c:var(--tie)"><i></i><span class="pn">สูสี</span></button>
-     <button class="pbtn ${brush.type === "erase" ? "on" : ""}" data-t="erase" title="ยางลบ" style="--c:var(--empty)"><i></i><span class="pn">ยางลบ</span></button></div>
-     <div class="hrow">${[3, 2, 1].map((l) => `<button class="lbtn ${brush.type === "party" && brush.l === l ? "on" : ""}" data-l="${l}"><b style="background:${cur ? (shadeMode() ? shadeOf(cur.color, l) : stripeCss(cur.color, stripeM() ? l : 3)) : "var(--empty)"}"></b>${LEVELS[l]}</button>`).join("")}
-     <span class="gap"></span>
-     <button class="lbtn ${brush.scope !== "prov" && brush.scope !== "reg" ? "on" : ""}" data-scope="dist">ทีละเขต</button>
-     <button class="lbtn ${brush.scope === "prov" ? "on" : ""}" data-scope="prov">ทั้งจังหวัด</button>
-     <button class="lbtn ${brush.scope === "reg" ? "on" : ""}" data-scope="reg">ทั้งภาค</button></div>`;
+         <button class="pbtn ${brush.type === "toss" ? "on" : ""}" data-t="toss" title="สูสี" style="--c:var(--tie)"><i></i><span class="pn">สูสี</span></button>
+         <button class="pbtn ${brush.type === "erase" ? "on" : ""}" data-t="erase" title="ยางลบ" style="--c:var(--empty)"><i></i><span class="pn">ยางลบ</span></button></div>
+         <div class="hrow">${[3, 2, 1].map((l) => `<button class="lbtn ${brush.type === "party" && brush.l === l ? "on" : ""}" data-l="${l}"><b style="background:${cur ? (shadeMode() ? shadeOf(cur.color, l) : stripeCss(cur.color, stripeM() ? l : 3)) : "var(--empty)"}"></b>${LEVELS[l]}</button>`).join("")}
+         <span class="gap"></span>
+         <button class="lbtn ${brush.scope !== "prov" && brush.scope !== "reg" ? "on" : ""}" data-scope="dist">ทีละเขต</button>
+         <button class="lbtn ${brush.scope === "prov" ? "on" : ""}" data-scope="prov">ทั้งจังหวัด</button>
+         <button class="lbtn ${brush.scope === "reg" ? "on" : ""}" data-scope="reg">ทั้งภาค</button></div>`;
       }
 
       /* ===================== 10) สรุปผล ===================== */
@@ -6802,9 +6824,9 @@
           }
         });
         return `<svg viewBox="-1.05 -1.08 2.1 1.12">${out}
-    <line x1="0" y1="-1.06" x2="0" y2="-0.34" style="stroke:var(--faint)" stroke-width="0.006" stroke-dasharray="0.02 0.015"/>
-    <text x="0" y="-0.12" text-anchor="middle" font-size="0.16" font-weight="700" style="fill:var(--txt)">${big}</text>
-    <text x="0" y="-0.02" text-anchor="middle" font-size="0.07" style="fill:var(--muted)">${small}</text></svg>`;
+        <line x1="0" y1="-1.06" x2="0" y2="-0.34" style="stroke:var(--faint)" stroke-width="0.006" stroke-dasharray="0.02 0.015"/>
+        <text x="0" y="-0.12" text-anchor="middle" font-size="0.16" font-weight="700" style="fill:var(--txt)">${big}</text>
+        <text x="0" y="-0.02" text-anchor="middle" font-size="0.07" style="fill:var(--muted)">${small}</text></svg>`;
       }
       function renderRegionBars() {
         $("#regionBars").innerHTML = Object.keys(REGIONS)
@@ -6824,8 +6846,8 @@
               ? `นำ: ${esc(parts[0].name)} ${cnt[parts[0].id]}`
               : "ยังไม่มีผล";
             return `<div class="rrow"><div><b>${reg}</b> <span class="hint">(${ids.length} เขต)</span><br><span class="hint">${lead}</span></div>
-      <div class="rbar">${parts.map((p) => `<div style="width:${(cnt[p.id] / ids.length) * 100}%;background:${p.color}" title="${esc(p.name)} ${cnt[p.id]} เขต"></div>`).join("")}
-      ${und ? `<div style="width:${(und / ids.length) * 100}%;background:var(--empty)" title="ยังไม่ตัดสิน ${und}"></div>` : ""}</div></div>`;
+          <div class="rbar">${parts.map((p) => `<div style="width:${(cnt[p.id] / ids.length) * 100}%;background:${p.color}" title="${esc(p.name)} ${cnt[p.id]} เขต"></div>`).join("")}
+          ${und ? `<div style="width:${(und / ids.length) * 100}%;background:var(--empty)" title="ยังไม่ตัดสิน ${und}"></div>` : ""}</div></div>`;
           })
           .join("");
       }
@@ -6942,8 +6964,8 @@
               (
                 p,
               ) => `<tr><td><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</td><td class="num">${R.total[p.id]}</td>
-      <td><input type="checkbox" data-coal="${p.id}" ${S.coal.includes(p.id) ? "checked" : ""}></td>
-      <td><input type="checkbox" data-excl="${p.id}" ${S.excl.includes(p.id) ? "checked" : ""}></td></tr>`,
+          <td><input type="checkbox" data-coal="${p.id}" ${S.coal.includes(p.id) ? "checked" : ""}></td>
+          <td><input type="checkbox" data-excl="${p.id}" ${S.excl.includes(p.id) ? "checked" : ""}></td></tr>`,
             )
             .join("");
 
@@ -6970,7 +6992,7 @@
         }
         $("#coalStatus").innerHTML =
           `<div class="prog"><div style="width:${Math.min(100, (sum / CONFIG.TOTAL) * 100)}%;background:${need > 0 ? "var(--bad)" : "var(--good)"}"></div><span class="maj" style="left:${(CONFIG.MAJORITY / CONFIG.TOTAL) * 100}%"></span></div>
-    <div class="big">${sum} / ${CONFIG.TOTAL} เสียง</div><div>${msg}</div>${extra}`;
+        <div class="big">${sum} / ${CONFIG.TOTAL} เสียง</div><div>${msg}</div>${extra}`;
 
         $("#mustSel").innerHTML =
           '<option value="">— ไม่กำหนด —</option>' +
@@ -6993,8 +7015,8 @@
               (
                 p,
               ) => `<tr><td><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</td>
-      <td><input type="text" inputmode="decimal" data-pl="${p.id}" value="${S.pl[p.id] ? plFmt(S.pl[p.id]) : ""}"></td>
-      <td class="num hint" id="plp-${p.id}"></td><td class="num hint" id="plb-${p.id}"></td><td class="num" id="pls-${p.id}">0</td></tr>`,
+          <td><input type="text" inputmode="decimal" data-pl="${p.id}" value="${S.pl[p.id] ? plFmt(S.pl[p.id]) : ""}"></td>
+          <td class="num hint" id="plp-${p.id}"></td><td class="num hint" id="plb-${p.id}"></td><td class="num" id="pls-${p.id}">0</td></tr>`,
             )
             .join("");
       }
@@ -7003,15 +7025,15 @@
         ax,
         v,
       ) => `<label class="ideax"><span class="idel">${IDE_AXES[ax][2]} <small>${IDE_AXES[ax][0]} ↔ ${IDE_AXES[ax][1]}</small></span>
-  <button type="button" class="idstep" ${attrs} data-dir="-1" title="ลด 1 (Shift = 5)" aria-label="ลด">−</button><input type="range" min="-100" max="100" step="1" value="${v}" ${attrs}><button type="button" class="idstep" ${attrs} data-dir="1" title="เพิ่ม 1 (Shift = 5)" aria-label="เพิ่ม">+</button><input type="number" class="idev" min="-100" max="100" step="1" value="${v}" ${attrs} aria-label="${IDE_AXES[ax][2]}"></label>`;
+      <button type="button" class="idstep" ${attrs} data-dir="-1" title="ลด 1 (Shift = 5)" aria-label="ลด">−</button><input type="range" min="-100" max="100" step="1" value="${v}" ${attrs}><button type="button" class="idstep" ${attrs} data-dir="1" title="เพิ่ม 1 (Shift = 5)" aria-label="เพิ่ม">+</button><input type="number" class="idev" min="-100" max="100" step="1" value="${v}" ${attrs} aria-label="${IDE_AXES[ax][2]}"></label>`;
       function renderPartyEditor() {
         $("#partyEditor").innerHTML = byName()
           .map(
             (p) => `<div class="pecard"><div class="perow">
-    <input type="color" value="${p.color}" data-pc="${p.id}">
-    <input type="text" value="${esc(p.name)}" data-pn="${p.id}">
-    <button data-pdel="${p.id}" title="ลบพรรค">✕</button></div>
-    <div class="peide">${["ec", "au"].map((ax) => ideSlider(`data-pe="${ax}" data-pid="${p.id}"`, ax, ideOf(p, ax))).join("")}</div></div>`,
+        <input type="color" value="${p.color}" data-pc="${p.id}">
+        <input type="text" value="${esc(p.name)}" data-pn="${p.id}">
+        <button data-pdel="${p.id}" title="ลบพรรค">✕</button></div>
+        <div class="peide">${["ec", "au"].map((ax) => ideSlider(`data-pe="${ax}" data-pid="${p.id}"`, ax, ideOf(p, ax))).join("")}</div></div>`,
           )
           .join("");
       }
@@ -7027,7 +7049,7 @@
             (
               p,
             ) => `<label class="vrow"><span><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</span>
-    <input type="text" inputmode="numeric" data-p="${p.id}" value="${v[p.id] ? plFmt(v[p.id]) : ""}"></label>`,
+        <input type="text" inputmode="numeric" data-p="${p.id}" value="${v[p.id] ? plFmt(v[p.id]) : ""}"></label>`,
           )
           .join("");
         updateVoteInfo();
@@ -7276,9 +7298,9 @@
       }
       const priorIds = () => PRIOR.p.map(ensureParty);
       /* Ideology: every party has a position on two axes, -100..100.
-   ec: economic, left (-) <-> right (+).   au: social, libertarian (-) <-> authoritarian (+).
-   The forecast can move the whole country along either axis (mood); a party gains vote share when the mood moves toward its
-   side: swing (points) = IDE_K * (mood.ec * pos.ec + mood.au * pos.au) / 10000, i.e. up to IDE_K points per axis. */
+       ec: economic, left (-) <-> right (+).   au: social, libertarian (-) <-> authoritarian (+).
+       The forecast can move the whole country along either axis (mood); a party gains vote share when the mood moves toward its
+       side: swing (points) = IDE_K * (mood.ec * pos.ec + mood.au * pos.au) / 10000, i.e. up to IDE_K points per axis. */
       /* parties for lists (palette, setup, party-list table, vote dialog): Thai alphabetical order, "อื่น ๆ" last; S.parties itself keeps its order */
       const byName = () =>
         [...S.parties].sort(
@@ -7292,7 +7314,7 @@
           au: ["เสรีนิยม", "อำนาจนิยม", "สังคม"],
         };
       /* Default positions by party name, as [x, y] from -1 to +1 (x: left/welfare - right/free market, y: libertarian - authoritarian).
-   A party's own value (set in ตั้งค่าพรรค) wins; a party without one uses this table, 0 if it is not listed. */
+       A party's own value (set in ตั้งค่าพรรค) wins; a party without one uses this table, 0 if it is not listed. */
       const PARTY_IDEOLOGY = {
         // --- 1. พรรคในระบบจำลองปี 2026 (24 พรรค) ---
         ประชาชน: [-0.55, -0.75],
@@ -7527,7 +7549,7 @@
       /* ideology controls of the forecast tab: the mood of the whole country, then the position of each party */
       function ideRow(label, key, v, tip) {
         return `<div class="fcrow"><span>${label}</span>
-    <button type="button" class="idstep" data-ik="${key}" data-dir="-1" title="ลด 1 (Shift = 5)" aria-label="ลด">−</button><input type="range" min="-100" max="100" step="1" value="${v}" data-ik="${key}"><button type="button" class="idstep" data-ik="${key}" data-dir="1" title="เพิ่ม 1 (Shift = 5)" aria-label="เพิ่ม">+</button><input type="number" class="fcv" min="-100" max="100" step="1" value="${v}" data-ik="${key}" data-num="1" aria-label="${esc(tip)}"></div>`;
+        <button type="button" class="idstep" data-ik="${key}" data-dir="-1" title="ลด 1 (Shift = 5)" aria-label="ลด">−</button><input type="range" min="-100" max="100" step="1" value="${v}" data-ik="${key}"><button type="button" class="idstep" data-ik="${key}" data-dir="1" title="เพิ่ม 1 (Shift = 5)" aria-label="เพิ่ม">+</button><input type="number" class="fcv" min="-100" max="100" step="1" value="${v}" data-ik="${key}" data-num="1" aria-label="${esc(tip)}"></div>`;
       }
       function ideForecastHtml() {
         const m = ide().nat;
@@ -7541,7 +7563,7 @@
             ),
           )
           .join("");
-        const parties = S.parties
+        const parties = byName()
           .map((p) => {
             const rows = ["ec", "au"]
               .map((ax) =>
@@ -7557,9 +7579,9 @@
           })
           .join("");
         return `<div class="idebox"><h4>อุดมการณ์</h4>
-    <div class="hint">เลื่อนทั้งประเทศไปทางซ้าย/ขวา หรือเสรีนิยม/อำนาจนิยม: พรรคที่อยู่ฝั่งนั้นจะได้คะแนนเพิ่ม (สูงสุด ${IDE_K} จุด ต่อแกน) พรรคฝั่งตรงข้ามจะเสีย ตำแหน่งพรรคตั้งค่าได้ที่แท็บ "ตั้งค่าพรรค" และปรับเฉพาะการพยากรณ์ได้ด้านล่าง</div>
-    <div class="idehead">ทั้งประเทศ</div>${nat}
-    <details class="idedet"><summary>ตำแหน่งอุดมการณ์ของแต่ละพรรค</summary>${parties}</details></div>`;
+        <div class="hint">เลื่อนทั้งประเทศไปทางซ้าย/ขวา หรือเสรีนิยม/อำนาจนิยม: พรรคที่อยู่ฝั่งนั้นจะได้คะแนนเพิ่ม (สูงสุด ${IDE_K} จุด ต่อแกน) พรรคฝั่งตรงข้ามจะเสีย ตำแหน่งพรรคตั้งค่าได้ที่แท็บ "ตั้งค่าพรรค" และปรับเฉพาะการพยากรณ์ได้ด้านล่าง</div>
+        <div class="idehead">ทั้งประเทศ</div>${nat}
+        <details class="idedet"><summary>ตำแหน่งอุดมการณ์ของแต่ละพรรค</summary>${parties}</details></div>`;
       }
       /* "(+2.1 จุด)": what the ideology mood adds to each party */
       function updateIdeSwings() {
@@ -7588,30 +7610,37 @@
         const tgt = f.scope === "all" ? f.nat : f.reg[f.scope] || {};
         const missing = PRIOR_MISSING();
         body.innerHTML = `
-    <div class="hrow" style="margin-top:10px">
-      <label style="flex:1">ปรับระดับ
-        <select id="fcScope"><option value="all">ทั้งประเทศ</option>${Object.keys(
-          REGIONS,
-        )
-          .map(
-            (r) =>
-              `<option value="${r}" ${f.scope === r ? "selected" : ""}>${r}</option>`,
+        <div class="hrow" style="margin-top:10px">
+          <label style="flex:1">ปรับระดับ
+            <select id="fcScope"><option value="all">ทั้งประเทศ</option>${Object.keys(
+              REGIONS,
+            )
+              .map(
+                (r) =>
+                  `<option value="${r}" ${f.scope === r ? "selected" : ""}>${r}</option>`,
+              )
+              .join("")}</select></label>
+        </div>
+        <div class="hint">เลื่อนเพื่อบวก/ลบส่วนแบ่งคะแนนของพรรคในทุกเขตที่พรรคส่งผู้สมัคร (หน่วย: จุด %) พรรคอื่นจะถูกปรับสัดส่วนให้รวมเป็น 100% · ค่าระดับภาคจะบวกเพิ่มจากค่าทั้งประเทศ · การปรับจะเขียนทับเขตที่แก้เองด้วยมือ</div>
+        ${[...PRIOR_STAT]
+          .sort(
+            (a, b) =>
+              (a.name === "อื่น ๆ") - (b.name === "อื่น ๆ") ||
+              a.name.localeCompare(b.name, "th"),
           )
-          .join("")}</select></label>
-    </div>
-    <div class="hint">เลื่อนเพื่อบวก/ลบส่วนแบ่งคะแนนของพรรคในทุกเขตที่พรรคส่งผู้สมัคร (หน่วย: จุด %) พรรคอื่นจะถูกปรับสัดส่วนให้รวมเป็น 100% · ค่าระดับภาคจะบวกเพิ่มจากค่าทั้งประเทศ · การปรับจะเขียนทับเขตที่แก้เองด้วยมือ</div>
-    ${PRIOR_STAT.map((p) => {
-      const id = (S.parties.find((x) => x.name === p.name) || {}).id;
-      if (!id) return "";
-      const c = partyById(id).color,
-        v = tgt[id] || 0;
-      return `<div class="fcrow"><span><span class="dot" style="background:${c}"></span>${esc(p.name)} <span class="hint">(จริง ${(p.share * 100).toFixed(1)}%<span class="adj" id="fcs-${id}" data-base="${p.share * 100}"></span>)</span></span>
-        <button type="button" class="fcstep" data-step="${id}" data-dir="-1" title="ลด 0.25 (Shift = 1)" aria-label="ลด ${esc(p.name)}">−</button><input type="range" min="-100" max="100" step="0.25" value="${v}" data-fc="${id}"><button type="button" class="fcstep" data-step="${id}" data-dir="1" title="เพิ่ม 0.25 (Shift = 1)" aria-label="เพิ่ม ${esc(p.name)}">+</button><input type="number" class="fcv" id="fcv-${id}" data-fcn="${id}" min="-100" max="100" step="0.25" value="${v}" aria-label="ปรับ ${esc(p.name)} (จุด %)"></div>`;
-    }).join("")}
-    ${ideForecastHtml()}
-    <label class="hrow chk"><input type="checkbox" id="fcPl" ${f.pl ? "checked" : ""}> ประมาณบัญชีรายชื่อจากคะแนนรวมของเขต (ปิด = ใช้คะแนนบัญชีรายชื่อจริงของ กกต.)</label>
-    <table id="fcTable"></table>
-    ${missing.length ? `<div class="hint">เขตที่ไม่มีข้อมูลครั้งก่อน (ยังไม่ตัดสิน): ${missing.map(esc).join(", ")}</div>` : ""}`;
+          .map((p) => {
+            const id = (S.parties.find((x) => x.name === p.name) || {}).id;
+            if (!id) return "";
+            const c = partyById(id).color,
+              v = tgt[id] || 0;
+            return `<div class="fcrow"><span><span class="dot" style="background:${c}"></span>${esc(p.name)} <span class="hint">(จริง ${(p.share * 100).toFixed(1)}%<span class="adj" id="fcs-${id}" data-base="${p.share * 100}"></span>)</span></span>
+            <button type="button" class="fcstep" data-step="${id}" data-dir="-1" title="ลด 0.25 (Shift = 1)" aria-label="ลด ${esc(p.name)}">−</button><input type="range" min="-100" max="100" step="0.25" value="${v}" data-fc="${id}"><button type="button" class="fcstep" data-step="${id}" data-dir="1" title="เพิ่ม 0.25 (Shift = 1)" aria-label="เพิ่ม ${esc(p.name)}">+</button><input type="number" class="fcv" id="fcv-${id}" data-fcn="${id}" min="-100" max="100" step="0.25" value="${v}" aria-label="ปรับ ${esc(p.name)} (จุด %)"></div>`;
+          })
+          .join("")}
+        ${ideForecastHtml()}
+        <label class="hrow chk"><input type="checkbox" id="fcPl" ${f.pl ? "checked" : ""}> ประมาณบัญชีรายชื่อจากคะแนนรวมของเขต (ปิด = ใช้คะแนนบัญชีรายชื่อจริงของ กกต.)</label>
+        <table id="fcTable"></table>
+        ${missing.length ? `<div class="hint">เขตที่ไม่มีข้อมูลครั้งก่อน (ยังไม่ตัดสิน): ${missing.map(esc).join(", ")}</div>` : ""}`;
       }
       /* national share of the district votes right now, next to the real 2026 share: "(จริง 30.9% → 33.2%)" */
       function updateFcShares() {
@@ -7659,7 +7688,7 @@
             .map((r) => {
               const df = r.n - r.b;
               return `<tr><td><span class="dot" style="background:${r.p.color}"></span>${esc(r.p.name)}</td><td class="num">${r.b}</td><td class="num"><b>${r.n}</b></td>
-        <td class="num ${df > 0 ? "up" : df < 0 ? "dn" : ""}">${df > 0 ? "+" : ""}${df}</td><td class="num">${r.t}</td></tr>`;
+            <td class="num ${df > 0 ? "up" : df < 0 ? "dn" : ""}">${df > 0 ? "+" : ""}${df}</td><td class="num">${r.t}</td></tr>`;
             })
             .join("");
       }
@@ -8017,7 +8046,7 @@
                 (
                   c,
                 ) => `<div class="cres"><div>${c.set.map((id) => `<span class="chip" style="--c:${partyById(id).color}">${esc(partyById(id).name)} ${seats[id]}</span>`).join("")}</div>
-        <div style="white-space:nowrap"><b>${c.sum}</b> <button data-use="${c.set.join(",")}">ใช้</button></div></div>`,
+            <div style="white-space:nowrap"><b>${c.sum}</b> <button data-use="${c.set.join(",")}">ใช้</button></div></div>`,
               )
               .join("");
         };
