@@ -1,225 +1,124 @@
-html {
-  scroll-behavior: smooth;
-}
-::-webkit-scrollbar {
-  width: 0.5em;
-}
-::-webkit-scrollbar-track {
-  background: #000000;
-}
-::-webkit-scrollbar-thumb {
-  background: #56ccff;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #34a6d6;
-}
-.ttt {
-  position: fixed;
-  background-color: #292929;
-  font-size: 30px;
-  text-align: center;
-  padding: 10px 14px 10px 14px;
-  border-radius: 80px;
-  border-style: none;
-  bottom: 30px;
-  right: 30px;
-  box-shadow: 0px 0px 7px rgba(0, 0, 0, 0.5);
-  transition: all 200ms;
-  z-index: 1;
-  text-decoration: none !important;
-}
-.ttt:hover {
-  background-color: #1f1f1f;
-  color: #34a6d6;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.9);
-}
-.g-intro {
-  display: flex;
-  justify-content: center;
-  margin-top: 100px;
-  margin-bottom: 100px;
-}
-.intro {
-  text-align: center;
-}
-.intro-text-h {
-  font-family: Noto Sans Thai, Arial, sans-serif;
-  font-weight: 700;
-  font-size: 32px;
-  color: #f5f5f7;
-  text-decoration: none;
-}
-.intro-text-s {
-  font-family: Noto Sans Thai, Arial, sans-serif;
+/* Internship / co-op guide: intro text, handbook viewers and FAQ rows, on top of index.css */
+.page-head h1.name {
+  font-size: clamp(28px, 4vw, 44px);
   font-weight: 500;
-  font-size: 22px;
-  color: #f5f5f7;
-  text-decoration: none;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
 }
-.g-introduction,
-.g-guide,
-.g-faq {
-  display: flex;
-  justify-content: center;
-  margin-left: 8px;
-  margin-right: 8px;
-}
-.kz,
-.kz:visited {
-  text-decoration: none;
-  color: #f5f5f7;
-  transition: all 350ms;
-}
-.kz:hover {
-  color: #56ccff;
-}
-.link,
-.link:visited {
-  text-decoration: none;
-  color: #56ccff;
-  transition: all 350ms;
-}
-.link:hover {
-  color: #3893bb;
+.page-head .hero-bio a,
+.guide-text a,
+.row.faq a,
+.guide-credit a {
+  color: var(--accent);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
-.text-h {
-  font-family: Noto Sans Thai, Arial, sans-serif;
-  font-weight: 800;
-  font-size: 22px;
-  color: #f5f5f7;
-  margin-bottom: 10px;
+.guide-text {
+  max-width: 800px;
+  padding: 8px 28px 40px;
 }
-.text-s {
-  font-family: Noto Sans Thai, Arial, sans-serif;
-  font-weight: 500;
+.guide-text p {
+  margin-top: 14px;
+  color: var(--txt);
   font-size: 16px;
-  line-height: 1.75;
-  color: #f5f5f7;
-  margin-bottom: 10px;
+  line-height: 1.9;
 }
-.textcenter {
-  text-align: center;
+.books {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 28px;
+  border-top: 1px solid transparent;
+  border-image: var(--dash-img) 1 repeat;
 }
-.texthead {
-  color: #56ccff;
-  font-size: 26px;
-}
-.nm {
-  margin-bottom: 0 !important;
-}
-.card {
-  display: inline-block;
-  background-color: #292929;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
-  padding: 18px 18px 18px 18px;
-  border-radius: 14px;
-  margin-bottom: 50px;
-  margin-left: 8px;
-  margin-right: 8px;
-  width: 800px;
-}
-.guide-devide {
-  margin-bottom: 50px;
-}
-.handbook {
+.book {
   display: flex;
-  gap: 16px;
-}
-.g-hb {
-}
-.hb-container {
-  display: flex;
-  justify-content: center;
-  height: 100%;
-  width: 100%;
-  margin-bottom: 10px;
-}
-.hb {
-  width: 375px;
-  height: 650px;
-  border-radius: 6px;
-}
-
-@media all and (max-width: 650px) {
-  .handbook {
-    flex-direction: column;
-  }
-}
-
-.faq-h {
-  font-family: Noto Sans Thai, Arial, sans-serif;
-  font-weight: 700;
-  font-size: 20px;
-  color: #f5f5f7;
-  margin-bottom: 10px;
-}
-.faq-t {
-  font-family: Noto Sans Thai, Arial, sans-serif;
-  font-weight: 500;
-  font-size: 16px;
-  line-height: 1.75;
-  color: #f5f5f7;
-}
-.faq-hr {
-  height: 1px;
-  background-color: #373737;
-  border-style: none;
-  margin: 16px 0 16px;
-}
-.fa-solid,
-.fa-brands,
-.fa-solid:link,
-.fa-brands:link,
-.fa-solid:visited,
-.fa-brands:visited {
-  text-decoration: none;
-  color: #56ccff;
-}
-.g-bh {
-  margin-top: 40px;
-  display: flex;
-  justify-content: center;
-}
-.bh {
-  padding: 10px 16px 10px 16px;
-  border: none;
-  border-radius: 24px;
-  font-size: 16px;
-  text-decoration: none;
-  transition: box-shadow, color, background-color 200ms;
-  text-align: center;
-  font-family: Inter, Arial, sans-serif;
-  font-weight: bold;
-  color: #111111;
-  background-color: #56ccff;
-  box-shadow: 0px 3px 7px rgba(0, 0, 0, 1);
+  flex-direction: column;
   align-items: center;
-  margin-left: 8px;
-  margin-right: 8px;
+  gap: 14px;
+  min-width: 0;
 }
-.bh:hover {
-  background-color: #34a6d6;
-  box-shadow: 0px 3px 14px rgba(0, 0, 0, 1);
-}
-.bh:active {
-  border-width: 3px;
-  border: solid;
-  padding: 7px 13px 7px 13px;
-  color: #f5f5f7;
-  border-color: #56ccff;
-  background-color: #161617;
-}
-.g-resume {
-  display: flex;
-  justify-content: center;
-  margin-top: 40px;
-  margin-left: 8px;
-  margin-right: 8px;
-}
-.resume {
+.book-box {
+  box-sizing: border-box;
   width: 100%;
-  max-width: 600px;
-  height: 1fr;
-  border-radius: 10px;
+  max-width: 420px;
+  padding: 10px;
+  background-color: var(--panel);
+}
+.pdfview {
+  outline: none;
+}
+.pdf-stage {
+  position: relative;
+  min-height: 240px;
+  background-color: var(--bg);
+  border: 1px solid var(--line-2);
+}
+.pdf-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pdf-msg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  color: var(--faint);
+  text-align: center;
+}
+.pdf-msg[hidden] {
+  display: none;
+}
+.pdf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pdf-bar .btn {
+  padding: 9px 12px;
+}
+.pdf-bar .btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.pdf-count {
+  color: var(--faint);
+}
+.book-title {
+  color: var(--faint);
+  text-align: center;
+}
+.row.faq h3 {
+  font-family: "Noto Sans Thai", Inter, sans-serif;
+}
+.row.faq p {
+  color: var(--txt);
+  opacity: 0.85;
+}
+.row.faq p + p {
+  margin-top: 12px;
+}
+.guide-credit {
+  padding: 18px 28px;
+  color: var(--faint);
+  text-align: center;
+  line-height: 1.8;
+  text-transform: none;
+  border-top: 1px solid transparent;
+  border-image: var(--dash-img) 1 repeat;
+}
+@media (max-width: 760px) {
+  .books {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+  .guide-text {
+    padding: 4px 18px 32px;
+  }
 }
