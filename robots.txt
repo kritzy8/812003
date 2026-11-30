@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /legacy/
+Disallow: /api/
+
+Sitemap: https://812003.xyz/sitemap.xml
