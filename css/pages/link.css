@@ -7,7 +7,8 @@
 [hidden] {
   display: none !important;
 }
-.fa-solid {
+/* icons follow their text color, except the fixed buttons, which use the accent from index.css */
+.fa-solid:not(.ttt):not(.swmode) {
   color: inherit;
 }
 .pad {
