@@ -2,18 +2,17 @@
    Injects the official strip, sticky navigation, breadcrumbs, and footer,
    and renders the news list. */
 (function () {
-  const GS = "https://sites.google.com/view/frozenserver2/";
   const NAV = [
     { id: "home", label: "Home", icon: "house", href: "index.html" },
     { id: "news", label: "News", icon: "newspaper", href: "news.html" },
     { id: "gov", label: "Government", icon: "landmark", href: "government.html", children: [
       { label: "Announcements", icon: "bullhorn", href: "announcements.html" },
       { label: "Elections", icon: "check-to-slot", href: "elections.html" },
-      { label: "Laws", icon: "gavel", href: "laws.html" },
+      { label: "Laws", icon: "copy", href: "laws.html" },
       { label: "Addresses", icon: "location-dot", href: "addresses.html" },
     ] },
     { id: "map", label: "Map", icon: "map", href: "map.html" },
-    { id: "wiki", label: "Wiki", icon: "book-open", href: GS + "wiki", ext: true },
+    { id: "wiki", label: "Wiki", icon: "book-open", href: "wiki.html" },
   ];
   const ic = (n, c = "") => `<i class="fa-solid fa-${n} ${c}" aria-hidden="true"></i>`;
   const EXT = ic("arrow-up-right-from-square", "ext-i");
@@ -120,17 +119,62 @@
         <div class="foot-col"><h4>Government</h4>
           ${L("Overview", "government.html")}${L("Announcements", "announcements.html")}${L("Laws", "laws.html")}${L("Elections", "elections.html")}</div>
         <div class="foot-col"><h4>Services</h4>
-          ${L("Addresses", "addresses.html")}${L("World map", "map.html")}${L("Wiki", GS + "wiki", 1)}</div>
+          ${L("Addresses", "addresses.html")}${L("World map", "map.html")}${L("Wiki", "wiki.html")}</div>
         <div class="foot-col"><h4>This site</h4>
           ${L("Home", "index.html")}${L("News", "news.html")}</div>
       </div>
       <div class="foot-base">Copyright © 2017-${new Date().getFullYear()} Frozen Server 2, under the license to Triangle. All rights reserved.<br>
-        BLACKPINK House. 8 BLACKPINK Street, BLACKPINK City, Republic of BLACKPINK.<br>
-        Resources: <a href="https://fontawesome.com/" target="_blank" rel="noopener">Font Awesome</a>,
-        <a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a>,
-        <a href="https://apple.com/" target="_blank" rel="noopener">Apple</a>.</div>
+        Frozen Server 2 World Archives, 1F World Museum, 29 Longgonoy Avenue, Hanyang, Republic of BLACKPINK.<br>
+        Resources: <a href="https://fontawesome.com/" target="_blank" rel="noopener">Font Awesome</a> and
+        <a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a>.</div>
     </div>`;
   }
+
+  /* ---------- departments, from data/departments.js ---------- */
+  const DEPTS = window.FS2_DEPTS, BRANCHES = window.FS2_BRANCHES;
+  if (DEPTS) {
+    const light = [], dark = [];
+    Object.entries(DEPTS).forEach(([k, d]) => { light.push(`--d-${k}: ${d.color}`); if (d.colorDark) dark.push(`--d-${k}: ${d.colorDark}`); });
+    const st = document.createElement("style");
+    st.textContent = `:root { ${light.join("; ")} } :root[data-theme="dark"] { ${dark.join("; ")} }`;
+    document.head.appendChild(st);
+
+    const strip0 = document.querySelector(".marquee ul");
+    if (strip0) strip0.innerHTML = Object.values(DEPTS).map((d) => `<li><img src="${esc(d.logo)}" alt="" width="30" height="30"><span>${esc(d.abbr)}</span></li>`).join("");
+
+    document.querySelectorAll("[data-branches]").forEach((box) => {
+      box.innerHTML = (BRANCHES || []).map((b) => `
+        <div class="card branch">
+          <span class="mono">${esc(b.no)}</span>
+          <h3>${esc(b.en)}</h3>
+          <p class="th">${esc(b.th)}</p>
+          <ul>${Object.entries(DEPTS).filter(([, d]) => d.branch === b.id).map(([k, d]) => `
+            <li><img class="dl" src="${esc(d.logo)}" alt="" width="34" height="34" loading="lazy"><div>${esc(d.en)}<small>${esc(d.th)}</small></div><span class="abbr" data-d="${esc(k)}" style="--c: var(--d-${esc(k)})">${esc(d.abbr)}</span></li>`).join("")}</ul>
+        </div>`).join("");
+    });
+  }
+
+  /* ---------- numbers that count themselves ---------- */
+  const LAWS = window.FS2_LAWS || [];
+  if (LAWS.length) {
+    const n = {};
+    LAWS.forEach((l) => (n[l.type] = (n[l.type] || 0) + 1));
+    const NAMES = { constitution: ["constitution", "constitutions"], organic: ["organic act", "organic acts"], act: ["act", "acts"], code: ["code", "codes"], decree: ["decree", "decrees"], other: ["other", "others"] };
+    const label = (t) => `${n[t]} ${NAMES[t][n[t] === 1 ? 0 : 1]}`;
+    document.querySelectorAll('[data-count="laws"]').forEach((el) => (el.textContent = LAWS.length));
+    document.querySelectorAll('[data-laws="chips"]').forEach((el) => (el.innerHTML = ["constitution", "organic", "act", "code"].filter((t) => n[t]).map((t) => `<span>${label(t)}</span>`).join("")));
+    document.querySelectorAll('[data-laws="sentence"]').forEach((el) => {
+      const parts = Object.keys(NAMES).filter((t) => n[t]).map(label);
+      el.textContent = parts.length > 1 ? parts.slice(0, -1).join(", ") + ", and " + parts[parts.length - 1] : parts[0] || "";
+    });
+  }
+  /* years since founding: 25 November 2017, counted in whole years */
+  document.querySelectorAll('[data-count="years"]').forEach((el) => {
+    const now = new Date(), y = now.getFullYear() - 2017;
+    el.textContent = now.getMonth() > 10 || (now.getMonth() === 10 && now.getDate() >= 25) ? y : y - 1;
+  });
+  document.querySelectorAll('[data-count="cities"]').forEach((el) => (el.textContent = document.querySelectorAll('.cities a[href*="#city="]').length));
+  document.querySelectorAll('[data-count="nations"]').forEach((el) => (el.textContent = document.querySelectorAll(".nation").length));
 
   /* department strip: duplicate the logos once so the scroll loops seamlessly */
   const strip = document.querySelector(".marquee ul");
@@ -259,5 +303,59 @@
     n.nodeValue = n.parentElement.closest(SPLIT_OK)
       ? n.nodeValue.replace(NAME, `Frozen Server${NB}2`)
       : n.nodeValue.replace(NAME, `Frozen${NB}Server${NB}2`);
+  });
+})();
+
+/* atlas carousel: centered card, looping */
+(function () {
+  document.querySelectorAll("[data-carousel]").forEach((car) => {
+    const track = car.querySelector(".track"), prev = car.querySelector(".prev"), next = car.querySelector(".next");
+    const slides = [...car.querySelectorAll(".slide")];
+    const n = slides.length;
+    if (!track || n < 2) return;
+    let cur = 0;
+    const dots = document.createElement("div");
+    dots.className = "car-dots";
+    slides.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", "Show " + (s.querySelector(".cap").firstChild.textContent.trim()));
+      b.addEventListener("click", () => go(i));
+      dots.appendChild(b);
+    });
+    car.appendChild(dots);
+    function render() {
+      slides.forEach((s, i) => {
+        let o = ((i - cur) % n + n) % n;
+        if (o > n / 2) o -= n;
+        s.style.setProperty("--o", o);
+        s.dataset.pos = Math.abs(o) <= 1 ? o : "far";
+        const a = s.querySelector("a");
+        a.tabIndex = o === 0 ? 0 : -1;
+        s.setAttribute("aria-hidden", o === 0 ? "false" : "true");
+      });
+      [...dots.children].forEach((b, i) => (i === cur ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+    }
+    function go(i) { cur = ((i % n) + n) % n; render(); }
+    prev.addEventListener("click", () => go(cur - 1));
+    next.addEventListener("click", () => go(cur + 1));
+    slides.forEach((s, i) => s.querySelector("a").addEventListener("click", (e) => {
+      if (swiped) { e.preventDefault(); swiped = false; return; }
+      if (i !== cur) { e.preventDefault(); go(i); }
+    }));
+    car.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(cur + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); }
+    });
+    let x0 = null, swiped = false;
+    track.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+    track.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) { swiped = true; setTimeout(() => (swiped = false), 50); go(cur + (dx < 0 ? 1 : -1)); }
+    });
+    track.addEventListener("pointercancel", () => { x0 = null; });
+    car.setAttribute("tabindex", "0");
+    render();
   });
 })();

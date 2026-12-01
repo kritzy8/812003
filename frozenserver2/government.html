@@ -74,7 +74,7 @@
               <span class="go">View results <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </a>
             <a class="card" href="laws.html">
-              <span class="ico"><i class="fa-solid fa-gavel" aria-hidden="true"></i></span>
+              <span class="ico"><i class="fa-solid fa-copy" aria-hidden="true"></i></span>
               <h3>Current laws</h3>
               <span class="th">กฎหมายที่บังคับใช้</span>
               <p>The rules everyone plays by today.</p>
@@ -133,169 +133,7 @@
               <figcaption>Office of the President</figcaption>
             </figure>
           </div>
-          <div class="branches">
-            <div class="card branch">
-              <span class="mono">Branch I</span>
-              <h3>Executive</h3>
-              <p class="th">บริหาร</p>
-              <ul>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/fed.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    President of Frozen Server 2<small
-                      >ประธานาธิบดีแห่ง Frozen Server 2</small
-                    >
-                  </div>
-                  <span class="abbr" data-d="fed">FS2Fed</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/doed.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    Department of Education<small>กระทรวงศึกษาธิการ</small>
-                  </div>
-                  <span class="abbr" data-d="ed">FS2DoED</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/dot.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    Department of Transportation<small>กระทรวงคมนาคม</small>
-                  </div>
-                  <span class="abbr" data-d="dot">FS2DoT</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/dt.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    Department of the Treasury<small>กระทรวงการคลัง</small>
-                  </div>
-                  <span class="abbr" data-d="dt">FS2DT</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/cb.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>Central Bank<small>ธนาคารกลาง</small></div>
-                  <span class="abbr" data-d="cb">FS2CB</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/lo.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    Lottery Office<small>สำนักงานสลากกินแบ่งรัฐบาล</small>
-                  </div>
-                  <span class="abbr" data-d="lo">FS2LO</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/wa.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    World Archives<small
-                      >สำนักหอจดหมายเหตุ · keeps the world's history</small
-                    >
-                  </div>
-                  <span class="abbr" data-d="wa">FS2WA</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/dod.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>Department of Defense<small>กระทรวงกลาโหม</small></div>
-                  <span class="abbr" data-d="dod">FS2DoD</span>
-                </li>
-              </ul>
-            </div>
-            <div class="card branch">
-              <span class="mono">Branch II</span>
-              <h3>Legislative</h3>
-              <p class="th">นิติบัญญัติ</p>
-              <ul>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/pp.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    People's Parliament<small
-                      >สภาประชาชน — made up of every citizen</small
-                    >
-                  </div>
-                  <span class="abbr" data-d="pp">FS2PP</span>
-                </li>
-              </ul>
-            </div>
-            <div class="card branch">
-              <span class="mono">Branch III</span>
-              <h3>Judicial</h3>
-              <p class="th">ตุลาการ</p>
-              <ul>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/cc.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>Central Court<small>ศาลกลาง</small></div>
-                  <span class="abbr" data-d="cc">FS2CC</span>
-                </li>
-              </ul>
-            </div>
-          </div>
+          <div class="branches" data-branches></div>
         </div>
       </section>
 
@@ -344,16 +182,61 @@
               </ul>
             </div>
           </div>
+          <h3 class="sub">What the emblem means</h3>
+          <div class="formula">
+            <figure>
+              <span class="fm-art"><img src="img/emblem/expand.svg" alt="" width="88" height="88" /></span>
+              <figcaption><b>Expand</b><span class="th" lang="th">แผ่ขยาย</span><small>Two diagonal arrows pointing outward: the growing land and power of the people.</small></figcaption>
+            </figure>
+            <span class="fm-op" aria-hidden="true">+</span>
+            <figure>
+              <span class="fm-art"><img src="img/emblem/become-one.svg" alt="" width="88" height="88" /></span>
+              <figcaption><b>Become one</b><span class="th" lang="th">เป็นหนึ่งเดียว</span><small>Two arrows pointing in both directions along one line: many people and cultures united.</small></figcaption>
+            </figure>
+            <span class="fm-op" aria-hidden="true">=</span>
+            <figure class="fm-result">
+              <span class="fm-art"><img src="img/emblem/snowflake.svg" alt="" width="88" height="88" /></span>
+              <figcaption><b>Frozen Server 2</b><span class="th" lang="th">เกล็ดหิมะ</span><small>Laid on top of each other, they form a snowflake.</small></figcaption>
+            </figure>
+          </div>
+          <h3 class="sub">Emblem and name layout</h3>
+          <div class="specs">
+            <figure>
+              <img src="img/emblem/lockup-document.webp" alt="Layout of the emblem and the Azonix organization name at the top-left corner of a document" width="2000" height="738" loading="lazy" />
+              <figcaption><b>On a document.</b> The emblem sits in the top-left corner, with a left margin of 2x. The organization's name is set in Azonix beside it, 1.5x from the emblem, in two lines that are each 1x tall with the default leading distance between them.</figcaption>
+            </figure>
+            <figure>
+              <img src="img/emblem/lockup-standard.webp" alt="Layout of the round emblem beside the name Frozen Server 2 Federal Government" width="2000" height="912" loading="lazy" />
+              <figcaption><b>Emblem and name.</b> The round emblem is 4x wide and its snowflake is 65% of that. The name sits 1x to its right in two lines, the size set from 1x converted from pixels to points.</figcaption>
+            </figure>
+            <figure>
+              <img src="img/emblem/lockup-short.webp" alt="Layout of the round emblem beside the short name Fed" width="2000" height="912" loading="lazy" />
+              <figcaption><b>Short name.</b> The same emblem with an abbreviation, as in &ldquo;Fed.&rdquo; The letters are 2x converted from pixels to points and multiplied by 1.25.</figcaption>
+            </figure>
+          </div>
+          <h3 class="sub">Department emblems</h3>
+          <ul class="dept-emblems">
+            <li><img src="img/dept/fed.png" alt="" width="92" height="92" loading="lazy" /><span><b>Federal Government</b><small>Expanding + united: the snowflake, in frozen blue.</small></span></li>
+            <li><img src="img/dept/doed.png" alt="" width="92" height="92" loading="lazy" /><span><b>Department of Education</b><small>A book, in flame red.</small></span></li>
+            <li><img src="img/dept/dot.png" alt="" width="92" height="92" loading="lazy" /><span><b>Department of Transportation</b><small>An intersection, in concrete.</small></span></li>
+            <li><img src="img/dept/dt.png" alt="" width="92" height="92" loading="lazy" /><span><b>Department of the Treasury</b><small>A wallet, for economic growth.</small></span></li>
+            <li><img src="img/dept/dod.png" alt="" width="92" height="92" loading="lazy" /><span><b>Department of Defense</b><small>An eagle, and the antibody.</small></span></li>
+            <li><img src="img/dept/cb.png" alt="" width="92" height="92" loading="lazy" /><span><b>Central Bank</b><small>The central bank building, for wealth.</small></span></li>
+            <li><img src="img/dept/lo.png" alt="" width="92" height="92" loading="lazy" /><span><b>Lottery Office</b><small>A number sign, for the numbers drawn.</small></span></li>
+            <li><img src="img/dept/wa.png" alt="" width="92" height="92" loading="lazy" /><span><b>World Archives</b><small>United, for preservation.</small></span></li>
+            <li><img src="img/dept/pp.png" alt="" width="92" height="92" loading="lazy" /><span><b>People's Parliament</b><small>A platform that echoes your voice.</small></span></li>
+            <li><img src="img/dept/cc.png" alt="" width="92" height="92" loading="lazy" /><span><b>Central Court</b><small>Authority and balance.</small></span></li>
+          </ul>
           <h3 class="sub">Official colors</h3>
           <ul class="swatches">
             <li class="swatch" style="--c: var(--d-fed)"><i class="chip" aria-hidden="true"></i><span><b>Federal Government</b><small>FS2Fed · #56ccff</small></span></li>
             <li class="swatch" style="--c: var(--d-ed)"><i class="chip" aria-hidden="true"></i><span><b>Department of Education</b><small>DoED · #d12a28</small></span></li>
             <li class="swatch" style="--c: var(--d-dot)"><i class="chip" aria-hidden="true"></i><span><b>Department of Transportation</b><small>DoT · #28292d</small></span></li>
             <li class="swatch" style="--c: var(--d-dt)"><i class="chip" aria-hidden="true"></i><span><b>Department of the Treasury</b><small>DT · #0dcb67</small></span></li>
+            <li class="swatch" style="--c: var(--d-dod)"><i class="chip" aria-hidden="true"></i><span><b>Department of Defense</b><small>DoD · #02514a</small></span></li>
             <li class="swatch" style="--c: var(--d-cb)"><i class="chip" aria-hidden="true"></i><span><b>Central Bank</b><small>CB · #fcba03</small></span></li>
             <li class="swatch" style="--c: var(--d-lo)"><i class="chip" aria-hidden="true"></i><span><b>Lottery Office</b><small>LO · #fc728b</small></span></li>
             <li class="swatch" style="--c: var(--d-wa)"><i class="chip" aria-hidden="true"></i><span><b>World Archives</b><small>WA · #2556a1</small></span></li>
-            <li class="swatch" style="--c: var(--d-dod)"><i class="chip" aria-hidden="true"></i><span><b>Department of Defense</b><small>DoD · #02514a</small></span></li>
             <li class="swatch" style="--c: var(--d-pp)"><i class="chip" aria-hidden="true"></i><span><b>People's Parliament</b><small>PP · #7f30bd</small></span></li>
             <li class="swatch" style="--c: var(--d-cc)"><i class="chip" aria-hidden="true"></i><span><b>Central Court</b><small>CC · #f16d33</small></span></li>
           </ul>
@@ -364,6 +247,7 @@
     <footer id="foot"></footer>
 
     <script src="data/news.js"></script>
+    <script src="data/departments.js"></script>
     <script src="js/fs2.js"></script>
   </body>
 </html>

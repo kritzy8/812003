@@ -34,8 +34,8 @@
   });
   const pinEls = ADDR.map((a, i) => {
     const el = document.createElement("button");
-    el.type = "button"; el.className = "mpin"; el.title = `${a.no}, ${a.street} · ${a.name}`;
-    el.setAttribute("aria-label", `${a.no}, ${a.street}, ${a.city}: ${a.name}`);
+    el.type = "button"; el.className = "mpin"; el.title = `${a.no} ${a.street} · ${a.name}`;
+    el.setAttribute("aria-label", `${a.no} ${a.street}, ${a.city}: ${a.name}`);
     el.addEventListener("click", (e) => { e.stopPropagation(); openPop(a); });
     overlay.appendChild(el);
     return { a, el };
@@ -124,7 +124,7 @@
   function openPop(a) {
     pop._a = a;
     pop.innerHTML = `<button type="button" class="pclose" aria-label="Close">&times;</button>
-      <b>${esc(a.no)}, ${esc(a.street)}</b><span>${FS2.flag(a.city)}${esc(a.city)}</span>
+      <b>${esc(a.no)} ${esc(a.street)}</b><span>${FS2.flag(a.city)}${esc(a.city)}</span>
       <p>${esc(a.name)}<small lang="th">${esc(a.nameTh)}</small></p>
       <p class="own">${esc(a.owner)}</p>
       <button type="button" class="tp" data-tp="/tp @s ${a.x} ${a.y} ${a.z}"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy /tp</button>
@@ -207,7 +207,7 @@
     const t = q.value.trim().toLowerCase();
     if (!t) { results.hidden = true; return; }
     const hits = hay.filter(([, h]) => h.includes(t)).slice(0, 8).map(([a]) => a);
-    results.innerHTML = hits.length ? hits.map((a, i) => `<li><button type="button" data-i="${ADDR.indexOf(a)}"><b>${esc(a.no)}, ${esc(a.street)}</b><span>${esc(a.name)} · ${esc(a.city)}</span></button></li>`).join("") : `<li class="none">No address found.</li>`;
+    results.innerHTML = hits.length ? hits.map((a, i) => `<li><button type="button" data-i="${ADDR.indexOf(a)}"><b>${esc(a.no)} ${esc(a.street)}</b><span>${esc(a.name)} · ${esc(a.city)}</span></button></li>`).join("") : `<li class="none">No address found.</li>`;
     results.hidden = false;
   }
   q.addEventListener("input", showResults);

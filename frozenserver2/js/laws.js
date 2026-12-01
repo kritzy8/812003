@@ -40,7 +40,7 @@
         <td class="c-type" data-label="Type"><span class="dept">${esc(typeName(l.type))}</span></td>
         <td class="c-date" data-label="Promulgated"><b>${fmt(l.d)}</b>${l.fs2 ? `<span>FS2 ${esc(fmtFs(l.fs2))}</span>` : ""}</td>
         <td class="c-status" data-label="Status"><span class="status-chip" data-s="${esc(l.status)}">${STATUS[l.status] || esc(l.status)}</span></td>
-        <td class="c-doc" data-label="Document"><a class="btn sm" href="https://drive.google.com/file/d/${esc(l.file)}/view" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Open</a></td>
+        <td class="c-doc" data-label="Document">${l.wiki ? `<a class="btn sm" href="wiki.html?a=${esc(l.wiki)}"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Wiki</a> ` : ""}<a class="btn sm" href="https://drive.google.com/file/d/${esc(l.file)}/view" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Open</a></td>
       </tr>`).join("");
     table.hidden = !rows.length;
     empty.style.display = rows.length ? "none" : "block";

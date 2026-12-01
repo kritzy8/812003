@@ -31,7 +31,7 @@
     const rows = city === "all" ? base : base.filter((a) => a.city === city);
     body.innerHTML = rows.map((a) => `
       <tr>
-        <td class="c-addr" data-label="Address"><b>${FS2.flag(a.city)}${esc(a.no)}, ${esc(a.street)}, ${esc(a.city)}</b><span lang="th">${esc(a.no)}, ${esc(a.streetTh)}, ${esc(thCity(a.city))}</span></td>
+        <td class="c-addr" data-label="Address"><b>${FS2.flag(a.city)}${esc(a.no)} ${esc(a.street)}, ${esc(a.city)}</b><span lang="th">${esc(a.no)} ${esc(a.streetTh)} ${esc(thCity(a.city))}</span></td>
         <td class="c-name" data-label="Name"><b>${esc(a.name)}</b><span lang="th">${esc(a.nameTh)}</span></td>
         <td class="c-owner" data-label="Belongs to"><b>${esc(a.owner)}</b><span lang="th">${esc(a.ownerTh)}</span></td>
         <td class="c-loc" data-label="Location">${a.x === undefined ? '<span class="none">Not recorded</span>' : `<b>X ${a.x}, Z ${a.z}</b><button type="button" class="tp" data-tp="/tp @s ${a.x} ${a.y} ${a.z}" title="Copy the teleport command"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy /tp</button>${where(a) ? `<button type="button" class="tp map" data-map="${A.indexOf(a)}"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Show on map</button>` : ""}`}</td>
@@ -48,10 +48,10 @@
   function showMap(a) {
     const here = where(a); if (!here) return;
     const { m } = here;
-    document.getElementById("mapttl").textContent = a.no + ", " + a.street + ", " + a.city;
+    document.getElementById("mapttl").textContent = a.no + " " + a.street + ", " + a.city;
     document.getElementById("mapsub").textContent = a.name + " · X " + a.x + ", Z " + a.z;
     const pins = A.map((o) => [o, where(o)]).filter(([o, w]) => w && o.city === a.city).map(([o, w]) =>
-      `<i class="pin${o === a ? " on" : ""}" style="left:${(w.px / m.w) * 100}%;top:${(w.py / m.h) * 100}%" title="${esc(o.no + ", " + o.street + " · " + o.name)}"${o === a ? ` data-label="${esc(o.no + ", " + o.street)}"` : ""}></i>`).join("");
+      `<i class="pin${o === a ? " on" : ""}" style="left:${(w.px / m.w) * 100}%;top:${(w.py / m.h) * 100}%" title="${esc(o.no + " " + o.street + " · " + o.name)}"${o === a ? ` data-label="${esc(o.no + " " + o.street)}"` : ""}></i>`).join("");
     view.innerHTML = `<div class="mapcanvas" style="--w:${m.w}px;--ratio:${m.w} / ${m.h}"><img src="${esc(m.img)}" alt="Map of ${esc(a.city)}" width="${m.w}" height="${m.h}" />${pins}</div>`;
     fit = false; view.classList.remove("fit"); fitBtn.querySelector("span").textContent = "Fit";
     if (!dlg.open) dlg.showModal();

@@ -5,24 +5,11 @@
 
     d     date printed and published (yyyy-mm-dd)
     fs2   date in the FS2 calendar (DD.MM.YYYY)
-    by    the issuing body (a key of FS2_DEPTS)
+    by    the issuing body (a key in data/departments.js)
     file  Google Drive file id of the PDF
     th    title in Thai
     en    title in English
 */
-window.FS2_DEPTS = {
-  fed: { name: "Federal Government", abbr: "FS2Fed" },
-  ed: { name: "Department of Education", abbr: "DoED" },
-  dot: { name: "Department of Transportation", abbr: "DoT" },
-  dt: { name: "Department of the Treasury", abbr: "DT" },
-  cb: { name: "Central Bank", abbr: "CB" },
-  lo: { name: "Lottery Office", abbr: "LO" },
-  wa: { name: "World Archives", abbr: "WA" },
-  dod: { name: "Department of Defense", abbr: "DoD" },
-  pp: { name: "People's Parliament", abbr: "PP" },
-  cc: { name: "Central Court", abbr: "CC" }
-};
-
 window.FS2_ANN = [
   { d: "2026-11-25", fs2: "", by: "fed", file: "1XlqlYvbTU3cvq9PhN6b8DfMwo8YIX5Tq",
     th: "ประกาศแจ้งเหตุไม่สามารถปฏิบัติหน้าที่ประธานาธิบดีได้ และแต่งตั้งรักษาการประธานาธิบดี",

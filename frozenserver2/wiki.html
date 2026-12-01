@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wiki — Frozen Server 2</title>
+    <meta
+      name="description"
+      content="The Frozen Server 2 wiki: the history, places, people, and culture of the world, written by its players."
+    />
+    <meta property="og:title" content="Wiki — Frozen Server 2" />
+    <meta
+      property="og:image"
+      content="https://812003.xyz/img/preview/fs2-thumbnail.webp"
+    />
+    <meta name="theme-color" content="#12274d" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" href="img/dept/fed.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://kit.fontawesome.com/d68c00e31a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      try {
+        var t = localStorage.getItem("fs2-theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="css/fs2.css" />
+    <link rel="stylesheet" href="css/wiki.css" />
+  </head>
+  <body data-page="wiki">
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="top"></header>
+    <main id="main">
+      <div class="wbar">
+        <div class="wrap wbar-in">
+          <a class="wlogo" href="wiki.html">
+            <img src="img/dept/fed.png" alt="" width="34" height="34" />
+            <span
+              ><b>Frozen Server 2 Wiki</b
+              ><small lang="th">สารานุกรมโลก Frozen Server 2</small></span
+            >
+          </a>
+          <div class="wsearch" role="search">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input
+              id="wq"
+              type="search"
+              placeholder="Search the wiki / ค้นหา"
+              aria-label="Search the wiki"
+              autocomplete="off"
+            />
+            <ul class="results" id="wresults" hidden></ul>
+          </div>
+          <a class="wbtn rnd" href="wiki.html?random"
+            ><i class="fa-solid fa-shuffle" aria-hidden="true"></i
+            ><span>Random</span></a
+          >
+        </div>
+      </div>
+
+      <div id="wiki" class="wiki-body"></div>
+    </main>
+
+    <footer id="foot"></footer>
+
+    <script src="data/news.js"></script>
+    <script src="data/wiki.js"></script>
+    <script src="js/fs2.js"></script>
+    <script src="js/wiki-render.js"></script>
+    <script src="js/wiki.js"></script>
+  </body>
+</html>

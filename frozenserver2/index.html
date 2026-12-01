@@ -66,10 +66,11 @@
       <div class="after-hero">
         <div class="wrap stats-wrap">
           <div class="stats">
-            <div class="stat"><b>2017</b><span>Founded</span></div>
-            <div class="stat"><b>2</b><span>Nations</span></div>
-            <div class="stat"><b>7</b><span>Cities</span></div>
-            <div class="stat"><b>39</b><span>Laws passed</span></div>
+            <div class="stat"><b data-count="years">9</b><span>Years since founding</span></div>
+            <div class="stat"><b data-count="nations">2</b><span>Nations</span></div>
+            <div class="stat"><b data-count="cities">7</b><span>Cities</span></div>
+            <div class="stat"><b>6</b><span>Players</span></div>
+            <div class="stat"><b data-count="laws">38</b><span>Laws passed</span></div>
           </div>
         </div>
 
@@ -79,70 +80,7 @@
             <p class="label mono">Meet the departments</p>
           </div>
           <div class="marquee">
-            <ul>
-              <li>
-                <img
-                  src="img/dept/fed.png"
-                  alt=""
-                  width="30"
-                  height="30"
-                /><span>FS2Fed</span>
-              </li>
-              <li>
-                <img
-                  src="img/dept/doed.png"
-                  alt=""
-                  width="30"
-                  height="30"
-                /><span>FS2DoED</span>
-              </li>
-              <li>
-                <img
-                  src="img/dept/dot.png"
-                  alt=""
-                  width="30"
-                  height="30"
-                /><span>FS2DoT</span>
-              </li>
-              <li>
-                <img src="img/dept/dt.png" alt="" width="30" height="30" /><span
-                  >FS2DT</span
-                >
-              </li>
-              <li>
-                <img src="img/dept/cb.png" alt="" width="30" height="30" /><span
-                  >FS2CB</span
-                >
-              </li>
-              <li>
-                <img src="img/dept/lo.png" alt="" width="30" height="30" /><span
-                  >FS2LO</span
-                >
-              </li>
-              <li>
-                <img src="img/dept/wa.png" alt="" width="30" height="30" /><span
-                  >FS2WA</span
-                >
-              </li>
-              <li>
-                <img
-                  src="img/dept/dod.png"
-                  alt=""
-                  width="30"
-                  height="30"
-                /><span>FS2DoD</span>
-              </li>
-              <li>
-                <img src="img/dept/pp.png" alt="" width="30" height="30" /><span
-                  >FS2PP</span
-                >
-              </li>
-              <li>
-                <img src="img/dept/cc.png" alt="" width="30" height="30" /><span
-                  >FS2CC</span
-                >
-              </li>
-            </ul>
+            <ul></ul>
           </div>
         </section>
       </div>
@@ -170,7 +108,7 @@
             </a>
             <a class="card" href="laws.html">
               <span class="ico"
-                ><i class="fa-solid fa-gavel" aria-hidden="true"></i
+                ><i class="fa-solid fa-copy" aria-hidden="true"></i
               ></span>
               <h3>Current laws</h3>
               <span class="th">กฎหมายที่บังคับใช้</span>
@@ -191,10 +129,7 @@
               <p>
                 The full record of every law ever passed, sorted by category.
               </p>
-              <div class="chips">
-                <span>14 constitutions</span><span>8 organic acts</span
-                ><span>13 acts</span><span>2 codes</span>
-              </div>
+              <div class="chips" data-laws="chips"></div>
               <span class="go"
                 >Browse all laws
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
@@ -237,9 +172,7 @@
             </a>
             <a
               class="card lg"
-              href="https://sites.google.com/view/frozenserver2/wiki"
-              target="_blank"
-              rel="noopener"
+              href="wiki.html"
             >
               <span class="ico"
                 ><i class="fa-solid fa-book-open" aria-hidden="true"></i
@@ -256,11 +189,7 @@
               </div>
               <span class="go"
                 >Read the wiki
-                <i
-                  class="fa-solid fa-arrow-up-right-from-square"
-                  aria-hidden="true"
-                ></i
-              ></span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </a>
             <a class="card lg" href="news.html">
               <span class="ico"
@@ -306,7 +235,7 @@
           <div class="sec-head">
             <div>
               <span class="mono eyebrow">About · เกี่ยวกับ</span>
-              <h2>
+              <h2 class="one-line">
                 A free society, <span class="nw">built block by block.</span>
               </h2>
             </div>
@@ -335,9 +264,10 @@
                 </div>
               </div>
             </div>
+            <div class="facts-card">
             <dl class="facts">
               <div>
-                <dt>Government</dt>
+                <dt><i class="fa-solid fa-landmark" aria-hidden="true"></i>Government</dt>
                 <dd>
                   Federal direct democracy<small
                     >ประชาธิปไตยทางตรงแบบสหพันธรัฐ</small
@@ -345,7 +275,7 @@
                 </dd>
               </div>
               <div>
-                <dt>Led by</dt>
+                <dt><i class="fa-solid fa-user-tie" aria-hidden="true"></i>Led by</dt>
                 <dd>
                   The President<small
                     >the head of state, elected by players</small
@@ -353,23 +283,21 @@
                 </dd>
               </div>
               <div>
-                <dt>Laws</dt>
+                <dt><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>Laws</dt>
                 <dd>
-                  39<small
-                    >14 constitutions, 8 organic acts, 13 acts, 2 codes, 1
-                    decree, and 1 other</small
-                  >
+                  <span data-count="laws">38</span><small data-laws="sentence"></small>
                 </dd>
               </div>
               <div>
-                <dt>Version</dt>
+                <dt><i class="fa-solid fa-cube" aria-hidden="true"></i>Version</dt>
                 <dd>Minecraft 26.3</dd>
               </div>
               <div>
-                <dt>Mod loader</dt>
+                <dt><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>Mod loader</dt>
                 <dd>Fabric</dd>
               </div>
             </dl>
+            </div>
           </div>
         </div>
       </section>
@@ -386,37 +314,59 @@
               class="more link"
               href="map.html">Open the map <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           </div>
-          <div class="gallery">
-            <figure>
-              <img
-                src="img/web/national-mall-1.webp"
-                alt="The National Mall beside the water, with the world flag raised"
-                width="1100"
-                height="588"
-                loading="lazy"
-              />
-              <figcaption>National Mall</figcaption>
-            </figure>
-            <figure>
-              <img
-                src="img/web/hanyang-city-2.webp"
-                alt="Hanyang, seen from above, with its church and rail line"
-                width="1100"
-                height="588"
-                loading="lazy"
-              />
-              <figcaption>Hanyang</figcaption>
-            </figure>
-            <figure>
-              <img
-                src="img/web/blackpink-city-day.webp"
-                alt="BLACKPINK City by day, with its tall observation tower"
-                width="1100"
-                height="588"
-                loading="lazy"
-              />
-              <figcaption>BLACKPINK City</figcaption>
-            </figure>
+          <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Cities of Frozen Server 2">
+            <ul class="track">
+              <li class="slide">
+                <a href="map.html#city=BLACKPINK%20City">
+                  <img src="img/web/atlas-blackpink-city.webp" alt="BLACKPINK City, the capital, with its tall observation tower" width="1100" height="588" loading="lazy" />
+                  <span class="cap">BLACKPINK City<small>Republic of BLACKPINK</small></span>
+                </a>
+              </li>
+              <li class="slide">
+                <a href="map.html#city=Forestland">
+                  <img src="img/web/atlas-forestland.webp" alt="Forestland and its surrounding forest" width="1100" height="588" loading="lazy" />
+                  <span class="cap">Forestland<small>Republic of BLACKPINK</small></span>
+                </a>
+              </li>
+              <li class="slide">
+                <a href="map.html#city=Ban%20Phai">
+                  <img src="img/web/atlas-ban-phai.webp" alt="Ban Phai" width="1100" height="588" loading="lazy" />
+                  <span class="cap">Ban Phai<small>Republic of BLACKPINK</small></span>
+                </a>
+              </li>
+              <li class="slide">
+                <a href="map.html#city=Hanyang">
+                  <img src="img/web/atlas-hanyang.webp" alt="Hanyang" width="1100" height="588" loading="lazy" />
+                  <span class="cap">Hanyang<small>Republic of BLACKPINK</small></span>
+                </a>
+              </li>
+              <li class="slide">
+                <a href="map.html#city=San%20Longgonia">
+                  <img src="img/web/atlas-san-longgonia.webp" alt="San Longgonia" width="1100" height="588" loading="lazy" />
+                  <span class="cap">San Longgonia<small>Republic of BLACKPINK</small></span>
+                </a>
+              </li>
+              <li class="slide">
+                <a href="map.html#city=Nord">
+                  <img src="img/web/atlas-nord.webp" alt="Nord" width="1100" height="588" loading="lazy" />
+                  <span class="cap">Nord<small>Republic of BLACKPINK</small></span>
+                </a>
+              </li>
+              <li class="slide">
+                <a href="map.html#city=Hovedstad">
+                  <img src="img/web/atlas-hovedstad.webp" alt="Hovedstad, the capital of the Kingdom of Slåensø" width="1100" height="588" loading="lazy" />
+                  <span class="cap">Hovedstad<small>Kingdom of Slåensø</small></span>
+                </a>
+              </li>
+              <li class="slide">
+                <a href="map.html">
+                  <img src="img/web/atlas-riverloop.webp" alt="The Riverloop district site: a road junction and empty snowfield, with the new Mumu University stadium, still under construction, on the left" width="1100" height="588" loading="lazy" />
+                  <span class="cap">Riverloop<small>Future district · Republic of BLACKPINK</small></span>
+                </a>
+              </li>
+            </ul>
+            <button class="car-btn prev" type="button" aria-label="Previous cities"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <button class="car-btn next" type="button" aria-label="Next cities"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
           </div>
           <div class="nations">
             <div class="card nation">
@@ -458,7 +408,7 @@
               </p>
             </div>
           </div>
-          <div class="gallery two">
+          <div class="gallery">
             <figure>
               <img
                 src="img/web/government-office-complex-1.webp"
@@ -467,182 +417,30 @@
                 height="642"
                 loading="lazy"
               />
-              <figcaption>Government Office Complex</figcaption>
+              <figcaption>Government Office Complex<small>Executive</small></figcaption>
             </figure>
             <figure>
               <img
-                src="img/web/president-office-1.webp"
-                alt="The Office of the President"
+                src="img/web/peoples-parliament-1.webp"
+                alt="Inside the People's Parliament: a long hall with pink and purple carpet, wooden benches and a stage at the far end"
                 width="1200"
                 height="642"
                 loading="lazy"
               />
-              <figcaption>Office of the President</figcaption>
+              <figcaption>People's Parliament<small>Legislative</small></figcaption>
+            </figure>
+            <figure>
+              <img
+                src="img/web/central-court-1.webp"
+                alt="The Central Court building, with its white columns and wide front steps"
+                width="1200"
+                height="642"
+                loading="lazy"
+              />
+              <figcaption>Central Court<small>Judicial</small></figcaption>
             </figure>
           </div>
-          <div class="branches">
-            <div class="card branch">
-              <span class="mono">Branch I</span>
-              <h3>Executive</h3>
-              <p class="th">บริหาร</p>
-              <ul>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/fed.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    President of Frozen Server 2<small
-                      >ประธานาธิบดีแห่ง Frozen Server 2</small
-                    >
-                  </div>
-                  <span class="abbr" data-d="fed">FS2Fed</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/doed.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    Department of Education<small>กระทรวงศึกษาธิการ</small>
-                  </div>
-                  <span class="abbr" data-d="ed">FS2DoED</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/dot.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    Department of Transportation<small>กระทรวงคมนาคม</small>
-                  </div>
-                  <span class="abbr" data-d="dot">FS2DoT</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/dt.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    Department of the Treasury<small>กระทรวงการคลัง</small>
-                  </div>
-                  <span class="abbr" data-d="dt">FS2DT</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/cb.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>Central Bank<small>ธนาคารกลาง</small></div>
-                  <span class="abbr" data-d="cb">FS2CB</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/lo.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    Lottery Office<small>สำนักงานสลากกินแบ่งรัฐบาล</small>
-                  </div>
-                  <span class="abbr" data-d="lo">FS2LO</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/wa.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    World Archives<small
-                      >สำนักหอจดหมายเหตุ · keeps the world's history</small
-                    >
-                  </div>
-                  <span class="abbr" data-d="wa">FS2WA</span>
-                </li>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/dod.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>Department of Defense<small>กระทรวงกลาโหม</small></div>
-                  <span class="abbr" data-d="dod">FS2DoD</span>
-                </li>
-              </ul>
-            </div>
-            <div class="card branch">
-              <span class="mono">Branch II</span>
-              <h3>Legislative</h3>
-              <p class="th">นิติบัญญัติ</p>
-              <ul>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/pp.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>
-                    People's Parliament<small
-                      >สภาประชาชน — made up of every citizen</small
-                    >
-                  </div>
-                  <span class="abbr" data-d="pp">FS2PP</span>
-                </li>
-              </ul>
-            </div>
-            <div class="card branch">
-              <span class="mono">Branch III</span>
-              <h3>Judicial</h3>
-              <p class="th">ตุลาการ</p>
-              <ul>
-                <li>
-                  <img
-                    class="dl"
-                    src="img/dept/cc.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    loading="lazy"
-                  />
-                  <div>Central Court<small>ศาลกลาง</small></div>
-                  <span class="abbr" data-d="cc">FS2CC</span>
-                </li>
-              </ul>
-            </div>
-          </div>
+          <div class="branches" data-branches></div>
         </div>
       </section>
     </main>
@@ -650,6 +448,8 @@
     <footer id="foot"></footer>
 
     <script src="data/news.js"></script>
+    <script src="data/departments.js"></script>
+    <script src="data/laws.js"></script>
     <script src="js/fs2.js"></script>
   </body>
 </html>
