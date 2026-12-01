@@ -1,5 +1,8 @@
 RewriteEngine On
 
+# Local-only folders (admin tools, full-size original photos) must never be reachable online
+RewriteRule (^|/)(_admin|_originals)(/|$) - [F,L]
+
 # /x.html -> /x
 RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/([^\s?]+)\.html[\s?]
 RewriteRule ^ /%1 [R=302,L]
@@ -33,7 +36,10 @@ RewriteRule ^ttotwkatfp/?$ /ttotwkatfp/ttotwkatfp.html
 RewriteRule ^200yrs/?$ /200yrs/200yrs.html
 RewriteRule ^mynextdoorneighbor/?$ /mynextdoorneighbor/mynextdoorneighbor.html
 Redirect /mnnexample https://812003.xyz/mynextdoorneighbor/Example%20-%20My%20Next-door%20Neighbor.pdf
-RewriteRule ^fs2/?$ /frozenserver2/html/fs2.html
+# Frozen Server 2 website (folder /frozenserver2). Its pages use relative paths, so the short
+# links redirect to the real folder instead of rewriting internally.
+RewriteRule ^fs2/?$ /frozenserver2/ [R=302,L]
+RewriteRule ^fs2/news/?$ /frozenserver2/news [R=302,L]
 RewriteRule ^fs2map/?$ /frozenserver2/fs2map
 RewriteRule ^lovster/?$ /lovster/lovster.html
 RewriteRule ^untiltheendoftime/?$ /untiltheendoftime/untiltheendoftime.html
