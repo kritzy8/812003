@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>News — Frozen Server 2</title>
+    <meta
+      name="description"
+      content="Every update, law, build, and royal announcement from Frozen Server 2, filterable and searchable."
+    />
+    <meta
+      property="og:image"
+      content="https://812003.xyz/img/preview/fs2-thumbnail.webp"
+    />
+    <meta name="theme-color" content="#12274d" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" href="img/dept/fed.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://kit.fontawesome.com/d68c00e31a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      try {
+        var t = localStorage.getItem("fs2-theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="css/fs2.css" />
+  </head>
+  <body data-page="news">
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="top"></header>
+    <main id="main">
+      <div class="page-head">
+        <div id="crumbs" data-here="News"></div>
+        <div class="wrap page-title">
+          <h1>News and updates</h1>
+          <p>
+            Version updates, laws, world events, and new builds. Each date is
+            shown in the real calendar and in the FS2 calendar.
+            ข่าวและบันทึกเหตุการณ์ทั้งหมด
+          </p>
+          <div class="updated mono" id="updated"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="wrap">
+          <div
+            class="filters"
+            id="filters"
+            role="group"
+            aria-label="Filter by type"
+          ></div>
+          <input
+            class="search"
+            id="q"
+            type="search"
+            placeholder="Search / ค้นหา"
+            aria-label="Search news"
+          />
+          <span class="mono" id="count" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div
+          class="filters year-tabs"
+          id="yeartabs"
+          role="group"
+          aria-label="Filter by year"
+        ></div>
+        <div id="years"></div>
+        <p class="empty" id="empty">
+          Nothing matches that. Try another word or filter.<br />ไม่พบรายการที่ตรงกัน
+        </p>
+      </div>
+    </main>
+
+    <footer id="foot"></footer>
+
+    <script src="data/news.js"></script>
+    <script src="js/fs2.js"></script>
+  </body>
+</html>

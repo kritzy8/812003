@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Elections — Frozen Server 2</title>
+    <meta
+      name="description"
+      content="The result of each presidential election in Frozen Server 2, with the votes each candidate received."
+    />
+    <meta
+      property="og:image"
+      content="https://812003.xyz/img/preview/fs2-thumbnail.webp"
+    />
+    <meta name="theme-color" content="#12274d" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" href="img/dept/fed.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://kit.fontawesome.com/d68c00e31a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      try {
+        var t = localStorage.getItem("fs2-theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="css/fs2.css" />
+  </head>
+  <body data-page="gov">
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="top"></header>
+    <main id="main">
+      <div class="page-head">
+        <div
+          id="crumbs"
+          data-here="Elections"
+          data-parent="government.html"
+          data-parent-label="Government"
+        ></div>
+        <div class="wrap page-title">
+          <h1>Elections</h1>
+          <p>The result of each presidential election, with the votes every candidate received.</p>
+          <p class="th-line" lang="th">ผลการเลือกตั้งประธานาธิบดีในแต่ละครั้ง</p>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="stats el-stats" id="stats"></div>
+        <div class="elections" id="elections"></div>
+      </div>
+    </main>
+
+    <footer id="foot"></footer>
+
+    <script src="data/news.js"></script>
+    <script src="data/elections.js"></script>
+    <script src="js/fs2.js"></script>
+    <script src="js/elections.js"></script>
+  </body>
+</html>

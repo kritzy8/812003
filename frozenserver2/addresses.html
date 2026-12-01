@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Addresses — Frozen Server 2</title>
+    <meta
+      name="description"
+      content="Every address in Frozen Server 2, with the name of each place and who it belongs to. Searchable."
+    />
+    <meta
+      property="og:image"
+      content="https://812003.xyz/img/preview/fs2-thumbnail.webp"
+    />
+    <meta name="theme-color" content="#12274d" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" href="img/dept/fed.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://kit.fontawesome.com/d68c00e31a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      try {
+        var t = localStorage.getItem("fs2-theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="css/fs2.css" />
+  </head>
+  <body data-page="gov">
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="top"></header>
+    <main id="main">
+      <div class="page-head">
+        <div
+          id="crumbs"
+          data-here="Addresses"
+          data-parent="government.html"
+          data-parent-label="Government"
+        ></div>
+        <div class="wrap page-title">
+          <h1>Addresses</h1>
+          <p>
+            Every address in Frozen Server 2, with the name of each place and who it belongs to.
+          </p>
+          <p class="th-line" lang="th">รายการที่อยู่ของสถานที่ทั้งหมดใน Frozen Server 2</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="wrap">
+          <div
+            class="filters"
+            id="cities"
+            role="group"
+            aria-label="Filter by city"
+          ></div>
+          <input
+            class="search"
+            id="q"
+            type="search"
+            placeholder="Search / ค้นหา"
+            aria-label="Search addresses"
+          />
+          <span class="mono" id="count" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="table-wrap">
+          <table class="data" id="table">
+            <thead>
+              <tr>
+                <th scope="col">Address</th>
+                <th scope="col">Name</th>
+                <th scope="col">Belongs to</th>
+                <th scope="col">Location</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty">
+          Nothing matches that. Try another word or filter.<br />ไม่พบรายการที่ตรงกัน
+        </p>
+      </div>
+    </main>
+
+    <dialog class="mapdlg" id="mapdlg" aria-labelledby="mapttl">
+      <header class="mapdlg-head">
+        <div>
+          <strong id="mapttl"></strong>
+          <span id="mapsub"></span>
+        </div>
+        <div class="mapdlg-actions">
+          <button type="button" class="tp" id="mapfit"><i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i> <span>Fit</span></button>
+          <button type="button" class="tp" id="mapclose"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Close</button>
+        </div>
+      </header>
+      <div class="mapview" id="mapview"></div>
+    </dialog>
+
+    <footer id="foot"></footer>
+
+    <script src="data/news.js"></script>
+    <script src="data/addresses.js"></script>
+    <script src="data/maps.js"></script>
+    <script src="js/fs2.js"></script>
+    <script src="js/addresses.js"></script>
+  </body>
+</html>

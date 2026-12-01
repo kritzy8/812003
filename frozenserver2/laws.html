@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laws — Frozen Server 2</title>
+    <meta
+      name="description"
+      content="The constitution and every law of Frozen Server 2: the ones in force today and every earlier version, with the original documents."
+    />
+    <meta
+      property="og:image"
+      content="https://812003.xyz/img/preview/fs2-thumbnail.webp"
+    />
+    <meta name="theme-color" content="#12274d" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" href="img/dept/fed.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://kit.fontawesome.com/d68c00e31a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      try {
+        var t = localStorage.getItem("fs2-theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="css/fs2.css" />
+  </head>
+  <body data-page="gov">
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="top"></header>
+    <main id="main">
+      <div class="page-head">
+        <div
+          id="crumbs"
+          data-here="Laws"
+          data-parent="government.html"
+          data-parent-label="Government"
+        ></div>
+        <div class="wrap page-title">
+          <h1>Laws</h1>
+          <p>
+            The constitution and every law of Frozen Server 2. See what is in force today, or switch to all laws to
+            read every earlier version too.
+          </p>
+          <p class="th-line" lang="th">รายชื่อกฎหมายของโลก Frozen Server 2 ทั้งที่บังคับใช้อยู่และฉบับก่อนหน้า</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="wrap">
+          <div class="filters views" id="views" role="group" aria-label="Which laws"></div>
+          <div
+            class="filters"
+            id="filters"
+            role="group"
+            aria-label="Filter by type"
+          ></div>
+          <input
+            class="search"
+            id="q"
+            type="search"
+            placeholder="Search / ค้นหา"
+            aria-label="Search laws"
+          />
+          <span class="mono" id="count" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="table-wrap">
+          <table class="data" id="table">
+            <thead>
+              <tr>
+                <th scope="col">Law</th>
+                <th scope="col">Type</th>
+                <th scope="col">Promulgated</th>
+                <th scope="col">Status</th>
+                <th scope="col">Document</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty">
+          Nothing matches that. Try another word or filter.<br />ไม่พบรายการที่ตรงกัน
+        </p>
+      </div>
+    </main>
+
+    <footer id="foot"></footer>
+
+    <script src="data/news.js"></script>
+    <script src="data/laws.js"></script>
+    <script src="js/fs2.js"></script>
+    <script src="js/laws.js"></script>
+  </body>
+</html>

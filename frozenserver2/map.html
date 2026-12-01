@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Map — Frozen Server 2</title>
+    <meta
+      name="description"
+      content="The map of Frozen Server 2: the whole world, every city, and every address you can search."
+    />
+    <meta
+      property="og:image"
+      content="https://812003.xyz/img/preview/fs2-thumbnail.webp"
+    />
+    <meta name="theme-color" content="#12274d" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" href="img/dept/fed.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://kit.fontawesome.com/d68c00e31a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      try {
+        var t = localStorage.getItem("fs2-theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="css/fs2.css" />
+  </head>
+  <body data-page="map">
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="top"></header>
+    <main id="main">
+      <div class="page-head">
+        <div
+          id="crumbs"
+          data-here="Map"
+        ></div>
+        <div class="wrap page-title">
+          <h1>Map</h1>
+          <p>
+            The whole world, every city, and every address. Drag to move, scroll to zoom, and press a city to go there.
+          </p>
+          <p class="th-line" lang="th">แผนที่โลก Frozen Server 2</p>
+        </div>
+      </div>
+
+      <div class="mapstage">
+        <div class="wrap mapbar">
+          <div class="filters" id="cities" role="group" aria-label="Go to a city"></div>
+          <div class="mapsearch">
+            <input class="search" id="q" type="search" placeholder="Find an address / ค้นหา" aria-label="Find an address" autocomplete="off" />
+            <ul class="results" id="results" hidden></ul>
+          </div>
+        </div>
+        <div class="viewer" id="viewer" tabindex="0" role="application" aria-label="Map of Frozen Server 2. Drag to move, scroll or use plus and minus to zoom.">
+          <div class="layer tiles" id="tiles"></div>
+          <div class="layer" id="overlay"></div>
+          <div class="vcontrols">
+            <button type="button" id="zin" aria-label="Zoom in"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            <button type="button" id="zout" aria-label="Zoom out"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+            <button type="button" id="zfit" aria-label="Show the whole world"><i class="fa-solid fa-earth-asia" aria-hidden="true"></i></button>
+            <button type="button" id="zbox" aria-pressed="true" aria-label="Show district outlines" title="District outlines"><i class="fa-regular fa-square" aria-hidden="true"></i></button>
+          </div>
+          <div class="vread" id="read" aria-hidden="true"></div>
+          <div class="vpop" id="pop" hidden></div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="foot"></footer>
+
+    <script src="data/news.js"></script>
+    <script src="data/addresses.js"></script>
+    <script src="data/maps.js"></script>
+    <script src="js/fs2.js"></script>
+    <script src="js/map.js"></script>
+  </body>
+</html>

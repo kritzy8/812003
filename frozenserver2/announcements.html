@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Announcements — Frozen Server 2</title>
+    <meta
+      name="description"
+      content="Every announcement from the Federal Government of Frozen Server 2 and its departments, searchable, with the original documents."
+    />
+    <meta
+      property="og:image"
+      content="https://812003.xyz/img/preview/fs2-thumbnail.webp"
+    />
+    <meta name="theme-color" content="#12274d" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" href="img/dept/fed.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://kit.fontawesome.com/d68c00e31a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      try {
+        var t = localStorage.getItem("fs2-theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="css/fs2.css" />
+  </head>
+  <body data-page="gov">
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="top"></header>
+    <main id="main">
+      <div class="page-head">
+        <div
+          id="crumbs"
+          data-here="Announcements"
+          data-parent="government.html"
+          data-parent-label="Government"
+        ></div>
+        <div class="wrap page-title">
+          <h1>Announcements</h1>
+          <p>
+            Every announcement from the federal government and its departments,
+            with the original document for each.
+          </p>
+          <p class="th-line" lang="th">รายชื่อประกาศทั้งหมดจากรัฐบาลของโลก Frozen Server 2</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="wrap">
+          <div
+            class="filters"
+            id="filters"
+            role="group"
+            aria-label="Filter by issuer"
+          ></div>
+          <input
+            class="search"
+            id="q"
+            type="search"
+            placeholder="Search / ค้นหา"
+            aria-label="Search announcements"
+          />
+          <span class="mono" id="count" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="table-wrap">
+          <table class="data" id="table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Announcement</th>
+                <th scope="col">Issued by</th>
+                <th scope="col">Document</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty">
+          Nothing matches that. Try another word or filter.<br />ไม่พบรายการที่ตรงกัน
+        </p>
+      </div>
+    </main>
+
+    <footer id="foot"></footer>
+
+    <script src="data/news.js"></script>
+    <script src="data/announcements.js"></script>
+    <script src="js/fs2.js"></script>
+    <script src="js/announcements.js"></script>
+  </body>
+</html>
