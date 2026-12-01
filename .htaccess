@@ -40,6 +40,7 @@ Redirect /mnnexample https://812003.xyz/mynextdoorneighbor/Example%20-%20My%20Ne
 # links redirect to the real folder instead of rewriting internally.
 RewriteRule ^fs2/?$ /frozenserver2/ [R=302,L]
 RewriteRule ^fs2/news/?$ /frozenserver2/news [R=302,L]
+RewriteRule ^fs2/wiki/?$ /frozenserver2/wiki [R=302,L]
 RewriteRule ^fs2map/?$ /frozenserver2/fs2map
 RewriteRule ^lovster/?$ /lovster/lovster.html
 RewriteRule ^untiltheendoftime/?$ /untiltheendoftime/untiltheendoftime.html
