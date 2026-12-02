@@ -14,10 +14,15 @@ Everything below lives in one stylesheet: `css/site/index.css`. Pages only add s
 | About me (EN / TH) | `pages/me.html`, `pages/me-th.html` |
 | Work sub-pages (EN / TH) | `me/*.html` |
 | Link Center | `pages/link.html` |
+| Card | `pages/card.html` |
+| KKUIC course tracker | `pages/kkuiccourse.html` |
+| Love 404 (pink accent) | `pages/love404.html` |
+| Internship / co-op guide | `pages/kkuicinterncoopguide.html` |
+| Novels (index + chapters) | `ttotwkatfp/`, `mynextdoorneighbor/`, `lovster/`, `untiltheendoftime/`, `200yrs/`, shared `css/novels/novel.css` |
 | 404 / 403 | `error/404.html`, `error/403.html` |
 | Footer (shared) | `footer/footer.html` + `footer/footer.css` |
 
-Not redesigned yet: the novel sites, `pages/card`, `kkuiccourse`, `wsp2023`, `my_midnight`, `valentine`, `love404`.
+Not redesigned yet: `wsp2023`, `my_midnight`, `valentine`.
 The previous design is kept in `legacy/`.
 
 ## Principles
@@ -123,7 +128,7 @@ and large photos fill the row:
 Clicking a photo opens `<dialog class="lightbox">` with previous / next. On narrow screens the photos stay at their
 real size and are centered.
 
-**Footer** `footer/footer.html`: wordmark, two link columns (Site, Social), then a dashed line and the copyright
+**Footer** `footer/footer.html`: wordmark, three link columns (Site, Tools, Social), then a dashed line and the copyright
 with the resources line. It carries its own colors, so it works on pages that do not load `index.css`.
 
 **Forms** (Link Center, `css/pages/link.css`): 1px square inputs on `--bg`, mono uppercase field labels, accent focus border.
