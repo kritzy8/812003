@@ -670,23 +670,30 @@ table.data[hidden] { display: none; }
 .vcontrols button:focus-visible { outline: 3px solid var(--accent); }
 .vread { position: absolute; left: 12px; bottom: 12px; z-index: 10; padding: 4px 10px; border-radius: 4px; background: rgba(11, 26, 54, 0.82); color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; pointer-events: none; }
 .vread:empty { display: none; }
-.vpop { position: absolute; z-index: 20; width: 280px; padding: 16px 18px; background: var(--surface); color: var(--text); border-radius: 8px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5); cursor: default; display: grid; gap: 4px; }
+/* address popup: navy header (city + address), the building, then coordinates and the /tp button */
+.vpop { position: absolute; z-index: 20; width: 300px; background: var(--surface); color: var(--text); border-radius: 8px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5); cursor: default; overflow: hidden; }
 .vpop[hidden] { display: none; }
-.vpop b { font-size: 16px; padding-right: 22px; }
-.vpop > span { font-size: 13px; color: var(--muted); }
-.vpop p { margin: 6px 0 0; font-size: 15px; font-weight: 600; }
-.vpop p small { display: block; color: var(--muted); font-weight: 500; font-size: 13.5px; }
-.vpop .own { font-weight: 500; color: var(--soft); font-size: 14px; margin-top: 0; }
-.vpop em { font-style: normal; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.vpop .tp { margin: 8px 0 2px; justify-self: start; }
-.pclose { all: unset; position: absolute; right: 8px; top: 6px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 22px; line-height: 1; color: var(--muted); cursor: pointer; border-radius: 4px; }
-.pclose:hover { background: var(--elev); color: var(--text); }
-@media (max-width: 760px) { .viewer { height: 70vh; } .mapsearch { flex-basis: 100%; } .vpop { width: 250px; } }
+.vp-head { position: relative; display: grid; gap: 4px; padding: 12px 46px 13px 16px; background: var(--navy); color: #fff; border-bottom: 3px solid var(--accent); }
+.vp-city { display: flex; align-items: center; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.72); }
+.vp-city .flag { width: 21px; height: 14px; margin-right: 8px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.vp-addr { font-size: 18px; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; }
+.vp-body { display: grid; gap: 12px; padding: 14px 16px 14px; }
+.vp-name { font-size: 16px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
+.vp-name small { display: block; margin-top: 2px; font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.vp-own { display: grid; gap: 2px; margin: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.vp-own dt { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.vp-own dd { margin: 0; font-size: 14.5px; font-weight: 500; line-height: 1.45; color: var(--soft); }
+.vp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 16px; background: var(--elev); border-top: 1px solid var(--line); }
+.vp-xyz { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vpop .tp { margin: 0; background: var(--surface); }
+.pclose { all: unset; position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; display: grid; place-items: center; font-size: 22px; line-height: 1; color: rgba(255, 255, 255, 0.75); cursor: pointer; border-radius: 4px; }
+.pclose:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.pclose:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+@media (max-width: 760px) { .viewer { height: 70vh; } .mapsearch { flex-basis: 100%; } .vpop { width: 270px; } }
 
 /* city flags */
 .flag { display: inline-block; width: 24px; height: 16px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22); flex: none; vertical-align: -3px; margin-right: 7px; }
 .cities a .flag { margin-right: 0; }
-.vpop > span { display: flex; align-items: center; }
 
 /* selected filter, readable in dark mode */
 :root[data-theme="dark"] .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #0b1a36; }

@@ -123,12 +123,19 @@
   }
   function openPop(a) {
     pop._a = a;
-    pop.innerHTML = `<button type="button" class="pclose" aria-label="Close">&times;</button>
-      <b>${esc(a.no)} ${esc(a.street)}</b><span>${FS2.flag(a.city)}${esc(a.city)}</span>
-      <p>${esc(a.name)}<small lang="th">${esc(a.nameTh)}</small></p>
-      <p class="own">${esc(a.owner)}</p>
-      <button type="button" class="tp" data-tp="/tp @s ${a.x} ${a.y} ${a.z}"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy /tp</button>
-      <em>X ${a.x}, Z ${a.z}</em>`;
+    pop.innerHTML = `<div class="vp-head">
+        <span class="vp-city">${FS2.flag(a.city)}${esc(a.city)}</span>
+        <b class="vp-addr">${esc(a.no)} ${esc(a.street)}</b>
+        <button type="button" class="pclose" aria-label="Close">&times;</button>
+      </div>
+      <div class="vp-body">
+        <p class="vp-name">${esc(a.name)}${a.nameTh ? `<small lang="th">${esc(a.nameTh)}</small>` : ""}</p>
+        ${a.owner ? `<dl class="vp-own"><dt>Owner</dt><dd>${esc(a.owner)}</dd></dl>` : ""}
+      </div>
+      <div class="vp-foot">
+        <span class="vp-xyz">X ${a.x} · Z ${a.z}</span>
+        <button type="button" class="tp" data-tp="/tp @s ${a.x} ${a.y} ${a.z}"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy /tp</button>
+      </div>`;
     pop.hidden = false; placePop();
     pinEls.forEach(({ a: o, el }) => el.classList.toggle("on", o === a));
   }
