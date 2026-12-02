@@ -27,6 +27,9 @@
   /* ---------- inline ---------- */
   function inline(text, ctx) {
     const keep = [];
+    // `code` is set aside first, so nothing written inside it (a footnote, a link, **) is turned into formatting
+    const codes = [];
+    text = String(text).replace(/`([^`]+)`/g, (_, c) => (codes.push(c), `\u0003${codes.length - 1}\u0003`));
     // footnotes: ^[ ... ]  (the text inside may hold links, so brackets are matched in pairs)
     if (ctx.notes && text.includes("^[")) {
       let out = "", k = 0;
@@ -43,7 +46,7 @@
       }
       text = out;
     }
-    let s = esc(text).replace(/`([^`]+)`/g, (_, c) => (keep.push(`<code>${c}</code>`), `\u0000${keep.length - 1}\u0000`));
+    let s = esc(text).replace(/\u0003(\d+)\u0003/g, (_, i) => (keep.push(`<code>${basic(codes[+i])}</code>`), `\u0000${keep.length - 1}\u0000`));
     s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, target, label) => {
       const a = ctx.resolve ? ctx.resolve(target.trim()) : null;
       const shown = label || (a ? a.th || a.en : target);
@@ -114,7 +117,20 @@
         continue;
       }
       if (/^\|/.test(l) && i + 1 < lines.length && /^\|?\s*:?-{2,}/.test(lines[i + 1].replace(/^\|/, ""))) {
-        const cells = (r) => r.replace(/^\||\|\s*$/g, "").split("|").map((c) => c.trim());
+        /* a | inside `code` or inside [[web-name|words]] does not start a new cell */
+        const cells = (r) => {
+          const s = r.trim().replace(/^\|/, "").replace(/\|$/, ""), out = [];
+          let cur = "", code = false, link = 0;
+          for (let k = 0; k < s.length; k++) {
+            const ch = s[k];
+            if (ch === "`") code = !code;
+            else if (!code && s.startsWith("[[", k)) { link++; cur += "[["; k++; continue; }
+            else if (!code && link && s.startsWith("]]", k)) { link--; cur += "]]"; k++; continue; }
+            if (ch === "|" && !code && !link) { out.push(cur.trim()); cur = ""; } else cur += ch;
+          }
+          out.push(cur.trim());
+          return out;
+        };
         const head = cells(l); i += 2;
         const rows = [];
         while (i < lines.length && /^\|/.test(lines[i])) rows.push(cells(lines[i++]));
