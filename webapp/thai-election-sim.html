@@ -5127,7 +5127,7 @@
           if (e[1] && e[0][1] === e[1][1]) return { p: null, l: 0, tie: true };
           const tot = e.reduce((s, x) => s + x[1], 0);
           const m = (e[0][1] - (e[1] ? e[1][1] : 0)) / tot;
-          return { p: e[0][0], l: m >= 0.15 ? 3 : m >= 0.07 ? 2 : 1, m };
+          return { p: e[0][0], l: m >= 0.05 ? 3 : m >= 0.03 ? 2 : 1, m };
         }
         if (d.l === 0) return { p: null, l: 0 };
         return partyById(d.p) ? { p: d.p, l: d.l } : null;
@@ -6744,14 +6744,14 @@
         if (stripeM())
           parts.push(
             `<span class="lgh">ส่วนต่างคะแนน</span>` +
-              sw(col, "ชนะขาด (15% ขึ้นไป)") +
+              sw(col, "ชนะขาด (5% ขึ้นไป)") +
               sw(
                 shadeMode() ? shadeOf(col, 2) : stripeCss(col, 2),
-                "ค่อนข้างแน่ (7–15%)",
+                "ค่อนข้างแน่ (3–5%)",
               ) +
               sw(
                 shadeMode() ? shadeOf(col, 1) : stripeCss(col, 1),
-                "เอนเอียง (ต่ำกว่า 7%)",
+                "เอนเอียง (ต่ำกว่า 3%)",
               ),
           );
         if (stripeF())
@@ -6771,7 +6771,7 @@
         const tb = $("#toolbar");
         if (S.mode === "votes") {
           tb.innerHTML =
-            '<div class="hint">โหมดกรอกคะแนน: คลิกเขตเพื่อกรอกคะแนนแต่ละพรรค ระบบจะหาผู้ชนะและไล่สีตามส่วนต่างให้ (ชนะขาด ≥15%, ค่อนข้างแน่ ≥7%, ต่ำกว่านั้นถือว่าเอนเอียง)</div>';
+            '<div class="hint">โหมดกรอกคะแนน: คลิกเขตเพื่อกรอกคะแนนแต่ละพรรค ระบบจะหาผู้ชนะและไล่สีตามส่วนต่างให้ (ชนะขาด ≥5%, ค่อนข้างแน่ ≥3%, ต่ำกว่านั้นถือว่าเอนเอียง)</div>';
           return;
         }
         const cur = partyById(brush.p);

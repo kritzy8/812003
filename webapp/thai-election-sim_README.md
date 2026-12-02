@@ -24,7 +24,7 @@ External resources: Google Fonts (Inter, Noto Sans Thai, JetBrains Mono), Font A
 - **Two ways to fill in results**
   - **Rating mode (โหมดระบายสี):** pick a party and a strength (ชนะขาด / ค่อนข้างแน่ / เอนเอียง), then click or drag across districts. A toss-up brush and an eraser are included. The brush scope can be one district, a whole province, or a whole region.
   - **Vote mode (โหมดกรอกคะแนน):** click a district and enter votes per party (thousands separators are added as you type). The strength is derived from the margin.
-- **Close races are striped.** A solid fill is a safe seat (margin 15% or more). A likely seat (7% to under 15%) is mostly the party colour with thin pale lines; a lean (under 7%) is the reverse, mostly pale with thin lines of the party colour. The colour of the party is never faded, so dark parties stay readable. An exact tie is shown as a toss-up.
+- **Close races are striped.** A solid fill is a safe seat (margin 5% or more). A likely seat (3% to under 5%) is mostly the party colour with thin pale lines; a lean (under 3%) is the reverse, mostly pale with thin lines of the party colour. The colour of the party is never faded, so dark parties stay readable. An exact tie is shown as a toss-up.
 - **Flipped districts are cross-hatched.** A district whose winner differs from the winner in the election you compare with (the "เปรียบเทียบกับการเลือกตั้ง" menu, 2026 by default) gets thin stripes running the other way, in a tint of the party colour, on top of its margin stripes (or on top of the solid colour for a safe seat). The "show only changed districts" button still filters to just these.
 - **Stripe switches:** two checkboxes in the map control bar, "ลายส่วนต่าง" (margin stripes) and "ลายเปลี่ยนมือ" (flip stripes), turn each kind of stripe on or off. With margin stripes off every winner is a solid colour. Both are on by default, and the setting is saved with the scenario. Next to the margin checkbox, a selector chooses how the margin is drawn: "ลายทแยง" (stripes, the default) or "เฉดสี" (a narrower margin is a paler tint of the party colour, with the flip stripes on top).
 - **Three map views**
@@ -88,7 +88,7 @@ The 2026 results are embedded in the script as `PRIOR` (district votes, keys `"p
 | Minimum seats to nominate a PM candidate | 25 |
 | "Comfortable majority" threshold | 300 |
 
-All of these live in the `CONFIG` object near the top of the script. Margin thresholds for the strength levels (15% and 7%) are in `result()`.
+All of these live in the `CONFIG` object near the top of the script. Margin thresholds for the strength levels (5% and 3%) are in `result()`.
 
 ## CSV format
 
