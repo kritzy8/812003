@@ -1,2 +1,5 @@
 # Local admin tool - never commit or upload this folder
 _admin/
+
+# Original full-size photos for the FS2 site (web copies live in frozenserver2/img/web) - never commit or upload
+frozenserver2/_originals/
