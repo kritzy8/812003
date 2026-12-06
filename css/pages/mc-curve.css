@@ -1,0 +1,352 @@
+/*
+  webapp/mc-curve/index.html (812003.xyz/mccurve): MC Curve & Circle.
+  Blueprint look from index.css: controls on the left, the block grid and build guide on the right.
+  The --mc-* tokens are read by mc-curve.js to color the canvas. Every rule is scoped to body.mccurve.
+*/
+
+.mccurve {
+  --mc-edge: color-mix(in srgb, var(--accent) 55%, var(--bg));
+  --mc-ghost: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  --mc-grid: color-mix(in srgb, var(--txt) 8%, transparent);
+  --mc-center: #ff4d5e;
+  --bad: #ff4d5e;
+  color-scheme: dark;
+}
+.mccurve.light-theme {
+  --mc-center: #c4162a;
+  --bad: #c4162a;
+  color-scheme: light;
+}
+.mccurve .hide {
+  display: none !important;
+}
+.mccurve .frame.wide,
+.mccurve .frame.dotted {
+  max-width: 1500px;
+}
+
+/* ---------- page head ---------- */
+
+.mccurve .page-head {
+  padding: 56px 40px 36px;
+}
+.mccurve .kicker {
+  color: var(--faint);
+}
+.mccurve .page-head h1 {
+  margin-top: 14px;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.mccurve .lede {
+  max-width: 78ch;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+/* ---------- app frame ---------- */
+
+.mccurve .frame.app {
+  padding: 0;
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+.mccurve .side {
+  border-right: 1px solid var(--line);
+  padding: 20px;
+}
+.mccurve .main {
+  padding: 20px;
+  min-width: 0;
+}
+
+/* tabs */
+.mccurve .seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line-2);
+  margin-bottom: 20px;
+}
+.mccurve .seg button {
+  all: unset;
+  text-align: center;
+  padding: 9px 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--muted);
+}
+.mccurve .seg button + button {
+  border-left: 1px solid var(--line-2);
+}
+.mccurve .seg button:hover {
+  background: var(--hover);
+  color: var(--txt);
+}
+.mccurve .seg button[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.mccurve .seg button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* ---------- fields ---------- */
+
+.mccurve .field {
+  margin-bottom: 16px;
+}
+.mccurve .field label.mono,
+.mccurve .lbl {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--faint);
+}
+.mccurve .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.mccurve .app input[type="number"],
+.mccurve .app select {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg);
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+  color: var(--txt);
+  font-family: var(--sans);
+  font-size: 14px;
+  padding: 7px 10px;
+  line-height: 1.4;
+}
+.mccurve .app input:focus,
+.mccurve .app select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.mccurve .app input[type="checkbox"],
+.mccurve .app input[type="radio"],
+.mccurve .app input[type="range"] {
+  accent-color: var(--accent);
+}
+.mccurve .app input[type="range"] {
+  width: 120px;
+}
+.mccurve .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--txt);
+  cursor: pointer;
+}
+.mccurve .radio {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line-2);
+}
+.mccurve .radio label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.mccurve .radio label + label {
+  border-left: 1px solid var(--line-2);
+}
+.mccurve .radio label:hover {
+  background: var(--hover);
+}
+.mccurve .hint {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.mccurve .hint b {
+  color: var(--txt);
+  font-weight: 600;
+}
+.mccurve .hint.tight {
+  margin: -8px 0 16px;
+}
+.mccurve .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mccurve .chip {
+  all: unset;
+  cursor: pointer;
+  padding: 5px 9px;
+  border: 1px solid var(--line-2);
+  font-size: 12px;
+  color: var(--txt);
+}
+.mccurve .chip:hover {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+.mccurve .chip:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- result ---------- */
+
+.mccurve .error {
+  border: 1px solid var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+  color: var(--bad);
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.mccurve .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  border-top: 1px solid var(--line-2);
+  border-left: 1px solid var(--line-2);
+  margin-bottom: 16px;
+}
+.mccurve .stat {
+  padding: 10px 12px;
+  border-right: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+}
+.mccurve .stat span {
+  display: block;
+  color: var(--faint);
+  margin-bottom: 3px;
+}
+.mccurve .stat b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.mccurve .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 12px;
+}
+.mccurve .toolbar .grow {
+  flex: 1;
+}
+.mccurve #csv {
+  color: var(--muted);
+}
+.mccurve .btn.sm {
+  padding: 8px 12px;
+  font-size: 11px;
+  gap: 7px;
+}
+.mccurve .btn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+.mccurve .wrap {
+  overflow: auto;
+  max-height: 75vh;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+  position: relative;
+}
+.mccurve .stage {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+}
+.mccurve .stage canvas {
+  display: block;
+}
+.mccurve #ov {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.mccurve .status {
+  min-height: 1.4em;
+  margin: 8px 0 16px;
+  color: var(--faint);
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* build guide */
+.mccurve details summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: var(--txt);
+}
+.mccurve details .hint {
+  margin: 0 0 10px;
+}
+.mccurve .tablebox {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid var(--line-2);
+}
+.mccurve table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+.mccurve th,
+.mccurve td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.mccurve th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom-color: var(--line-2);
+}
+.mccurve td b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.mccurve td.n,
+.mccurve th.n {
+  text-align: right;
+  width: 70px;
+  font-family: var(--mono);
+}
+
+/* ---------- phone ---------- */
+
+@media (max-width: 880px) {
+  .mccurve .frame.app {
+    grid-template-columns: 1fr;
+  }
+  .mccurve .side {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .mccurve .page-head {
+    padding: 40px 20px 28px;
+  }
+}

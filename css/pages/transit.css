@@ -1,0 +1,1688 @@
+/*
+  webapp/transit/index.html (812003.xyz/transit): Transit Maker. Built on the blueprint look from index.css
+  (bands, frames, lines, mono labels, theme tokens). The app markup is shared with the Frozen Server 2
+  admin's Transit tab, so this file maps the admin's names (--surface, --elev, --navy …) onto the
+  blueprint tokens and squares everything off. The pictures themselves (signs, posters, the network map)
+  keep their own colours: they are the output, not the page.
+  Every rule is scoped to body.transit so it cannot leak into other pages.
+*/
+
+.transit {
+  --surface: var(--panel);
+  --elev: var(--bg);
+  --text: var(--txt);
+  --navy: var(--accent);
+  --link: var(--accent);
+  --good: #4ade80;
+  --bad: #ff4d5e;
+  --warn: #f5b942;
+  --planned: #7d828c;
+  --board-a: #16181b;
+  --board-b: #1d2024;
+  color-scheme: dark;
+}
+.transit.light-theme {
+  --good: #178a3f;
+  --bad: #c4162a;
+  --warn: #a8620a;
+  --planned: #9aa0a8;
+  --board-a: #dcdcd5;
+  --board-b: #ebebe5;
+  color-scheme: light;
+}
+.transit [hidden] {
+  display: none !important;
+}
+.transit .frame.wide,
+.transit .frame.dotted {
+  max-width: 1880px;
+}
+
+/* ---------- page head ---------- */
+
+.transit .page-head {
+  padding: 56px 40px 36px;
+}
+.transit .kicker {
+  color: var(--faint);
+}
+.transit .page-head h1 {
+  margin-top: 14px;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.transit .lede {
+  max-width: 78ch;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.transit .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 36px;
+  margin-top: 28px;
+}
+.transit .group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.transit .glabel {
+  margin-right: 4px;
+  color: var(--faint);
+}
+
+/* ---------- buttons and small controls ---------- */
+
+.transit .btn.sm {
+  padding: 8px 12px;
+  font-size: 11px;
+  gap: 7px;
+}
+.transit .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.transit .btn:disabled:hover {
+  background: transparent;
+  border-color: var(--line-2);
+}
+.transit .btn.primary:disabled:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.transit .btn.danger {
+  color: var(--bad);
+}
+.transit .btn.danger:hover:not(:disabled) {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+}
+.transit .iconbtn {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--txt);
+  font-size: 13px;
+}
+.transit .iconbtn:hover:not(:disabled) {
+  border-color: var(--txt);
+  background: var(--hover);
+}
+.transit .iconbtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.transit .iconbtn.danger {
+  color: var(--bad);
+}
+.transit .iconbtn:focus-visible,
+.transit .btn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+.transit .grow {
+  flex: 1;
+}
+.transit .hint {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.transit .hint code {
+  font-family: var(--mono);
+  font-size: 12px;
+  border: 1px solid var(--line);
+  padding: 0 5px;
+  color: var(--txt);
+}
+.transit .warnt {
+  color: var(--warn);
+}
+
+/* ---------- form fields (as on Link Center: square, on --bg, mono labels, accent focus) ---------- */
+
+.transit .app input[type="search"],
+.transit .app input[type="number"],
+.transit .app input[type="text"],
+.transit .app input[type="datetime-local"],
+.transit .app textarea,
+.transit .app select,
+.transit dialog input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg);
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+  color: var(--txt);
+  font-family: var(--sans);
+  font-size: 14px;
+  padding: 7px 10px;
+  line-height: 1.4;
+}
+.transit .app input:lang(th) {
+  font-family: "Noto Sans Thai", var(--sans);
+}
+.transit .app input[type="color"] {
+  width: 44px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+  background: var(--bg);
+  cursor: pointer;
+}
+.transit .app input:focus,
+.transit .app textarea:focus,
+.transit .app select:focus,
+.transit dialog input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.transit .app input[type="checkbox"],
+.transit .app input[type="radio"],
+.transit dialog input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+/* ---------- the app frame: list on the left, editor on the right ---------- */
+
+.transit .frame.app {
+  padding: 0;
+}
+.transit .adm {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  height: max(640px, calc(100dvh - 48px));
+}
+.transit .adm-list {
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.transit .adm-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.transit .adm-scroll {
+  flex: 1;
+  overflow-y: auto;
+}
+.transit .adm-bar {
+  flex: none;
+  border-top: 1px solid var(--line);
+  padding: 12px 96px 12px 28px; /* room for the floating theme and to-top buttons */
+  display: grid;
+  gap: 10px;
+}
+.transit .adm-bar .bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.transit .adm-bar .state {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.transit .adm-bar .state b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.transit .adm-tools {
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.transit .netlabel {
+  display: flex;
+  justify-content: space-between;
+  color: var(--faint);
+}
+.transit .planrow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.transit .planrow select {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+/* the 5-way view switch */
+.transit .seg {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border: 1px solid var(--line-2);
+}
+.transit .seg button {
+  all: unset;
+  text-align: center;
+  padding: 8px 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--muted);
+}
+.transit .seg button + button {
+  border-left: 1px solid var(--line-2);
+}
+.transit .seg button:hover {
+  background: var(--hover);
+  color: var(--txt);
+}
+.transit .seg button[aria-current="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.transit .seg button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -3px;
+}
+.transit #new {
+  justify-content: center;
+}
+
+/* the list */
+.transit .items {
+  overflow-y: auto;
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.transit .items button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+}
+.transit .items button:hover {
+  background: var(--hover);
+}
+.transit .items button[aria-current="true"] {
+  background: var(--hover);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.transit .items button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+}
+.transit .items .txt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.transit .items .ttl {
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.transit .items .isub {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.transit .items .empty {
+  padding: 24px 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.transit .items .dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--faint);
+}
+.transit .items .dot.on {
+  background: var(--good);
+  border-color: var(--good);
+}
+/* line chips carry the line's own colour */
+.transit .chip {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 22px;
+  padding: 0 6px;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- the editor pane ---------- */
+
+.transit .pane {
+  padding: 24px 28px 40px;
+  display: grid;
+  gap: 22px;
+}
+.transit .pane h2,
+.transit .pane h3 {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.transit .pane h3 {
+  margin-top: 2px;
+}
+.transit .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px 14px;
+  align-items: end;
+}
+.transit .f {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.transit .f > span {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.transit .f.wide {
+  grid-column: span 2;
+}
+.transit .f.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+.transit .f.check > span {
+  font-family: var(--sans);
+  font-size: 13.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--txt);
+}
+.transit .f.check input {
+  width: 16px;
+  height: 16px;
+}
+.transit .colorrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* signs: picture on the left, settings on the right */
+.transit .signed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 28px;
+  align-items: start;
+}
+.transit .stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 12px;
+}
+.transit .stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.transit .stage-bar b {
+  color: var(--txt);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+.transit .board,
+.transit .ovboard {
+  background: repeating-conic-gradient(var(--board-a) 0 25%, var(--board-b) 0 50%) 0 0 / 16px 16px;
+  border: 1px solid var(--line-2);
+  overflow: auto;
+}
+.transit .board {
+  padding: 24px;
+  max-height: calc(100dvh - 380px);
+  min-height: 200px;
+  display: grid;
+  place-items: center;
+}
+.transit .sframe {
+  position: relative;
+  line-height: 0;
+  outline: 1px solid var(--line-2);
+}
+.transit .sframe canvas {
+  image-rendering: pixelated;
+  display: block;
+}
+.transit .sframe .blocks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.transit .readout {
+  font-size: 13.5px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.transit .readout.warn {
+  color: var(--warn);
+}
+.transit .readout .fa-circle-check {
+  color: var(--good) !important;
+}
+.transit .exports {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.transit .ovw {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+.transit .ovboard {
+  padding: 16px;
+  max-height: 720px;
+  display: grid;
+  justify-items: center;
+}
+.transit .ovboard canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.transit .settings {
+  display: grid;
+  gap: 14px;
+}
+.transit .settings section,
+.transit .minsp section {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  padding: 14px 16px;
+}
+.transit .settings .grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* stops table */
+.transit .stops {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  border: 1px solid var(--line-2);
+}
+.transit .stops th {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  padding: 8px;
+  border-bottom: 1px solid var(--line-2);
+}
+.transit .stops td {
+  padding: 5px 6px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+.transit .stops td.no {
+  width: 36px;
+  color: var(--faint);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.transit .stops td.num {
+  width: 80px;
+}
+.transit .stops td.status {
+  width: 170px;
+}
+.transit .stops td.act {
+  width: 112px;
+  white-space: nowrap;
+}
+.transit .stops td.ext {
+  width: 200px;
+}
+.transit .stops .iconbtn {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+}
+.transit .stops tr[data-status="construction"] td.no {
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+.transit .stops tr[data-status="planned"] td.no {
+  box-shadow: inset 3px 0 0 var(--planned);
+}
+.transit .stops tr[data-status="closed"] td.no {
+  box-shadow: inset 3px 0 0 var(--bad);
+}
+.transit .exts {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  display: grid;
+  gap: 8px;
+}
+.transit .exts label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+.transit .exts .hint {
+  margin: 0;
+}
+.transit .exts .extrow {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.transit .exts .extrow .from {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.transit .exts .extrow .from select {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+.transit .exts .isub {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* messages under the editor */
+.transit .problems {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.transit .problems:empty {
+  display: none;
+}
+.transit .problems li {
+  font-size: 13.5px;
+  color: var(--bad);
+}
+.transit .banner {
+  padding: 8px 14px;
+  font-size: 14px;
+  border: 1px solid var(--line-2);
+}
+.transit .banner[data-kind="ok"] {
+  border-color: var(--good);
+  color: var(--good);
+}
+.transit .banner[data-kind="error"] {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.transit .used,
+.transit .walk {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.transit .walk .tag {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--line-2);
+  font-size: 13.5px;
+}
+.transit .walk .tag button {
+  all: unset;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+}
+.transit .walk .tag button:hover {
+  background: var(--hover);
+}
+
+/* ---------- the network map editor ---------- */
+
+.transit .adm-scroll:has(> .mapmode) {
+  overflow: hidden;
+}
+.transit .pane.mapmode {
+  padding: 0;
+  height: 100%;
+  display: block;
+}
+.transit .mapwrap {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100%;
+}
+.transit .mtools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.transit .mtools .tgroup {
+  display: flex;
+  gap: 4px;
+}
+.transit .mtools .iconbtn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.transit .mtools .sep {
+  width: 1px;
+  height: 22px;
+  background: var(--line-2);
+  margin: 0 6px;
+}
+.transit .mchk {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.transit .mzl {
+  min-width: 48px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.transit .mpos {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.transit .mhint {
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.transit .mbody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  min-height: 0;
+}
+.transit .mcanvas {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg) radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 16px 16px;
+  min-height: 0;
+}
+.transit .mcanvas > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+.transit .mcanvas svg .artboard {
+  outline: 1px solid var(--line-2);
+}
+.transit .mcanvas svg[data-tool="select"] [data-ref] {
+  cursor: move;
+}
+.transit .mcanvas svg[data-tool="select"] [data-ref^="seg:"] {
+  cursor: pointer;
+}
+.transit .mcanvas svg[data-tool="place"],
+.transit .mcanvas svg[data-tool="area"],
+.transit .mcanvas svg[data-tool="stroke"],
+.transit .mcanvas svg[data-tool="text"],
+.transit .mcanvas svg[data-tool="icon"] {
+  cursor: crosshair;
+}
+.transit .mcanvas svg.panning {
+  cursor: grab;
+}
+.transit .mcanvas .hpt {
+  fill: #fff;
+  stroke: #0b5cab;
+  cursor: grab;
+}
+.transit .mcanvas .hpt.on {
+  fill: #0b5cab;
+}
+.transit .mcanvas .hmid {
+  cursor: copy;
+}
+.transit .mcanvas .hmid circle {
+  fill: rgba(255, 255, 255, 0.9);
+  stroke: #0b5cab;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.transit .mcanvas .hmid path {
+  stroke: #0b5cab;
+}
+.transit #mpick {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--panel) !important;
+}
+.transit .minsp {
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-content: start;
+}
+.transit .minsp .grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+/* nothing in the panel may make it wider than the panel itself */
+.transit .minsp section,
+.transit .minsp .grid > * {
+  min-width: 0;
+}
+.transit .minsp input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.transit .minsp select {
+  max-width: 100%;
+  min-width: 0;
+}
+.transit .lgic {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.transit .lgic .nm {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.transit .lgic .acts {
+  display: flex;
+  gap: 4px;
+}
+.transit .mcblock {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: grid;
+  gap: 10px;
+}
+.transit .mcblock summary {
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.transit .mcblock[open] > * + * {
+  margin-top: 10px;
+}
+.transit .posgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 4px;
+}
+.transit .posgrid button {
+  all: unset;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.transit .posgrid button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.transit .ringlist {
+  display: grid;
+  gap: 2px;
+}
+.transit .ringlist .f.check {
+  padding-bottom: 2px;
+}
+.transit .swatches {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.transit .swatches button {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12.5px;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid var(--line-2);
+}
+.transit .swatches button:hover {
+  border-color: var(--txt);
+}
+.transit .swatches span {
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- the "new network" dialog ---------- */
+
+.transit dialog#newplan {
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--txt);
+  padding: 26px 28px;
+  width: min(480px, 92vw);
+}
+.transit dialog#newplan::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+}
+.transit dialog#newplan h2 {
+  margin: 8px 0 6px;
+  font-size: 22px;
+  font-weight: 600;
+}
+.transit dialog#newplan form {
+  display: grid;
+  gap: 16px;
+}
+.transit dialog#newplan label.name {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+}
+.transit dialog#newplan fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.transit dialog#newplan legend {
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.transit dialog#newplan .opt {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  cursor: pointer;
+}
+.transit dialog#newplan .opt:hover {
+  background: var(--hover);
+}
+.transit dialog#newplan .opt:has(input:checked) {
+  border-color: var(--accent);
+}
+.transit dialog#newplan .opt input {
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+.transit dialog#newplan .opt b {
+  font-weight: 600;
+}
+.transit dialog#newplan .opt span {
+  font-size: 12.5px;
+  color: var(--muted);
+  grid-column: 2;
+}
+.transit dialog#newplan .acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------- popups and toasts from ui.js, in the blueprint look ---------- */
+
+.transit .ui-pop {
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--txt);
+  box-shadow: none;
+  font-family: var(--sans);
+}
+.transit .ui-pop::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+.transit .ui-pop .ui-ic {
+  border-radius: 0;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+.transit .ui-pop.danger .ui-ic {
+  border-color: var(--bad);
+  background: transparent;
+  color: var(--bad);
+}
+.transit .ui-pop .ui-msg {
+  color: var(--muted);
+}
+.transit .ui-pop .ui-msg b {
+  color: var(--txt);
+}
+.transit .ui-pop input {
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--txt);
+  border-color: var(--line-2);
+}
+.transit .ui-pop input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.transit .ui-pop button {
+  border-radius: 0;
+  border-color: var(--line-2);
+  background: transparent;
+  color: var(--txt);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.transit .ui-pop button:hover {
+  background: var(--hover);
+  border-color: var(--txt);
+}
+.transit .ui-pop button.ui-ok {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.transit .ui-pop button.ui-ok:hover {
+  background: var(--accent);
+  opacity: 0.85;
+}
+.transit .ui-pop.danger button.ui-ok {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+}
+.transit .ui-pop button:focus-visible {
+  outline: 1px solid var(--accent);
+}
+.transit .ui-toast {
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--txt);
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--accent);
+  box-shadow: none;
+  font-family: var(--sans);
+}
+.transit .ui-toast.ok {
+  border-left-color: var(--good);
+}
+.transit .ui-toast.error {
+  border-left-color: var(--bad);
+}
+.transit .ui-toast.ok i {
+  color: var(--good);
+}
+.transit .ui-toast.error i {
+  color: var(--bad);
+}
+.transit .ui-toast.info i {
+  color: var(--accent);
+}
+
+/* ---------- train screen (Screen tab) ----------
+   The display itself is a picture of a real train screen, like a sign: its own fixed colors and
+   Noto Sans Thai, drawn at 1280 x 720 (1680 x 720 for 21:9) and scaled to fit. The controls around it use the tokens. */
+
+.transit .tscreen {
+  display: grid;
+  gap: 22px;
+}
+.transit .tscreen .f.full {
+  grid-column: 1 / -1;
+}
+.transit .tscreen textarea {
+  resize: vertical;
+  min-height: 96px;
+  font-family: "Noto Sans Thai", var(--sans);
+}
+.transit .tscreen input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.transit .ts-doors select {
+  max-width: 160px;
+}
+.transit .ts-doors td.num {
+  width: 72px;
+  font-size: 12px;
+}
+.transit .ts-doors .hint {
+  margin-left: 6px;
+}
+.transit .ts-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: -10px;
+}
+.transit .ts-tools select {
+  width: auto;
+  max-width: 240px;
+}
+.transit .ts-status {
+  flex: 1 1 200px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.transit .ts-progress {
+  height: 3px;
+  margin-top: 6px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+.transit .ts-progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+
+.transit .ts-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ar, 16/9);
+  background: #000;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+}
+.transit .ts-stage:fullscreen {
+  aspect-ratio: auto;
+  width: 100vw;
+  height: 100vh;
+  border: 0;
+}
+.transit .ts-screen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--sw, 1280px);
+  height: 720px;
+  transform-origin: 0 0;
+  background: linear-gradient(180deg, #0f1829 0%, #070b13 100%);
+  color: #fff;
+  overflow: hidden;
+  font-family: "Noto Sans Thai", "Inter", system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.transit .ts-screen small {
+  font-family: inherit;
+}
+.transit .ts-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 10px;
+  background: var(--tline);
+}
+.transit .ts-top {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
+  height: 130px;
+  padding: 0 32px;
+  display: grid;
+  grid-template-columns: 1fr 450px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.transit .ts-ic {
+  transition: opacity 0.3s;
+}
+.transit .ts-ic.hide {
+  opacity: 0;
+}
+.transit .ts-ic-title {
+  font-size: 20px;
+  color: #aab6c8;
+  line-height: 1.25;
+  margin-bottom: 8px;
+}
+.transit .ts-ic-title small {
+  display: block;
+  font-size: 15px;
+  color: #7f8da3;
+}
+.transit .ts-ic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.transit .ts-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.transit .ts-chip b {
+  font-weight: 700;
+}
+.transit .ts-chip small {
+  font-size: 14px;
+  font-weight: 400;
+  opacity: 0.9;
+}
+.transit .ts-door {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 22px;
+  border-radius: 18px;
+  min-height: 80px;
+  transition: background 0.3s;
+  justify-self: center;
+  width: 100%;
+}
+.transit .ts-door.yes {
+  background: #17803d;
+}
+.transit .ts-door.no {
+  background: #b3261e;
+}
+.transit .ts-door.warn {
+  animation: ts-warn 0.7s infinite;
+}
+@keyframes ts-warn {
+  0%, 49% { background: #f5c400; color: #1b1b1b; }
+  50%, 100% { background: #17803d; color: #fff; }
+}
+.transit .ts-door svg {
+  width: 56px;
+  height: 40px;
+  flex: none;
+  display: block;
+}
+.transit .ts-door b {
+  display: block;
+  font-size: 30px;
+  line-height: 1.2;
+}
+.transit .ts-door small {
+  display: block;
+  font-size: 18px;
+  opacity: 0.92;
+}
+.transit .ts-clock {
+  text-align: right;
+}
+.transit .ts-date {
+  font-size: 26px;
+  color: #cfd8e6;
+}
+.transit .ts-time {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.transit .ts-colon.off {
+  opacity: 0.15;
+}
+.transit .ts-center,
+.transit .ts-list {
+  position: absolute;
+  top: 160px;
+  bottom: 204px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.35s, visibility 0.35s;
+}
+.transit .ts-center {
+  gap: 6px;
+}
+.transit .ts-list {
+  gap: 14px;
+  opacity: 0;
+  visibility: hidden;
+}
+.transit .ts-screen.page-list .ts-center {
+  opacity: 0;
+  visibility: hidden;
+}
+.transit .ts-screen.page-list .ts-list {
+  opacity: 1;
+  visibility: visible;
+}
+.transit .ts-state {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 28px;
+  color: #cfd8e6;
+}
+.transit .ts-state small {
+  font-size: 22px;
+  color: #8f9db3;
+}
+.transit .ts-code {
+  background: var(--tline);
+  color: var(--tink);
+  font-weight: 700;
+  font-size: 26px;
+  padding: 2px 14px;
+  border-radius: 8px;
+}
+.transit .ts-code:empty {
+  display: none;
+}
+.transit .ts-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  width: calc(var(--sw, 1280px) - 64px);
+}
+.transit .ts-name {
+  text-align: center;
+  max-width: calc(var(--sw, 1280px) - 320px);
+  line-height: 1.1;
+}
+.transit .ts-name.pop {
+  animation: ts-pop 0.45s ease-out;
+}
+@keyframes ts-pop {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.transit .ts-name-th {
+  display: inline-block;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 124px;
+  line-height: 1.25;
+}
+.transit .ts-name-en {
+  display: block;
+  margin: 0 auto;
+  width: max-content;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 50px;
+  color: #dfe6f1;
+}
+.transit .ts-arrows {
+  width: 90px;
+  height: 120px;
+  flex: none;
+  transition: opacity 0.5s;
+}
+.transit .ts-arrows.off {
+  opacity: 0;
+}
+.transit .ts-arrows.flip {
+  transform: scaleX(-1);
+}
+.transit .ts-arrows polyline {
+  fill: none;
+  stroke: #ffc933;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.15;
+}
+.transit .ts-arrows:not(.off) polyline {
+  animation: ts-chev 1.2s infinite;
+}
+.transit .ts-arrows polyline:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.transit .ts-arrows polyline:nth-child(3) {
+  animation-delay: 0.5s;
+}
+@keyframes ts-chev {
+  0%, 100% { opacity: 0.12; }
+  30%, 60% { opacity: 1; }
+}
+.transit .ts-lp-title {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 32px;
+  font-weight: 600;
+  color: #cfd8e6;
+}
+.transit .ts-lp-title small {
+  font-size: 22px;
+  color: #8f9db3;
+  font-weight: 400;
+}
+.transit .ts-lp-track {
+  position: relative;
+  width: calc(var(--sw, 1280px) - 200px);
+}
+.transit .ts-lp-nodes {
+  display: flex;
+  position: relative;
+}
+.transit .ts-lp-node {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  padding: 0 4px;
+}
+.transit .ts-lp-tag {
+  height: 30px;
+  line-height: 30px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffc933;
+}
+.transit .ts-dotbox {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+.transit .ts-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--tline);
+  border: 6px solid #fff;
+}
+.transit .ts-lp-node.next .ts-dot {
+  width: 56px;
+  height: 56px;
+  border-color: #ffc933;
+}
+.transit .ts-lp-node.me .ts-dot {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: #ffc933;
+  animation: ts-pulse 1.2s infinite;
+}
+@keyframes ts-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 201, 51, 0.7); }
+  50% { box-shadow: 0 0 0 14px rgba(255, 201, 51, 0); }
+}
+.transit .ts-lp-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 53px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--tline);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
+}
+.transit .ts-lp-head {
+  position: absolute;
+  top: 30px;
+  width: 0;
+  height: 0;
+  border-top: 30px solid transparent;
+  border-bottom: 30px solid transparent;
+  animation: ts-head 1s infinite;
+}
+.transit .front-right .ts-lp-head {
+  right: -44px;
+  border-left: 46px solid #ffc933;
+}
+.transit .front-left .ts-lp-head {
+  left: -44px;
+  border-right: 46px solid #ffc933;
+}
+@keyframes ts-head {
+  0%, 100% { opacity: 0.25; }
+  40%, 70% { opacity: 1; }
+}
+.transit .ts-lp-node .th {
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.transit .ts-lp-node .en {
+  color: #cfd8e6;
+  line-height: 1.2;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.transit .ts-lp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 6px;
+}
+.transit .ts-mini {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 1px 9px;
+  border-radius: 999px;
+}
+.transit .ts-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 70px;
+  height: 118px;
+  padding: 0 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.transit .ts-badge {
+  background: var(--tline);
+  color: var(--tink);
+  padding: 8px 28px 10px;
+  border-radius: 14px;
+  line-height: 1.2;
+}
+.transit .ts-badge b {
+  display: block;
+  font-size: 42px;
+}
+.transit .ts-badge span {
+  font-size: 22px;
+  opacity: 0.92;
+}
+.transit .ts-dest {
+  text-align: right;
+  line-height: 1.2;
+}
+.transit .ts-dest small {
+  display: block;
+  font-size: 20px;
+  color: #8f9db3;
+}
+.transit .ts-dest b {
+  display: block;
+  font-size: 42px;
+}
+.transit .ts-dest span {
+  font-size: 22px;
+  color: #cfd8e6;
+}
+.transit .ts-ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 62px;
+  background: #03060b;
+  border-top: 3px solid var(--tline);
+  overflow: hidden;
+}
+.transit .ts-track {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-block;
+  white-space: pre;
+  line-height: 59px;
+  font-size: 30px;
+  color: #fff;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .transit .ts-screen *,
+  .transit .ts-screen {
+    animation-duration: 0s !important;
+  }
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 1280px) {
+  .transit .signed {
+    grid-template-columns: 1fr;
+  }
+  .transit .stage {
+    position: static;
+  }
+  .transit .board {
+    max-height: none;
+  }
+}
+@media (max-width: 1100px) {
+  .transit .ovw {
+    grid-template-columns: 1fr;
+  }
+  .transit .mbody {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+@media (max-width: 860px) {
+  .transit .adm {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: auto;
+  }
+  .transit .adm-list {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .transit .items {
+    max-height: 240px;
+  }
+  .transit .adm-pane {
+    min-height: 80dvh;
+  }
+  .transit .adm-scroll {
+    max-height: 80dvh;
+  }
+  .transit .mbody {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(360px, 1fr) auto;
+  }
+  .transit .minsp {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .transit .stops {
+    display: block;
+    overflow-x: auto;
+  }
+}
+@media (max-width: 560px) {
+  .transit .page-head {
+    padding: 44px 22px 32px;
+  }
+  .transit .pane {
+    padding: 18px 16px 32px;
+  }
+  .transit .adm-bar {
+    padding: 12px 16px;
+  }
+  .transit .f.wide {
+    grid-column: 1 / -1;
+  }
+}
