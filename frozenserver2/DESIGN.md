@@ -46,6 +46,11 @@ mix the two: FS2 is light by default, has rounded corners, and uses shadows.
 | Wiki app and its text renderer | `js/wiki.js`, `js/wiki-render.js` |
 | Built data (never edit) | `data/*.js` |
 | Sources of the data, the local admin, backups | `_admin/` (never uploaded) |
+| Admin pages | `_admin/admin.html` (News), `_admin/data.html` (the other data tabs), `_admin/transit.html` (Transit) |
+| Admin server, saving and checks | `_admin/admin.mjs`, `_admin/sets.mjs`, `_admin/build.mjs` |
+| Admin popups and toasts | `_admin/ui.js` |
+| Transit drawing tools | `_admin/transit-render.js` (signs), `transit-map.js` (network map), `transit-overview.js` (line posters), `transit-editor.js` (map editor) |
+| Icon list for the map editor | `_admin/fa-icons.json` (Font Awesome Free 6.7.2, CC BY 4.0) |
 | Full-size originals | `_originals/` (never uploaded) |
 
 `.htaccess` at the site root blocks `_admin` and `_originals` with a 403, in case they are uploaded by
@@ -322,7 +327,11 @@ a horizontal vote bar in the candidate's color, and votes with percent. The winn
 - `.mapdlg`: a `<dialog>` with the city map, pixel-sharp at zoom (`image-rendering: pixelated`), and a
   pulsing pink pin for the chosen address.
 - Map page: `.viewer` (drag and zoom tiles, 4px accent top edge), city boxes `.cbox` with an accent label,
-  pins `.mpin`, zoom controls `.vcontrols`, coordinate readout `.vread`, popup `.vpop`.
+  pins `.mpin`, zoom controls `.vcontrols`, coordinate readout `.vread`.
+- Address popup `.vpop`, in three parts: a navy header with a 3px accent edge (`.vp-head`: city
+  with flag as a small-caps line, the address as the title, white close button); the body (`.vp-body`:
+  building name, Thai name, then a small-caps "Owner" label with the owner); and a tinted footer
+  (`.vp-foot`: coordinates on the left, the "Copy /tp" button on the right).
 - City flags (`.flag`): 24 by 16px with a hairline ring.
 
 ### Focus and states
@@ -408,6 +417,7 @@ _admin/<set>.json  --(admin save, or node _admin/build.mjs)-->  data/<set>.js  -
 ```
 
 - Sets: `news`, `announcements`, `departments`, `laws`, `elections`, `addresses`, `maps`, `wiki`.
+  `transit` (and its plans) is saved and checked the same way, but has no `data/` file: it stays in the admin.
 - Edit them in the local admin: run `_admin/admin.bat`, open http://localhost:4174/admin. It validates
   each save, keeps a backup in `_admin/backups/`, rebuilds the `data/*.js` file, and lists what to upload.
 - Each built file sets a global (`window.FS2_NEWS`, `window.FS2_DEPTS`, …) that the page script reads.
@@ -416,7 +426,101 @@ _admin/<set>.json  --(admin save, or node _admin/build.mjs)-->  data/<set>.js  -
 
 ---
 
-## 13. Do and don't
+## 13. The admin
+
+A local tool, served by `node _admin/admin.mjs` on http://localhost:4174 (127.0.0.1 only). It also
+serves the site itself at `/`, so its previews use the real `css/fs2.css` and `js/wiki-render.js`.
+None of it is uploaded.
+
+### Look
+
+The admin reuses the site's tokens and buttons (`css/fs2.css`), in a denser, app-like layout:
+
+- **Top bar** (`.adm-top`): navy-deep with a 3px accent bottom edge, the seal and "FS2 Admin", then the
+  tabs: News, Announcements, Departments, Laws, Elections, Addresses, Maps, Wiki, Transit. The current
+  tab is an accent-filled pill with navy text; the others are white at 80%. On the data tabs, "Open page" on the
+  right opens the matching public page.
+- **Work area:** the page fills the window (`100dvh`, no page scroll) on an `--elev` background.
+  A list on the left (white; 360px on News, 400 to 560px on the data tabs, 320px on Transit; search box on top, the current item marked with a 4px accent
+  bar on its left) and the editor on the right, scrolling on its own.
+- **Save bar** (`.adm-bar`): pinned to the bottom of the editor, white with a soft upward shadow. It holds
+  the state ("All changes saved", or what is unsaved), messages, the list of problems, and the buttons
+  (Duplicate, Delete in red, Save changes in navy).
+- **Editor parts:** small-caps section titles (13px, `--muted`), fields with a 13 to 14px semibold label
+  over the input, inputs with a 1px `--line-2` border and 6px radius, focus = 3px `--link` outline.
+  Optional parts fold away in `<details>` cards.
+- **Help panels** (`.card2.how`): numbered steps, then folded "good to know" and warning lists. The Maps
+  tab and the Wiki tab have one each.
+- **Wiki editor:** text box and live preview side by side (`.wk-split`), a formatting toolbar, info box
+  pictures as 240×160 thumbnails beside their caption, and fact rows as single lines (label, value, move
+  up, move down, remove).
+- **Lists of an entry** (`.items`): date in small caps, a sharp category label, and the title.
+
+### Popups (`ui.js`)
+
+The admin never uses the browser's `confirm()`, `alert()` or `prompt()`. `ui.js` sets `window.ui`:
+
+- `ui.confirm(text, { title, ok, danger })`, `ui.alert(...)`, `ui.prompt(...)`: a centered dialog,
+  12px radius, a round icon at the top left, the action buttons at the bottom right. The OK button is
+  blue `#1d4fb8`; with `danger` the icon and button turn red `#b3261e`. The backdrop is navy at 42% with
+  a slight blur.
+- `ui.toast(text, { kind: "ok" | "error" | "info", ms })`: a dark navy card (`#14213a`) at the bottom
+  right with a colored left edge and icon (green ok, red error, blue info) and a close button. It goes
+  away after 3.5 s (7 s for errors), and waits while the mouse is over it.
+- `ui.guard(() => isDirty)`: with unsaved changes, a click on a link that leaves the page asks "Leave
+  without saving?" in this popup. The page's own `beforeunload` must skip when `ui.leaving` is true. A
+  reload, closing the tab or typing an address still shows the browser's "Leave site?" box: browsers do
+  not let pages restyle it.
+
+These popups carry their own colors (they also run on pages without `fs2.css`), so they are the one place
+in the admin that does not use the tokens.
+
+### Transit
+
+The Transit tab (`/admin/transit`) edits `_admin/transit.json`: stations, lines, and line-diagram signs.
+**It is not published on the website**; it makes pictures.
+
+- **Views** (a 4-way segmented switch at the top of the list): Signs, Lines, Stations, Map.
+- **Lines:** code, name, color, kind (FMRT or intercity), loop, level (underground, ground, elevated), and
+  the stops in order, each with its number, status (open, under construction, planned, closed) and
+  optional extension name. List items show the line code on a chip in the line's color.
+  A line's "Set every stop to" menu changes the status of all its stops at once (for a planned line).
+- **Stations:** English and Thai names, an optional label for signs (`|` = new line), footpath links.
+- **Signs** (`transit-render.js`): a one-line strip or loop, drawn as Minecraft map art at 128 pixels per
+  block, sized in blocks. Shown pixel-sharp on a checkerboard board; downloads as PNG (for image2map) or
+  SVG. Two style presets: Default and Legacy.
+- **Line overview** (`transit-overview.js`): a bigger poster of one line top to bottom, in the network
+  map's style, with optional "you are here", Thai names, and the legend; PNG or SVG.
+  - **Station names** (`names`): on two columns, outside the line (default) or inside it, between the
+    columns; on one column the same setting reads "Right of the line" / "Left of the line". The other
+    lines, footpaths and branches go on the opposite side. With names inside, the gap between the
+    columns is sized to the longest names.
+  - **Top-left stop** (`top`, loop lines only): the stop the poster starts from; the rest of the loop
+    follows in order (also with "Run the line the other way").
+- **Map** (`transit-map.js`, `transit-editor.js`): the whole network diagram, placed entirely by hand.
+  Lines keep to 0°, 45° and 90° with rounded corners; interchanges are pills; planned and
+  under-construction parts are faded; extensions are drawn as outlined lines. Tools: Select (V), Station
+  (S), Area (A, water and land), Stroke (L, roads and rivers), Text (T), Icon (I, from `fa-icons.json`).
+  The map has its own background `#f8f7f5` and ink `#111111`, and exports at 2× for screens.
+- **Map legend** (`legend()` in `transit-map.js`, settings in `map.legend`): Intercity, then FMRT, then
+  Information, on one row when they fit; past the right edge (60 px margin) a block wraps onto a new row.
+  - Every bar in a group is one width: **Line length** (`barW`, default 300), or longer when a name
+    needs it.
+  - **Extensions** (`extPos`): beside their line on the same row (default) or on rows under it. A line
+    and its extensions always stay in one column.
+  - **Lines per column** (`perCol`): 0 = Auto, otherwise a fixed number. Auto uses the fewest rows
+    (most columns) that keep all the groups and Information on one row; the gaps between blocks shrink
+    from 176 px down to 96 px to make room, and any space left goes back into them. If nothing fits on
+    one row, each group takes the fewest rows that fit.
+  - "Stretch across the bottom of the map" (`boxWide`) centres the legend in the band.
+  - The canvas grows downward when the legend needs more room (`settings()` raises `h`, rounded to the
+    grid).
+- **Plans:** other copies of the network (for example future extensions), each in
+  `_admin/plans/transit-<name>.json`, picked in the dropdown at the top of the list. A plan is marked in
+  purple (`#7a5ad8` border on `#f4f0ff`) so it is never mistaken for the main network. A new plan starts
+  from the open network or from a blank canvas.
+
+## 14. Do and don't
 
 Do:
 - Add new pages by copying an existing one: same `<head>`, `data-page`, `#top`, `#crumbs`, `#main`,

@@ -3,8 +3,8 @@
 The look of 812003.xyz after the redesign. Thin lines, dashed boxes with corner handles, small mono labels,
 sharp corners, and almost no color except one accent. Inspired by Cloudflare and Raycast.
 
-Everything below lives in one stylesheet: `css/site/index.css`. Pages only add small extras of their own
-(`css/pages/link.css`, `error/error.css`, `footer/footer.css`).
+Everything below lives in one stylesheet: `css/site/index.css`. Pages only add small extras of their own:
+one file per page in `css/pages/`, `css/novels/novel.css` for the novels, `error/error.css` and `footer/footer.css`.
 
 ## Pages that use it
 
@@ -19,11 +19,18 @@ Everything below lives in one stylesheet: `css/site/index.css`. Pages only add s
 | Love 404 (pink accent) | `pages/love404.html` |
 | Internship / co-op guide | `pages/kkuicinterncoopguide.html` |
 | Novels (index + chapters) | `ttotwkatfp/`, `mynextdoorneighbor/`, `lovster/`, `untiltheendoftime/`, `200yrs/`, shared `css/novels/novel.css` |
-| 404 / 403 | `error/404.html`, `error/403.html` |
+| 404 / 403 / 500 | `error/404.html`, `error/403.html`, `error/500.html` |
+| Thai election simulator | `webapp/thai-election-sim.html` + `css/pages/election-sim.css` |
 | Footer (shared) | `footer/footer.html` + `footer/footer.css` |
 
-Not redesigned yet: `wsp2023`, `my_midnight`, `valentine`.
+Not redesigned, on purpose: `pages/my_midnight.html` and `pages/valentine.html` are old one-off pages that are no
+longer used, so they keep the old look.
 The previous design is kept in `legacy/`.
+
+Other designs in this folder (do not mix them with this one):
+- **Frozen Server 2** (`frozenserver2/`) has its own design, described in `frozenserver2/DESIGN.md`.
+- **PDF tools** (`pdf-tools/`) copies these tokens and boxes into its own `src/css/app.css`. It is a separate app,
+  built and deployed with Docker, and is not uploaded with the site.
 
 ## Principles
 
@@ -54,7 +61,15 @@ remembers the choice in `localStorage` (`lightMode`).
 | `--hover` | white 3.5% | black 3.5% | hover tint |
 | `--pink` `--grey` `--purple` `--green` | | | headline words only |
 
-The 403 page swaps the accent for red (`#ff4d5e` dark, `#c4162a` light) with class `forbidden` on `<body>`.
+Some pages swap the accent with a class on `<body>`:
+
+| Page | Class | Accent | Defined in |
+|---|---|---|---|
+| 403 | `forbidden` | red (`#ff4d5e` dark, `#c4162a` light) | `error/error.css` |
+| 500 | `servererror` | amber (`#ffb020` dark) | `error/error.css` |
+| Love 404 | `lovelorn` | pink (`var(--pink)`, white text on it) | `css/pages/love404.css` |
+
+Always set `--accent-ink` with `--accent`, so text on an accent fill stays readable.
 
 ## Type
 
@@ -131,6 +146,28 @@ real size and are centered.
 **Footer** `footer/footer.html`: wordmark, three link columns (Site, Tools, Social), then a dashed line and the copyright
 with the resources line. It carries its own colors, so it works on pages that do not load `index.css`.
 
+**Card** (`pages/card.html`, `css/pages/card.css`): a single narrow column, like a link-in-bio page. `.card-box` holds
+the portrait and bio, then `.card-group`s (Site, Contact, Social) of full-width `.card-link` rows with an icon and an arrow.
+
+**Course list** (`pages/kkuiccourse.html`): `.row.course` rows grouped by program (`.sec`: IJ, BBA, TM, IA, Free
+Elective), with a `.ctype` label (Minor or Free) and a `.status` label (`open`, `close`, `unk` for no data).
+
+**Novels** (`css/novels/novel.css`, body class `novel`):
+- The index page shows the wide cover in the hero (`.hero-figure`), then the "Also on ReadAWrite" section, then the
+  chapter list as `#chapter-list .row`s. (`.cover-box` is the smaller cover on `200yrs`.) Chapters that are not out yet are shown as closed rows with a `.closed-tag`.
+- Chapter pages put the text in `.reader-frame` (a narrow reading column; `.poem` for verse) and end with `.ch-nav`.
+- `.g-control` is the floating glass bar on chapter pages: previous, chapter list, next.
+- **Chapter list popup** (`js/novel-list.js`): the middle button opens a `<dialog class="chlist">` instead of leaving the
+  chapter. It reads the list from the novel's main page (`#chapter-list .row`), so there is nothing to keep in sync.
+  "Back to main page" inside the popup is the only way to the index. Add
+  `<script src="/js/novel-list.js" defer></script>` to every chapter page. On localhost it opens `/novel/novel.html`,
+  because a plain local server does not know the clean addresses.
+
+**PDF viewer** (`js/pdf-viewer.js`): `<div class="pdfview" data-src="/files/pdf/name.pdf"></div>` shows a PDF page by
+page with pdf.js (works on phones, where an embedded PDF often shows nothing). It loads pdf.js from cdnjs and turns off
+the PDF's own fonts (`disableFontFace`), because Thai text from Canva PDFs comes out garbled otherwise. Used on the
+internship / co-op guide.
+
 **Forms** (Link Center, `css/pages/link.css`): 1px square inputs on `--bg`, mono uppercase field labels, accent focus border.
 
 ## Breakpoints
@@ -157,10 +194,16 @@ with the resources line. It carries its own colors, so it works on pages that do
 ```
 css/site/index.css      the design system (this document)
 css/site/mainh.css      heading fonts used with it
-css/pages/link.css      Link Center extras
-error/error.css        404 / 403 extras
+css/pages/*.css         one small file per page (link, card, kkuiccourse, love404, kkuicinterncoopguide, election-sim)
+css/novels/novel.css    novel index and chapter pages
+error/error.css        404 / 403 / 500 extras and accent swaps
 footer/footer.css      footer
 js/darkmode.js         theme switch
+js/novel-list.js       chapter list popup on chapter pages
+js/pdf-viewer.js       PDF page viewer (.pdfview)
+js/link.js             Link Center
+robots.txt             crawler rules (keeps /legacy/ and /api/ out) and the sitemap address
+sitemap.xml, .txt      every public page; add new pages here
 fragments/             bio, portrait (edit once, shows everywhere)
 legacy/                the previous design
 ```

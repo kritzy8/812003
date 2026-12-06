@@ -11,6 +11,7 @@ On the site it lives at `/election` (the `.htaccess` rule rewrites it to `webapp
 | File | What it is |
 | --- | --- |
 | `webapp/thai-election-sim.html` | The whole app: markup, script, and the embedded 2026 data |
+| `webapp/thai-election-sim_DESIGN.md` | Design notes: colours, margin and flip stripes, layout, map views |
 | `css/pages/election-sim.css` | Page styles, all scoped under `body.sim` |
 | `webapp/th-districts-2569.json` | Simplified 2026 constituency boundaries for the real map (about 300 KB; the file name keeps the Buddhist-era year) |
 | `webapp/elections-history.json` | District and party-list results of 2023 and 2019 for comparison (about 320 KB) |
