@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="องค์ประกอบสภาผู้แทนราษฎรไทยทุกชุด ตั้งแต่การเลือกตั้งครั้งแรก พ.ศ. 2476 ถึงปัจจุบัน พร้อมเหตุการณ์ยุบพรรค ย้ายพรรค และเลือกตั้งซ่อม"
+    />
+    <meta property="og:title" content="สภาผู้แทนราษฎรไทย — kz8" />
+    <meta
+      property="og:description"
+      content="กราฟที่นั่ง ส.ส. ทุกชุด พร้อมบันทึกการเปลี่ยนแปลงและข้อมูลพรรค"
+    />
+    <meta name="theme-color" content="#08090a" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/img/favicon/favicon-32x32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="/img/favicon/favicon-16x16.png"
+    />
+    <title>kz8 (สภาผู้แทนราษฎรไทย)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/footer/footer.css" />
+    <link rel="stylesheet" href="/css/site/mainh.css" />
+    <link rel="stylesheet" href="/css/basic.css" />
+    <link rel="stylesheet" href="/css/site/index.css" />
+    <link rel="stylesheet" href="/css/pages/parliament.css" />
+    <script
+      src="https://kit.fontawesome.com/d68c00e31a.js"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body class="parl">
+    <a href="#top"><i class="ttt fa-solid fa-arrow-up"></i></a>
+    <a
+      ><i
+        class="swmode fa-solid fa-circle-half-stroke"
+        id="switchtheme"
+        aria-label="สลับโหมดสว่าง / มืด"
+      ></i
+    ></a>
+    <script src="/js/darkmode.js"></script>
+
+    <div class="band" id="top">
+      <div class="frame wide page-head">
+        <span class="mono kicker">WEBAPP / PARLIAMENT</span>
+        <h1 class="name">สภาผู้แทนราษฎรไทย</h1>
+        <p class="lede">
+          ที่นั่งของทุกพรรคในสภาผู้แทนราษฎร ตั้งแต่การเลือกตั้งครั้งแรก พ.ศ. 2476
+          จนถึงสภาชุดที่ 27 — พร้อมการยุบพรรค การย้ายพรรค การเลือกตั้งซ่อม
+          และที่นั่งว่าง ระหว่างวาระ
+        </p>
+        <div class="actions">
+          <div class="group">
+            <span class="mono glabel">เรียงกราฟ</span>
+            <button id="orderSpectrum" class="on" type="button">
+              <i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i
+              >ตามจุดยืน
+            </button>
+            <button id="orderSeats" type="button">
+              <i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i
+              >ตามจำนวนที่นั่ง
+            </button>
+          </div>
+          <div class="group">
+            <span class="mono glabel">ส่วนต่าง</span>
+            <button id="deltaElection" class="on" type="button">
+              เทียบเลือกตั้งครั้งก่อน
+            </button>
+            <button id="deltaPrevious" type="button">เทียบสแนปช็อตก่อนหน้า</button>
+          </div>
+          <div class="group">
+            <span class="mono glabel">เครื่องมือ</span>
+            <a class="parl-linkbtn" href="/election">
+              <i class="fa-solid fa-map" aria-hidden="true"></i>จำลองผลเลือกตั้ง
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="frame wide parl-nav" aria-label="เลือกสภาและช่วงเวลา">
+        <div class="parl-navrow">
+          <button id="prevSnap" type="button" aria-label="สแนปช็อตก่อนหน้า">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          </button>
+          <label class="parl-select">
+            <span class="mono">สภา</span>
+            <select id="houseSel"></select>
+          </label>
+          <label class="parl-select">
+            <span class="mono">สแนปช็อต</span>
+            <select id="snapSel"></select>
+          </label>
+          <button id="nextSnap" type="button" aria-label="สแนปช็อตถัดไป">
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </button>
+          <button id="btnNow" type="button" class="parl-now">
+            <i class="fa-solid fa-clock" aria-hidden="true"></i>ปัจจุบัน
+          </button>
+        </div>
+        <div class="parl-scrub">
+          <input id="snapRange" type="range" min="0" max="0" value="0" step="1" aria-label="เลื่อนดูสแนปช็อต" />
+          <div class="parl-ticks" id="ticks" aria-hidden="true"></div>
+        </div>
+        <div class="parl-meta">
+          <span class="mono" id="snapDate">—</span>
+          <span class="mono" id="snapCoverage">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="frame wide parl-chart-frame">
+        <div class="parl-chart-head">
+          <div>
+            <span class="mono kicker" id="chartKicker">—</span>
+            <h2 id="chartTitle">—</h2>
+          </div>
+          <div class="parl-legend" id="legend"></div>
+        </div>
+        <div class="parl-chart-stage" id="chartStage">
+          <svg id="chart" viewBox="0 0 1000 560" role="img" aria-labelledby="chartTitle"></svg>
+          <div class="parl-center" id="center"></div>
+        </div>
+        <div class="parl-chart-foot">
+          <div class="parl-blocs" id="blocs"></div>
+          <div class="parl-bar" id="bar" role="img" aria-label="สัดส่วนที่นั่งของแต่ละพรรค"></div>
+        </div>
+        <p class="parl-chart-note" id="chartNote"></p>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="frame wide parl-cols">
+        <section class="parl-col">
+          <div class="parl-col-head">
+            <span class="mono">PARTIES</span>
+            <h3>ที่นั่งรายพรรค</h3>
+            <span class="mono parl-basis" id="deltaBasis"></span>
+          </div>
+          <div class="parl-table" id="partyTable"></div>
+        </section>
+        <section class="parl-col">
+          <div class="parl-col-head">
+            <span class="mono">CHANGELOG</span>
+            <h3>บันทึกการเปลี่ยนแปลง</h3>
+          </div>
+          <div class="parl-log" id="log"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="frame parl-method">
+        <span class="mono kicker">METHOD</span>
+        <h3>วิธีการและแหล่งข้อมูล</h3>
+        <p>
+          ผลการเลือกตั้งทุกครั้งมาจากหน้าผลเลือกตั้งของวิกิพีเดียไทยและอังกฤษ
+          และเอกสารของคณะกรรมการการเลือกตั้งเท่าที่เข้าถึงได้
+          เหตุการณ์ระหว่างวาระ (ยุบพรรค ย้ายพรรค เลือกตั้งซ่อม)
+          เก็บละเอียดที่สุดสำหรับสภาชุดที่ 25–27 (พ.ศ. 2562–2569)
+          ช่วงก่อนหน้านั้นเก็บเฉพาะเหตุการณ์สำคัญระดับชาติ
+          จุดที่ไม่มีหลักฐานชัดเจนจะแสดงว่าไม่ทราบ ไม่ประมาณขึ้นมาเอง
+        </p>
+        <p>
+          ตัวเลขที่นั่งคือจำนวน ส.ส. ณ วันนั้น ๆ ไม่ใช่ผลการเลือกตั้งอย่างเป็นทางการเพียงอย่างเดียว
+          ช่วง พ.ศ. 2476–2500 สภาส่วนหนึ่งมาจากการแต่งตั้ง
+          จึงแสดงที่นั่งแต่งตั้งด้วยสีกลางในกราฟ
+        </p>
+        <ul class="parl-sources" id="sourceList"></ul>
+      </div>
+    </div>
+
+    <footer id="footer"></footer>
+
+    <dialog id="partyDlg" class="party-dlg">
+      <form method="dialog" class="party-closeform">
+        <button class="party-close" aria-label="ปิด">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </form>
+      <div class="party-head">
+        <span class="party-swatch" id="pSwatch"></span>
+        <div class="party-title">
+          <h3 id="pName">—</h3>
+          <span class="mono" id="pEn">—</span>
+        </div>
+      </div>
+      <div class="party-body">
+        <div class="party-meta" id="pMeta"></div>
+        <div class="party-ideology" id="pIdeology"></div>
+        <div class="party-spectrum" id="pSpectrum"></div>
+        <div class="party-now" id="pNow"></div>
+        <p class="party-note" id="pNote"></p>
+        <div class="party-links" id="pLinks"></div>
+      </div>
+    </dialog>
+
+    <script src="/webapp/parliament/data.js"></script>
+    <script src="/webapp/parliament/parliament.js"></script>
+  </body>
+</html>
