@@ -85,6 +85,7 @@ Redirect /checker https://script.google.com/macros/s/AKfycbzySE16f8Z_ixAxwzwbpap
 Redirect /hbd https://youtu.be/FXgBBsbKwMI?si=-2itD4hHLv8gpZyO&t=45
 RewriteRule ^valentine/?$ /pages/valentine.html
 RewriteRule ^election/?$ /webapp/thai-election-sim.html
+RewriteRule ^parliament/?$ /webapp/parliament/index.html
 RewriteRule ^transit/?$ /webapp/transit/index.html
 RewriteRule ^mccurve/?$ /webapp/mc-curve/index.html
 
