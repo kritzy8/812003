@@ -10,7 +10,7 @@
   --f-bg: #0c0d0f;
   --f-txt: #f4f4f5;
   --f-muted: #9a9ca3;
-  --f-faint: #62656d;
+  --f-faint: #80838b;
   --f-accent: #56ccff;
   border-top: 1px solid var(--f-line);
   font-family: Inter, "Noto Sans Thai", Arial, sans-serif;
@@ -22,7 +22,7 @@
   --f-bg: #f9f9f7;
   --f-txt: #101113;
   --f-muted: #55575c;
-  --f-faint: #8a8c91;
+  --f-faint: #66686e;
   --f-accent: #0699d9;
 }
 /* the band above already draws this line on the blueprint pages */
