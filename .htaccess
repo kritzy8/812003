@@ -85,6 +85,8 @@ Redirect /checker https://script.google.com/macros/s/AKfycbzySE16f8Z_ixAxwzwbpap
 Redirect /hbd https://youtu.be/FXgBBsbKwMI?si=-2itD4hHLv8gpZyO&t=45
 RewriteRule ^valentine/?$ /pages/valentine.html
 RewriteRule ^election/?$ /webapp/thai-election-sim.html
+RewriteRule ^transit/?$ /webapp/transit/index.html
+RewriteRule ^mccurve/?$ /webapp/mc-curve/index.html
 
 # Short links made on /link (see api/go.php). Anything else that is not a real file or folder
 # is looked up there, and shows the 404 page when nothing matches.
