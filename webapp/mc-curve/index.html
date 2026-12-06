@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Plan circles, arcs and S-curves for Minecraft builds. Block-by-block grids, row-by-row build guides and block counts. By kritzy_8"
+    />
+    <meta property="og:title" content="MC Curve &amp; Circle" />
+    <meta
+      property="og:description"
+      content="Plan circles, arcs and S-curves for Minecraft builds. Block-by-block grids, row-by-row build guides and block counts. By kritzy_8"
+    />
+    <meta name="theme-color" content="#08090a" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/favicon-16x16.png" />
+    <title>kz8 (MC Curve &amp; Circle)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/footer/footer.css" />
+    <link rel="stylesheet" href="/css/site/mainh.css" />
+    <link rel="stylesheet" href="/css/basic.css" />
+    <link rel="stylesheet" href="/css/site/index.css" />
+    <link rel="stylesheet" href="/css/pages/mc-curve.css" />
+    <script src="https://kit.fontawesome.com/d68c00e31a.js" crossorigin="anonymous"></script>
+  </head>
+  <body class="mccurve">
+    <a href="#"><i class="ttt fa-solid fa-arrow-up"></i></a>
+    <a><i class="swmode fa-solid fa-circle-half-stroke" id="switchtheme" aria-label="Switch light / dark"></i></a>
+    <script src="/js/darkmode.js"></script>
+
+    <div class="band" id="top">
+      <div class="frame wide page-head">
+        <span class="mono kicker">WEBAPP / MC_CURVE_AND_CIRCLE</span>
+        <h1>MC Curve &amp; Circle</h1>
+        <p class="lede">
+          Plan circles, arcs and S-curves for Minecraft builds. Pick a shape and a size, then follow the block grid or the
+          row-by-row build guide. Everything runs in your browser; nothing is sent anywhere.
+        </p>
+      </div>
+    </div>
+
+    <div class="band">
+      <section class="frame wide app" aria-label="MC Curve &amp; Circle">
+        <!-- ========== Controls ========== -->
+        <aside class="side">
+          <div class="seg" role="tablist">
+            <button type="button" data-mode="circle" role="tab" aria-selected="true">Circle</button>
+            <button type="button" data-mode="arc" role="tab">Arc</button>
+            <button type="button" data-mode="scurve" role="tab">S-curve</button>
+          </div>
+
+          <!-- size (circle / arc) -->
+          <div class="field" data-modes="circle arc">
+            <label for="sizeType" class="mono">Specify size by</label>
+            <select id="sizeType">
+              <option value="d">Diameter</option>
+              <option value="r">Radius</option>
+            </select>
+          </div>
+          <div class="field" data-modes="circle arc">
+            <label for="size" class="mono">Value (blocks)</label>
+            <input type="number" id="size" value="21" min="1" step="1" inputmode="decimal" />
+          </div>
+          <div class="field" data-modes="circle arc" data-size="r">
+            <label class="check"><input type="checkbox" id="radCenter" /> Count radius from the center block (diameter = 2r + 1)</label>
+            <div class="hint">If unchecked: diameter = 2r (half-block radii such as 10.5 are accepted).</div>
+          </div>
+
+          <!-- arc -->
+          <div data-modes="arc">
+            <div class="two field">
+              <div>
+                <label for="start" class="mono">Start angle (°)</label>
+                <input type="number" id="start" value="0" min="0" max="359" step="1" />
+              </div>
+              <div>
+                <label for="sweep" class="mono">Sweep angle (°)</label>
+                <input type="number" id="sweep" value="90" min="1" max="360" step="1" />
+              </div>
+            </div>
+            <div class="hint tight">0° points up (north) and angles increase clockwise.</div>
+            <div class="field">
+              <span class="mono lbl">Presets</span>
+              <div class="chips">
+                <button type="button" class="chip" data-arc="0,90">¼ top-right</button>
+                <button type="button" class="chip" data-arc="90,90">¼ bottom-right</button>
+                <button type="button" class="chip" data-arc="180,90">¼ bottom-left</button>
+                <button type="button" class="chip" data-arc="270,90">¼ top-left</button>
+                <button type="button" class="chip" data-arc="270,180">½ top</button>
+                <button type="button" class="chip" data-arc="0,180">½ right</button>
+                <button type="button" class="chip" data-arc="90,180">½ bottom</button>
+                <button type="button" class="chip" data-arc="180,180">½ left</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" id="ghost" checked /> Show the full circle faintly</label>
+            </div>
+          </div>
+
+          <!-- S-curve -->
+          <div data-modes="scurve">
+            <div class="field">
+              <label for="spec" class="mono">Define the curve by</label>
+              <select id="spec">
+                <option value="ls">Forward distance (L) + Offset (S)</option>
+                <option value="rs">Radius (R) + Offset (S)</option>
+              </select>
+            </div>
+            <div class="two field">
+              <div data-modes="scurve" data-spec="ls">
+                <label for="L" class="mono">L: forward distance</label>
+                <input type="number" id="L" value="24" min="1" step="1" />
+              </div>
+              <div data-modes="scurve" data-spec="rs">
+                <label for="R" class="mono">R: curve radius</label>
+                <input type="number" id="R" value="20" min="1" step="0.5" />
+              </div>
+              <div>
+                <label for="S" class="mono">S: sideways offset</label>
+                <input type="number" id="S" value="6" min="1" step="1" />
+              </div>
+            </div>
+            <div class="two field">
+              <div>
+                <label for="leadIn" class="mono">Straight before</label>
+                <input type="number" id="leadIn" value="3" min="0" step="1" />
+              </div>
+              <div>
+                <label for="leadOut" class="mono">Straight after</label>
+                <input type="number" id="leadOut" value="3" min="0" step="1" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="dir" class="mono">Direction</label>
+              <select id="dir">
+                <option value="vr">Vertical (top to bottom), shift right</option>
+                <option value="vl">Vertical (top to bottom), shift left</option>
+                <option value="hd">Horizontal (left to right), shift down</option>
+                <option value="hu">Horizontal (left to right), shift up</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- common -->
+          <div class="field">
+            <span class="mono lbl">Outline style</span>
+            <div class="radio">
+              <label><input type="radio" name="type" value="thin" checked /> Thin</label>
+              <label><input type="radio" name="type" value="thick" /> Thick</label>
+            </div>
+            <div class="hint">
+              <b>Thin</b> = blocks may connect diagonally (fewer blocks).<br />
+              <b>Thick</b> = blocks always touch along their sides, with no diagonal gaps (good for walls, paths and watertight edges).
+            </div>
+          </div>
+          <div class="field">
+            <label for="width" class="mono">Line thickness (layers)</label>
+            <input type="number" id="width" value="1" min="1" max="20" step="1" />
+          </div>
+        </aside>
+
+        <!-- ========== Result ========== -->
+        <div class="main">
+          <div id="error" class="error hide"></div>
+          <div id="stats" class="stats"></div>
+
+          <div class="toolbar">
+            <label class="check"><input type="checkbox" id="auto" checked /> Auto-fit cell size</label>
+            <label class="check">Cell size <input type="range" id="cs" min="4" max="40" value="16" /> <span id="csv" class="mono">16px</span></label>
+            <span class="grow"></span>
+            <button class="btn sm" id="png" type="button"><i class="fa-solid fa-image" aria-hidden="true"></i> Download PNG</button>
+            <button class="btn sm" id="copy" type="button"><i class="fa-regular fa-copy" aria-hidden="true"></i> <span>Copy as text</span></button>
+          </div>
+
+          <div class="wrap" id="wrap">
+            <div class="stage"><canvas id="cv" width="10" height="10"></canvas><canvas id="ov" width="10" height="10"></canvas></div>
+          </div>
+          <div class="status mono" id="status">Hover over the grid to see block positions.</div>
+
+          <details open>
+            <summary class="mono">Row-by-row build guide</summary>
+            <div class="hint" id="guideNote"></div>
+            <div class="tablebox">
+              <table>
+                <thead>
+                  <tr><th class="n">Row</th><th>Pattern (counted from the left edge of the frame)</th><th class="n">Blocks</th></tr>
+                </thead>
+                <tbody id="guide"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <div class="band spacer"><div class="frame dotted"></div></div>
+
+    <footer id="footer"></footer>
+
+    <script>
+      fetch("/footer/footer")
+        .then((r) => r.text())
+        .then((h) => (document.getElementById("footer").innerHTML = h));
+    </script>
+    <script src="/webapp/mc-curve/mc-curve.js"></script>
+  </body>
+</html>
