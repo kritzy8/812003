@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kz8(review)</title>
+    <meta property="og:image" content="https://812003.xyz/img/preview/thumb-kz8-review.webp" />
+    <meta
+      name="description"
+      content="A personal archive of music, book and movie reviews by kz8."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+Thai:wght@100..900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://kit.fontawesome.com/d68c00e31a.js"
+      crossorigin="anonymous"
+    ></script>
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="96x96"
+      href="/img/favicon/favicon-96x96.png"
+    />
+    <link rel="icon" type="image/svg+xml" href="/img/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="/img/favicon/favicon.ico" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/img/favicon/apple-touch-icon.png"
+    />
+    <meta name="apple-mobile-web-app-title" content="812003" />
+    <link rel="manifest" href="/img/favicon/site.webmanifest" />
+    <link rel="stylesheet" href="/footer/footer.css" />
+    <link rel="stylesheet" href="/css/site/mainh.css" />
+    <link rel="stylesheet" href="/css/basic.css" />
+    <link rel="stylesheet" href="/css/site/index.css" />
+    <link rel="stylesheet" href="/css/pages/link.css" />
+    <link rel="stylesheet" href="/css/pages/review.css" />
+  </head>
+  <body class="review">
+    <a href="#"><i class="ttt fa-solid fa-arrow-up"></i></a>
+    <a
+      ><i
+        class="swmode fa-solid fa-circle-half-stroke"
+        id="switchtheme"
+        aria-label="Switch light / dark"
+      ></i
+    ></a>
+    <script src="/js/darkmode.js"></script>
+    <!-- 01 header + filter bar -->
+    <div class="band admin-band" id="admin-band" hidden>
+      <div class="frame admin-bar">
+        <div class="mono admin-status">
+          <span>● ADMIN MODE</span
+          ><span id="admin-change-status">SYNCED WITH JSON</span>
+        </div>
+        <div class="admin-actions">
+          <button type="button" class="btn" id="admin-new">+ NEW REVIEW</button>
+          <button type="button" class="btn" id="admin-manage">
+            MANAGE ARCHIVE
+          </button>
+          <button type="button" class="btn" id="admin-preview">
+            VIEW AS VISITOR
+          </button>
+          <button type="button" class="btn" id="admin-lock">LOCK</button>
+        </div>
+      </div>
+    </div>
+    <div class="band">
+      <div class="frame">
+        <div class="page-head">
+          <span class="mono hero-kicker" data-i18n="kicker"
+            >ARCHIVE // ENTERTAINMENT LOG</span
+          >
+          <h1 class="name">kz8(<b class="c-blue">review</b>)</h1>
+          <div class="hero-sub">
+            <span class="mono" id="counter"></span>
+          </div>
+          <div class="hero-actions">
+            <a class="btn primary" href="#studio" id="open-studio"
+              ><i class="fa-solid fa-plus"></i
+              ><span data-i18n="compose">COMPOSE / JSON STUDIO</span></a
+            >
+          </div>
+        </div>
+
+        <div class="rv-bar">
+          <div class="rv-tabs" role="tablist">
+            <button
+              type="button"
+              class="rv-tab mono"
+              role="tab"
+              data-tab="all"
+              data-i18n="tab_all"
+              aria-selected="true"
+            >
+              ALL
+            </button>
+            <button
+              type="button"
+              class="rv-tab mono"
+              role="tab"
+              data-tab="music"
+              data-i18n="tab_music"
+              aria-selected="false"
+            >
+              MUSIC
+            </button>
+            <button
+              type="button"
+              class="rv-tab mono"
+              role="tab"
+              data-tab="book"
+              data-i18n="tab_book"
+              aria-selected="false"
+            >
+              BOOKS
+            </button>
+            <button
+              type="button"
+              class="rv-tab mono"
+              role="tab"
+              data-tab="movie"
+              data-i18n="tab_movie"
+              aria-selected="false"
+            >
+              MOVIES
+            </button>
+            <button
+              type="button"
+              class="rv-tab mono"
+              role="tab"
+              data-tab="backlog"
+              data-i18n="tab_backlog"
+              aria-selected="false"
+            >
+              UP NEXT
+            </button>
+          </div>
+          <div class="rv-controls">
+            <input
+              class="input"
+              id="f-q"
+              type="search"
+              data-i18n-ph="ph_search"
+              placeholder="Search title, creator, genre, tag…"
+              aria-label="Search"
+            />
+            <select class="input" id="f-genre" aria-label="Genre"></select>
+            <select class="input" id="f-tag" aria-label="Tag"></select>
+            <select class="input" id="f-sort" aria-label="Sort">
+              <option value="recent" data-i18n="sort_recent">
+                RECENTLY REVIEWED
+              </option>
+              <option value="high" data-i18n="sort_high">HIGHEST RATED</option>
+              <option value="low" data-i18n="sort_low">LOWEST RATED</option>
+              <option value="year" data-i18n="sort_year">RELEASE YEAR</option>
+              <option value="title" data-i18n="sort_title">TITLE A–Z</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- rows / grid are rendered here by review.js -->
+    <div id="app"></div>
+
+    <footer id="footer"></footer>
+
+    <!-- Reader -->
+    <dialog id="reader" class="modal reader" aria-label="Review"></dialog>
+
+    <!-- Compose / JSON Studio -->
+    <dialog id="studio" class="modal studio" aria-labelledby="studio-title">
+      <div class="head">
+        <span class="mono">STUDIO // COMPOSE</span>
+        <h2 id="studio-title" data-i18n="s_title">COMPOSE / JSON STUDIO</h2>
+        <button
+          type="button"
+          class="icon-btn rv-close"
+          id="studio-close"
+          aria-label="Close"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form class="form" id="studio-form" autocomplete="off">
+        <div class="mono rv-gt">
+          01 / <span data-i18n="s_g_basics">BASICS</span>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="st-type" data-i18n="s_type"
+              >Type</label
+            >
+            <select class="input" id="st-type">
+              <option value="music">MUSIC</option>
+              <option value="book">BOOK</option>
+              <option value="movie">MOVIE</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="st-subtype" data-i18n="s_subtype"
+              >Subtype</label
+            >
+            <select class="input" id="st-subtype"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="st-status" data-i18n="s_status"
+              >Status</label
+            >
+            <select class="input" id="st-status">
+              <option value="reviewed">REVIEWED</option>
+              <option value="backlog">BACKLOG / UP NEXT</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mono rv-gt">
+          02 / <span data-i18n="s_g_media">MEDIA LOOKUP &amp; LINK</span>
+        </div>
+
+        <!-- Apple Music (music) -->
+        <div class="rv-block" data-for="music">
+          <div class="field">
+            <label class="field-label" for="st-aq" data-i18n="s_apple_search"
+              >Apple Music search (no API key)</label
+            >
+            <div class="rv-inline">
+              <input
+                class="input"
+                id="st-aq"
+                type="search"
+                placeholder="e.g. rosie ROSÉ — or paste an Apple Music link / album ID"
+              />
+              <select
+                class="input rv-store"
+                id="st-store"
+                aria-label="Storefront"
+              >
+                <option value="TH">TH</option>
+                <option value="US">US</option>
+                <option value="KR">KR</option>
+                <option value="JP">JP</option>
+              </select>
+              <button type="button" class="btn" id="st-asearch">
+                <i class="fa-solid fa-magnifying-glass"></i
+                ><span data-i18n="s_search">SEARCH</span>
+              </button>
+            </div>
+          </div>
+          <div class="rv-results" id="st-aresults"></div>
+        </div>
+
+        <!-- IMDb (movie) -->
+        <div class="rv-block" data-for="movie">
+          <details class="rv-details">
+            <summary class="mono" data-i18n="s_omdb">
+              OMDb API KEY (OPTIONAL)
+            </summary>
+            <div class="field">
+              <input
+                class="input"
+                id="st-omdbkey"
+                type="text"
+                placeholder="OMDb API key"
+                autocomplete="off"
+              />
+              <p class="hint" data-i18n="s_omdb_hint">
+                Saved only in this browser. Without a key everything still works
+                manually.
+              </p>
+            </div>
+          </details>
+          <button type="button" class="btn" id="st-omdbfetch">
+            <i class="fa-brands fa-imdb"></i
+            ><span data-i18n="s_omdb_fetch">FETCH FROM IMDB</span>
+          </button>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="st-ext" id="st-ext-label"
+              >Link URL</label
+            >
+            <div class="rv-inline">
+              <input
+                class="input"
+                id="st-ext"
+                type="text"
+                placeholder="https://…"
+              />
+              <button
+                type="button"
+                class="btn"
+                id="st-extfetch"
+                data-for="music"
+              >
+                <i class="fa-solid fa-cloud-arrow-down"></i
+                ><span>FETCH FROM URL</span>
+              </button>
+            </div>
+          </div>
+          <div class="field" data-for="book">
+            <label
+              class="field-label"
+              for="st-extlabel"
+              data-i18n="s_link_label"
+              >Link label (optional)</label
+            >
+            <input
+              class="input"
+              id="st-extlabel"
+              type="text"
+              placeholder="Goodreads / MEB / Publisher"
+            />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="st-title" data-i18n="s_title_f"
+              >Title</label
+            >
+            <input class="input" id="st-title" type="text" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="st-creator" data-i18n="s_creator"
+              >Artist / Author / Director</label
+            >
+            <input class="input" id="st-creator" type="text" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="st-year" data-i18n="s_year"
+              >Year</label
+            >
+            <input
+              class="input"
+              id="st-year"
+              type="number"
+              min="1000"
+              max="2100"
+              step="1"
+            />
+          </div>
+          <div class="field" data-status="reviewed">
+            <label class="field-label" for="st-rating" data-i18n="s_rating"
+              >Rating (1.0–10.0)</label
+            >
+            <input
+              class="input"
+              id="st-rating"
+              type="number"
+              min="1"
+              max="10"
+              step="0.5"
+            />
+          </div>
+          <div class="field" data-status="reviewed">
+            <label class="field-label" for="st-date" data-i18n="s_date"
+              >Date reviewed</label
+            >
+            <input class="input" id="st-date" type="date" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="st-cover" data-i18n="s_cover"
+            >Cover URL</label
+          >
+          <input
+            class="input"
+            id="st-cover"
+            type="text"
+            placeholder="https://…"
+          />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="st-genres" data-i18n="s_genres"
+              >Genres (comma separated)</label
+            >
+            <input class="input" id="st-genres" type="text" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="st-tags" data-i18n="s_tags"
+              >Tags (comma separated)</label
+            >
+            <input class="input" id="st-tags" type="text" />
+          </div>
+        </div>
+
+        <div class="mono rv-gt">
+          03 / <span data-i18n="s_g_writing">WRITING</span>
+        </div>
+        <div class="field" data-status="reviewed">
+          <label class="field-label" for="st-summary" data-i18n="s_summary"
+            >Short summary</label
+          >
+          <input class="input" id="st-summary" type="text" />
+        </div>
+        <div class="field" data-status="backlog">
+          <label class="field-label" for="st-backlog" data-i18n="s_backlog"
+            >Backlog note (why it is queued)</label
+          >
+          <input class="input" id="st-backlog" type="text" />
+        </div>
+        <div class="field" data-status="reviewed">
+          <label class="check"
+            ><input type="checkbox" id="st-spoilers" /><span
+              data-i18n="s_spoilers"
+              >Spoiler warning (hide review until revealed)</span
+            ></label
+          >
+          <p class="hint">Use ||spoiler text|| for inline spoilers.</p>
+        </div>
+
+        <div class="rv-block" data-for="music" data-status="reviewed">
+          <div class="field">
+            <label class="field-label" for="st-raw" data-i18n="s_raw"
+              >Raw draft (intro, “- Track: thoughts” bullets, summary)</label
+            >
+            <textarea
+              class="input"
+              id="st-raw"
+              rows="6"
+              placeholder="intro…&#10;- Track Name: thoughts…&#10;- Track Name: thoughts…&#10;summary paragraph…"
+            ></textarea>
+          </div>
+          <button type="button" class="btn" id="st-parse">
+            <i class="fa-solid fa-wand-magic-sparkles"></i
+            ><span data-i18n="s_parse">PARSE RAW DRAFT</span>
+          </button>
+        </div>
+
+        <div class="field" data-status="reviewed">
+          <label class="field-label" for="st-intro" data-i18n="s_intro"
+            >Intro</label
+          >
+          <textarea class="input" id="st-intro" rows="3"></textarea>
+        </div>
+
+        <div class="rv-block" data-for="music" data-status="reviewed">
+          <div class="mono rv-gt" data-i18n="s_tracklist">
+            TRACKLIST BUILDER
+          </div>
+          <div id="st-tracks" class="rv-tracks-edit"></div>
+          <button type="button" class="btn" id="st-addtrack">
+            <i class="fa-solid fa-plus"></i
+            ><span data-i18n="s_addtrack">ADD TRACK</span>
+          </button>
+        </div>
+
+        <div class="field" data-status="reviewed">
+          <label class="field-label" for="st-body" data-i18n="s_body"
+            >Body (overall summary / essay)</label
+          >
+          <textarea class="input" id="st-body" rows="9"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="st-id" data-i18n="s_id"
+            >ID (auto from type + creator + title)</label
+          >
+          <input class="input" id="st-id" type="text" />
+        </div>
+
+        <div class="mono rv-gt">
+          04 / <span data-i18n="s_g_export">EXPORT</span>
+        </div>
+        <div class="rv-actions">
+          <button type="button" class="btn primary" id="st-preview">
+            <i class="fa-solid fa-eye"></i
+            ><span data-i18n="s_preview">PREVIEW ON SITE</span>
+          </button>
+          <button type="button" class="btn" id="st-copy">
+            <i class="fa-solid fa-copy"></i
+            ><span data-i18n="s_copyjson">COPY ENTRY JSON</span>
+          </button>
+          <button type="button" class="btn" id="st-download">
+            <i class="fa-solid fa-download"></i
+            ><span data-i18n="s_download">DOWNLOAD UPDATED reviews.json</span>
+          </button>
+          <button type="button" class="btn" id="st-share">
+            <i class="fa-solid fa-image"></i
+            ><span data-i18n="r_share">SHARE CARD / SOCIAL</span>
+          </button>
+        </div>
+        <div class="rv-actions">
+          <button type="button" class="btn" id="st-new">
+            <i class="fa-solid fa-file"></i
+            ><span data-i18n="s_new">NEW ENTRY</span>
+          </button>
+          <button type="button" class="btn" id="st-clearlocal">
+            <i class="fa-solid fa-eraser"></i
+            ><span data-i18n="s_clearlocal">CLEAR LOCAL PREVIEWS</span>
+          </button>
+        </div>
+        <p class="status" id="st-msg" role="status"></p>
+      </form>
+    </dialog>
+
+    <!-- Stealth admin unlock -->
+    <dialog
+      id="admin-login"
+      class="modal admin-login-modal"
+      aria-labelledby="admin-login-title"
+    >
+      <div class="head">
+        <span class="mono">AUTH // SHA-256</span>
+        <h2 id="admin-login-title">ADMIN ACCESS</h2>
+        <button
+          type="button"
+          class="icon-btn rv-close"
+          id="admin-login-close"
+          aria-label="Close"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form class="form admin-login-form" id="admin-login-form">
+        <div class="field">
+          <label class="field-label" for="admin-passcode">Passcode</label
+          ><input
+            class="input"
+            id="admin-passcode"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <label class="check"
+          ><input type="checkbox" id="admin-remember" checked /><span
+            >Remember on this browser</span
+          ></label
+        >
+        <p class="hint" id="admin-login-hint" role="status">
+          Passcode is verified locally with SHA-256.
+        </p>
+        <button class="btn primary" type="submit">UNLOCK ADMIN MODE</button>
+      </form>
+    </dialog>
+
+    <!-- Archive manager -->
+    <dialog
+      id="admin-manager"
+      class="modal admin-manager-modal"
+      aria-labelledby="admin-manager-title"
+    >
+      <div class="head">
+        <span class="mono">ARCHIVE // CONTROL</span>
+        <h2 id="admin-manager-title">MANAGE ARCHIVE</h2>
+        <button
+          type="button"
+          class="icon-btn rv-close"
+          id="admin-manager-close"
+          aria-label="Close"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="admin-manager-content">
+        <div class="admin-export rv-actions">
+          <button type="button" class="btn primary" id="admin-export">
+            DOWNLOAD UPDATED reviews.json
+          </button>
+          <label class="btn" for="admin-import-file">IMPORT JSON FILE</label
+          ><input
+            id="admin-import-file"
+            type="file"
+            accept=".json,application/json"
+            hidden
+          />
+          <button type="button" class="btn danger" id="admin-discard">
+            DISCARD LOCAL CHANGES
+          </button>
+        </div>
+        <p class="hint" id="admin-import-status" role="status">
+          Import loads into a preview; it does not deploy automatically.
+        </p>
+        <div
+          class="admin-import-preview"
+          id="admin-import-preview"
+          hidden
+        ></div>
+        <div class="field">
+          <label class="field-label" for="admin-search">SEARCH ARCHIVE</label
+          ><input
+            class="input"
+            id="admin-search"
+            type="search"
+            placeholder="Search title or creator…"
+          />
+        </div>
+        <div class="table-wrap admin-table-wrap" id="admin-rows"></div>
+        <details class="admin-hash-tool">
+          <summary class="mono">PASSCODE HASH GENERATOR // SHA-256</summary>
+          <div class="field">
+            <label class="field-label" for="admin-new-passcode"
+              >New secret passphrase</label
+            ><input
+              class="input"
+              id="admin-new-passcode"
+              type="password"
+              autocomplete="new-password"
+            />
+          </div>
+          <div class="field">
+            <label class="field-label" for="admin-hash-output"
+              >SHA-256 HEX</label
+            ><input class="input" id="admin-hash-output" type="text" readonly />
+          </div>
+          <button type="button" class="btn" id="admin-copy-hash">
+            COPY HASH
+          </button>
+          <p class="hint">
+            Paste into <code>ADMIN_SHA256</code> in <code>review.js</code> to
+            update your passcode.
+          </p>
+        </details>
+      </div>
+    </dialog>
+
+    <!-- Share card -->
+    <dialog id="share" class="modal share" aria-labelledby="share-title">
+      <div class="head">
+        <span class="mono">SHARE // SOCIAL CARD</span>
+        <h2 id="share-title" data-i18n="sh_title">SOCIAL SHARE CARD</h2>
+        <button
+          type="button"
+          class="icon-btn rv-close"
+          id="share-close"
+          aria-label="Close"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="rv-share-body">
+        <div class="rv-share-cv">
+          <canvas id="sh-canvas" width="1080" height="1080"></canvas>
+          <p class="hint" id="sh-warn" hidden data-i18n="sh_warn">
+            The cover host blocked canvas access. Use “Upload local cover image”
+            so the PNG can be exported.
+          </p>
+        </div>
+        <div class="rv-share-ctl">
+          <div class="field">
+            <label class="field-label" for="sh-format" data-i18n="sh_format"
+              >Format</label
+            >
+            <select class="input" id="sh-format">
+              <option value="square">POST — SQUARE 1080×1080</option>
+              <option value="story">INSTAGRAM STORY — 9:16 1080×1920</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sh-mode" data-i18n="sh_style"
+              >Style</label
+            >
+            <select class="input" id="sh-mode">
+              <option value="classic">CLASSIC — ROUNDED CARD</option>
+              <option value="blueprint">BLUEPRINT — WIREFRAME CARD</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sh-file" data-i18n="sh_upload"
+              >UPLOAD LOCAL COVER IMAGE</label
+            >
+            <input class="input" id="sh-file" type="file" accept="image/*" />
+          </div>
+          <button type="button" class="btn primary" id="sh-download">
+            <i class="fa-solid fa-download"></i
+            ><span data-i18n="sh_download">DOWNLOAD PNG</span>
+          </button>
+          <div class="field">
+            <label class="field-label" for="sh-caption" data-i18n="sh_caption"
+              >Caption</label
+            >
+            <textarea
+              class="input"
+              id="sh-caption"
+              rows="9"
+              readonly
+            ></textarea>
+          </div>
+          <label class="check"
+            ><input type="checkbox" id="sh-link" /><span data-i18n="sh_append"
+              >Append external link (Apple Music / IMDb / Book URL)</span
+            ></label
+          >
+          <button type="button" class="btn" id="sh-copy">
+            <i class="fa-solid fa-copy"></i
+            ><span data-i18n="sh_copy">COPY CAPTION</span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Reusable popup (uiConfirm / uiAlert / uiPrompt) -->
+    <dialog
+      id="rv-dialog"
+      class="modal rv-dialog-modal"
+      aria-labelledby="rv-dlg-title"
+    >
+      <div class="head">
+        <span class="mono" id="rv-dlg-kicker">CONFIRM // ACTION</span>
+        <h2 id="rv-dlg-title">Are you sure?</h2>
+        <button
+          type="button"
+          class="icon-btn rv-close"
+          id="rv-dlg-close"
+          aria-label="Close"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="rv-dlg-body">
+        <div class="box" id="rv-dlg-box"><p id="rv-dlg-msg"></p></div>
+        <div class="field" id="rv-dlg-field" hidden>
+          <input
+            class="input"
+            id="rv-dlg-input"
+            type="text"
+            autocomplete="off"
+          />
+        </div>
+        <div class="rv-actions rv-dlg-actions">
+          <button type="button" class="btn" id="rv-dlg-cancel">CANCEL</button>
+          <button type="button" class="btn primary" id="rv-dlg-ok">
+            CONFIRM
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Top-layer toasts (a manual popover, so they sit above every dialog) -->
+    <div
+      id="toast"
+      class="rv-toast-wrap"
+      popover="manual"
+      aria-live="polite"
+    ></div>
+
+    <script>
+      fetch("/footer/footer")
+        .then((r) => (r.ok ? r.text() : ""))
+        .then((html) => {
+          if (html) document.getElementById("footer").innerHTML = html;
+        })
+        .catch(() => {});
+    </script>
+    <script src="/webapp/review/review.js" defer></script>
+  </body>
+</html>
