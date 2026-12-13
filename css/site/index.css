@@ -716,6 +716,12 @@ footer {
   background-color: rgba(255, 255, 255, 0.3);
   box-shadow: 0 4px 14px rgba(40, 40, 30, 0.16);
 }
+/* the theme button turns upside down in light mode, so its shadow turns with
+   it: a negative y offset (and the matching hover below) lands underneath
+   again at 180deg, and keeps the shadow below through the spin as well */
+.light-theme .swmode {
+  box-shadow: 0 -4px 14px rgba(40, 40, 30, 0.16);
+}
 .ttt:hover,
 .swmode:hover,
 .lang-th:hover,
@@ -733,6 +739,10 @@ footer {
   background-color: rgba(255, 255, 255, 0.5);
   box-shadow: 0 2px 8px rgba(40, 40, 30, 0.14);
 }
+.light-theme .swmode:hover {
+  box-shadow: 0 -2px 8px rgba(40, 40, 30, 0.14);
+}
+/* the whole button spins: square, icon and all */
 .light-theme .swmode.fa-solid {
   rotate: 180deg;
 }
