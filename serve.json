@@ -86,10 +86,6 @@
       "destination": "/mynextdoorneighbor/mynextdoorneighbor.html"
     },
     {
-      "source": "/fs2",
-      "destination": "/frozenserver2/html/fs2.html"
-    },
-    {
       "source": "/fs2map",
       "destination": "/frozenserver2/fs2map"
     },
@@ -108,6 +104,35 @@
     {
       "source": "/valentine",
       "destination": "/pages/valentine.html"
+    },
+    {
+      "source": "/transit",
+      "destination": "/webapp/transit/index.html"
+    },
+    {
+      "source": "/parliament",
+      "destination": "/webapp/parliament/index.html"
+    },
+    {
+      "source": "/mccurve",
+      "destination": "/webapp/mc-curve/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/fs2",
+      "destination": "/frozenserver2/",
+      "type": 302
+    },
+    {
+      "source": "/fs2/news",
+      "destination": "/frozenserver2/news",
+      "type": 302
+    },
+    {
+      "source": "/fs2/wiki",
+      "destination": "/frozenserver2/wiki",
+      "type": 302
     }
   ]
 }
