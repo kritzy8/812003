@@ -1,5 +1,9 @@
 RewriteEngine On
 
+# Icon / manifest MIME types (favicon.svg, site.webmanifest)
+AddType image/svg+xml .svg
+AddType application/manifest+json .webmanifest
+
 # Local-only folders (admin tools, full-size original photos) must never be reachable online
 RewriteRule (^|/)(_admin|_originals)(/|$) - [F,L]
 
