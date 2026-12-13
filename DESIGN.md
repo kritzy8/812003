@@ -21,6 +21,9 @@ one file per page in `css/pages/`, `css/novels/novel.css` for the novels, `error
 | Novels (index + chapters) | `ttotwkatfp/`, `mynextdoorneighbor/`, `lovster/`, `untiltheendoftime/`, `200yrs/`, shared `css/novels/novel.css` |
 | 404 / 403 / 500 | `error/404.html`, `error/403.html`, `error/500.html` |
 | Thai election simulator | `webapp/thai-election-sim.html` + `css/pages/election-sim.css` |
+| Parliament (`/parliament`) | `webapp/parliament/index.html` + `parliament.js` + `data.js` + `css/pages/parliament.css` |
+| Transit Maker (`/transit`) | `webapp/transit/index.html` + `css/pages/transit.css` |
+| MC Curve & Circle (`/mccurve`) | `webapp/mc-curve/index.html` + `mc-curve.js` + `css/pages/mc-curve.css` |
 | Footer (shared) | `footer/footer.html` + `footer/footer.css` |
 
 Not redesigned, on purpose: `pages/my_midnight.html` and `pages/valentine.html` are old one-off pages that are no
@@ -55,7 +58,7 @@ remembers the choice in `localStorage` (`lightMode`).
 | `--dot` | `#23252a` | `#d3d3cb` | dot grid |
 | `--txt` | `#f4f4f5` | `#101113` | main text |
 | `--muted` | `#9a9ca3` | `#55575c` | secondary text |
-| `--faint` | `#62656d` | `#8a8c91` | mono labels, placeholders |
+| `--faint` | `#80838b` | `#66686e` | mono labels, placeholders |
 | `--accent` | `#56ccff` | `#0699d9` | links, icons, primary buttons |
 | `--accent-ink` | `#001018` | `#ffffff` | text on an accent fill |
 | `--hover` | white 3.5% | black 3.5% | hover tint |
@@ -167,6 +170,24 @@ Elective), with a `.ctype` label (Minor or Free) and a `.status` label (`open`, 
 page with pdf.js (works on phones, where an embedded PDF often shows nothing). It loads pdf.js from cdnjs and turns off
 the PDF's own fonts (`disableFontFace`), because Thai text from Canva PDFs comes out garbled otherwise. Used on the
 internship / co-op guide.
+
+**Transit Maker** (`webapp/transit/`, body class `transit`): an app frame (list on the left, editor on the right, save
+bar at the bottom) inside one wide `.frame`. Its markup and scripts are shared with the Frozen Server 2 admin's Transit
+tab, so `css/pages/transit.css` maps the admin's variable names onto the tokens and squares everything off, including
+the `ui.js` popups and toasts. The pictures it makes keep their own colours. Networks are kept in `localStorage`
+(`kz8.transit`, `kz8.transit.net.<id>`) and move as JSON files; the first visit loads `fs2-network.json`.
+The **Screen** tab (public app only, `transit-screen.js`) runs a line as an in-train passenger display: a 1280 × 720
+(or 1680 × 720) picture scaled to fit, with its own fixed train-screen colours and Noto Sans Thai (`.ts-*` classes,
+line colour in `--tline` so it never clashes with the `--line` token). Its controls use the tokens. The Thai line name,
+door sides and announcements are saved in the network (`screen`); viewing preferences stay in `kz8.transit.screen`.
+
+**Parliament** (`webapp/parliament/`, body class `parl`, `/parliament`): the same app frame, but for the House of
+Representatives. `data.js` is generated from the election results and event list (elections, party registry, snapshots,
+sources); `parliament.js` renders one snapshot at a time: a semicircular dot chart (one dot per seat, party colours, a
+neutral grey for appointed seats and dark grey for vacant seats), the party table with `+`/`−` against the previous
+election or the previous snapshot, and the changelog for that house. Clicking any dot, legend entry or table row opens
+the party dialog. Two switches at the top set the chart order (political spectrum / seat count) and the delta basis.
+Deep links use the snapshot id (`/parliament#h25-2019-03-24`).
 
 **Forms** (Link Center, `css/pages/link.css`): 1px square inputs on `--bg`, mono uppercase field labels, accent focus border.
 

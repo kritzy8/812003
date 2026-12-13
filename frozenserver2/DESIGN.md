@@ -478,7 +478,15 @@ in the admin that does not use the tokens.
 ### Transit
 
 The Transit tab (`/admin/transit`) edits `_admin/transit.json`: stations, lines, and line-diagram signs.
-**It is not published on the website**; it makes pictures.
+**It is not published on the FS2 website**; it makes pictures.
+
+The tool itself (`transit-*.js`, `fa-icons.json`, and the popups `ui.js`) lives in `webapp/transit/`, where it is
+also the public **Transit Maker** (812003.xyz/transit) in the main site's blueprint design. The admin serves those
+same files at `/admin/…`, so there is one copy. Every admin save rewrites `webapp/transit/fs2-network.json`, the
+example the public app starts from. The public app's look is in the root `DESIGN.md`.
+The public app also has a **Screen** tab (`transit-screen.js`, not in the admin) that plays a line as an in-train
+display. It saves an optional top-level `screen` key in the network (`{ ticker: [...], lines: { CODE: { th, doors:
+{ stationId: "left" | "right" | "both" } } } }`); the admin's `prepare()` keeps it as it is, so files go both ways.
 
 - **Views** (a 4-way segmented switch at the top of the list): Signs, Lines, Stations, Map.
 - **Lines:** code, name, color, kind (FMRT or intercity), loop, level (underground, ground, elevated), and
