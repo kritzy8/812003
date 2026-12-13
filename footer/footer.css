@@ -38,24 +38,58 @@
   border-right: 1px solid var(--f-line);
 }
 
-/* wordmark + columns */
+/* wordmark + socials + columns */
 .ft-main {
-  padding: 36px 28px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 36px 48px;
+  padding: 40px 28px 44px;
+}
+.ft-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
 }
 .ft-brand {
   display: inline-block;
   color: var(--f-txt);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
   text-decoration: none;
+  transition: color 200ms;
+}
+.ft-brand:hover {
+  color: var(--f-accent);
+}
+.ft-logo {
+  display: block;
+  height: 24px;
+  width: auto;
+  fill: currentColor;
+}
+.ft-socials {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.ft-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--f-muted);
+  transition: color 200ms;
+}
+.ft-socials a:hover {
+  color: var(--f-accent);
 }
 .ft-cols {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px 24px;
-  max-width: 600px;
-  margin: 44px 0 0 auto;
+  flex: 1;
+  max-width: 540px;
+  margin: 0;
 }
 .ft-col {
   display: flex;
@@ -116,14 +150,22 @@
 }
 
 @media all and (max-width: 760px) {
+  .ft-main {
+    flex-direction: column;
+    gap: 32px;
+  }
   .ft-cols {
+    width: 100%;
     max-width: none;
-    margin-left: 0;
   }
 }
 @media all and (max-width: 560px) {
   .ft-main {
     padding: 28px 18px 36px;
+  }
+  .ft-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
   }
   .ft-bar-in {
     padding: 14px 18px;
