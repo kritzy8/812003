@@ -352,7 +352,7 @@ footer { margin-top: 130px; background: var(--navy-deep); color: #c8d1e2; border
 .search::placeholder { color: var(--muted); }
 .search:focus { outline: 3px solid var(--link); outline-offset: 0; }
 #count { color: var(--muted); }
-.year-group { display: grid; grid-template-columns: 170px 1fr; gap: 0 28px; margin-top: 48px; }
+.year-group { display: grid; grid-template-columns: 170px 1fr; align-items: start; gap: 0 28px; margin-top: 48px; }
 .year-label { font-size: clamp(32px, 3.8vw, 48px); font-weight: 700; line-height: 1; letter-spacing: -0.04em; position: sticky; top: calc(var(--nav-h, 52px) + 88px); align-self: start; padding-top: 6px; }
 .year-label small { display: block; margin-top: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
 .empty { padding: 70px 0; color: var(--muted); display: none; font-size: 17px; }
