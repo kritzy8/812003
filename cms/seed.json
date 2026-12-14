@@ -1,0 +1,2395 @@
+{
+  "entries": [
+    {
+      "id": "msccontract",
+      "section": "experience",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2025-09-01",
+      "end": "2025-10-31",
+      "title": {
+        "en": "Graphic Designer (Contract), Metro Systems Corporation Public Company Limited",
+        "th": "Graphic Designer (สัญญาจ้าง) ที่ บริษัท เมโทรซิสเต็มส์คอร์ปอเรชั่น จำกัด (มหาชน)"
+      },
+      "desc": {
+        "en": "Contracted by the Design & Engineering Solutions department (Metro DES) to designing artworks for the SOLIDWORKS Innovation Day 2026 event.",
+        "th": "ได้รับการว่าจ้างโดยแผนก Design & Engineering Solutions department (Metro DES) ให้รับผิดชอบในการออกแบบ artworks และช่วยจัดเตรียมงาน SOLIDWORKS Innovation Day 2026"
+      },
+      "subpage": {
+        "en": "msccontract",
+        "th": "msccontract_th"
+      },
+      "me": {
+        "title": {
+          "th": "Graphic Designer (สัญญาจ้าง) บริษัท เมโทรซิสเต็มส์คอร์ปอเรชั่น จำกัด (มหาชน)"
+        }
+      }
+    },
+    {
+      "id": "msccoop",
+      "section": "experience",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2024-08-05",
+      "end": "2024-11-29",
+      "title": {
+        "en": "Graphic Designer Intern (Co-operative education), Metro Systems Corporation Public Company Limited",
+        "th": "Graphic Designer Intern (นักศึกษาสหกิจศึกษา) ที่ บริษัท เมโทรซิสเต็มส์คอร์ปอเรชั่น จำกัด (มหาชน)"
+      },
+      "desc": {
+        "en": "Worked as a graphic designer in the Design & Engineering Solutions department (Metro DES). As well as shooting photos and videos when the company holds the event.",
+        "th": "ทำงานเป็น graphic designer ในแผนก Design & Engineering Solutions (Metro DES) รวมไปถึงรับผิดชอบการถ่ายรูปภาพและวิดีโอเมื่อบริษัทจัดงานหรือออกบูธ"
+      },
+      "subpage": {
+        "en": "msccoop",
+        "th": "msccoop_th"
+      },
+      "me": {
+        "title": {
+          "th": "Graphic Designer Intern (สหกิจศึกษา) บริษัท เมโทรซิสเต็มส์คอร์ปอเรชั่น จำกัด (มหาชน)"
+        }
+      }
+    },
+    {
+      "id": "kkuesports",
+      "section": "experience",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2021-07",
+      "end": "2023-03",
+      "title": {
+        "en": "Graphic Designer, KKU E-Sports Club",
+        "th": "Graphic Designer ที่ชมรม KKU E-Sports"
+      },
+      "desc": {
+        "en": "Designed artworks, used OBS to livestream the competition, and written contest rules for Minecraft Ultra Hardcore and Build Battle.",
+        "th": "ออกแบบ artworks ใช้ OBS ในการถ่ายทอดสดการแข่งขัน และเขียนกฎกติกาสำหรับการแข่งขัน Minecraft Ultra Hardcore และ Build Battle"
+      },
+      "subpage": {
+        "en": "kkuesports",
+        "th": "kkuesports_th"
+      },
+      "me": {
+        "title": {
+          "th": "Graphic Designer ชมรม KKU E-Sports"
+        }
+      }
+    },
+    {
+      "id": "sss",
+      "section": "experience",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2019-05",
+      "end": "now",
+      "title": {
+        "en": "SMD Science Show visual designer and coach, Demonstration School of Khon Kaen University (Modindaeng)",
+        "th": "นักออกแบบสื่อและผู้ช่วยฝึกซ้อมการแสดงของ SMD Science Show ที่โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)"
+      },
+      "desc": {
+        "en": "Arrange a soundtrack for each of the science show competitions, be a coach for the students who attended the competition, and design a prop and chart to use with the show.",
+        "th": "ออกแบบ soundtrack สำหรับการแข่งขันการทดลองทางวิทยาศาสตร์ เป็นผู้ช่วยฝึกซ้อมการแสดงให้กับนักเรียนที่เป็นตัวอทนการแข่งขัน และออกแบบอุปกรณ์ประกอบการแสดง"
+      },
+      "subpage": {
+        "en": "sss",
+        "th": "sss_th"
+      },
+      "me": {
+        "title": {
+          "en": "SMD Science Show Visual Designer and Coach, Demonstration School of Khon Kaen University (Modindaeng)",
+          "th": "ผู้ออกแบบภาพและผู้ฝึกสอน SMD Science Show โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)"
+        }
+      }
+    },
+    {
+      "id": "avsmd",
+      "section": "experience",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2019-05",
+      "end": "2020-03",
+      "title": {
+        "en": "Assistant of The Audiovisual Department, Demonstration School of Khon Kaen University (Modindaeng)",
+        "th": "ผู้ช่วยฝ่ายโสตฯและสารสนเทศที่โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)"
+      },
+      "desc": {
+        "en": "Admin of the student committee's Facebook page, WE ARE SMD, designed posters, a tote bag, livestream elements, and helped the president of the department lead the team.",
+        "th": "เป็นผู้ดูแลเพจเฟสบุ๊กและอินสตราแกรม WE ARE SMD ซึ่งเป็นของกรรมการนักเรียน ออกแบบโปสเตอร์ ถุงผ้า การถ่ายทอดสด โพสต์ และเป็นผู้ช่วยประธานฝ่ายโสตฯและสารสนเทศในการทำงานและประสานงาน"
+      },
+      "subpage": {
+        "en": "avsmd",
+        "th": "avsmd_th"
+      },
+      "me": {
+        "title": {
+          "th": "ผู้ช่วยฝ่ายโสตฯและสารสนเทศ โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)"
+        }
+      }
+    },
+    {
+      "id": "scsmd",
+      "section": "experience",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2017-05",
+      "end": "2021-02",
+      "title": {
+        "en": "Member of The Student Council, Demonstration School of Khon Kaen University (Modindaeng)",
+        "th": "สมาชิกสภานักเรียนที่โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)"
+      },
+      "desc": {
+        "en": "Reflected the need and the comments from the students in my class into the meeting, and Helper of the Secretary of the Student Council between Aug 2018 - Mar 2019.",
+        "th": "สะท้อนปัญหาและความต้องการของนักเรียนเข้าสู่ที่ประชุม และเป็นผู้ช่วยเลขานุการสภานักเรียนในเดือนสิงหาคม 2018 - มีนาคม 2019"
+      },
+      "subpage": {
+        "en": "scsmd",
+        "th": "scsmd_th"
+      },
+      "me": {
+        "title": {
+          "th": "สมาชิกสภานักเรียน โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)"
+        }
+      }
+    },
+    {
+      "id": "untiltheendoftime",
+      "section": "projects",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2026-05",
+      "end": "2026-11",
+      "title": {
+        "en": "Until the End of Time",
+        "th": "จนกว่ากาลเวลาจะดับสูญ (Until the End of Time)"
+      },
+      "desc": {
+        "en": "A slice of life BL novel that escape into a post-apocalyptic world.",
+        "th": "นิยายวายแนวชีวิตประจำวันที่จะพาไปเดินทางในโลกหลังการระบาดของไวรัส MEV-2026"
+      },
+      "link": "https://812003.xyz/untiltheendoftime"
+    },
+    {
+      "id": "lovster",
+      "section": "projects",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2025-09",
+      "end": "2026-07",
+      "title": {
+        "en": "Lovster Harbor",
+        "th": "กลับบ้านมาหากุ้ง (Lovster Harbor)"
+      },
+      "desc": {
+        "en": "A slice of life BL novel that will tell you that there's freedom in a failure.",
+        "th": "นิยายวายแนวชีวิตประจำวันที่จะบอกคุณว่ามันไม่เป็นอะไรเลยนะที่จะผิดพลาดในชีวิต"
+      },
+      "link": "https://812003.xyz/lovster"
+    },
+    {
+      "id": "mynextdoorneighbor",
+      "section": "projects",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2025-03",
+      "end": "2025-07",
+      "title": {
+        "en": "My Next-door Neighbor",
+        "th": "ซามอยด์ข้างบ้าน (My Next-door Neighbor)"
+      },
+      "desc": {
+        "en": "A slice of life BL novel about a lovely, Samoyed-like new neighbor.",
+        "th": "นิยายวายแนวชีวิตประจำวันของเพื่อนบ้านคนใหม่ที่เป็นคนไทป์ซามอยด์"
+      },
+      "link": "https://812003.xyz/mynextdoorneighbor",
+      "me": {
+        "title": {
+          "th": "My Next-door Neighbor"
+        }
+      }
+    },
+    {
+      "id": "ttotwkatfp",
+      "section": "projects",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2024-04",
+      "end": "2025-04",
+      "title": {
+        "en": "The Tale of the Wind Knight and the Fire Prince",
+        "th": "The Tale of the Wind Knight and the Fire Prince"
+      },
+      "desc": {
+        "en": "A fantasy BL novel about a Fire Prince who took back his kingdom with his Wind Knight and his allies.",
+        "th": "นิยายวายแฟนตาซีเกี่ยวกับการทวงคืนอาณาจักรของเจ้าชายแห่งไฟ อัศวินแห่งลม และสหายของพวกเขา"
+      },
+      "link": "https://812003.xyz/ttotwkatfp"
+    },
+    {
+      "id": "ewew",
+      "section": "projects",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2023-11",
+      "end": "2026-04",
+      "title": {
+        "en": "EWEW EUEU",
+        "th": "EWEW EUEU (อี๊วอี๊ว อื๊ออือ)"
+      },
+      "desc": {
+        "en": "A virtual girl group that assembles across the two hemispheres.",
+        "th": "วงเกิร์ลกรุ๊ปเสมือนที่มาจากการรวมตัวกันระหว่างสมาชิกของสองซีกโลก"
+      },
+      "link": "https://instagram.com/eweweueu",
+      "me": {
+        "title": {
+          "th": "EWEW EUEU"
+        }
+      }
+    },
+    {
+      "id": "fromkku58",
+      "section": "projects",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2021-06",
+      "end": "2022-06",
+      "title": {
+        "en": "fromkku_58",
+        "th": "fromkku_58"
+      },
+      "desc": {
+        "en": "A short continuation project of S.M.D.",
+        "th": "โปรเจกต์ระยะสั้นต่อจาก S.M.D"
+      },
+      "link": "https://sites.google.com/view/fromkku58"
+    },
+    {
+      "id": "smd",
+      "section": "projects",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2018-09",
+      "end": "2021-03",
+      "title": {
+        "en": "S.M.D - 에스엠디",
+        "th": "S.M.D - 에스엠디"
+      },
+      "desc": {
+        "en": "The next generation of girl group.",
+        "th": "เกิร์ลกรุ๊ปยุคใหม่แห่งยุค"
+      },
+      "link": "https://sites.google.com/view/officialsmd37"
+    },
+    {
+      "id": "frozenserver2",
+      "section": "projects",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2017-11",
+      "end": "now",
+      "title": {
+        "en": "Frozen Server 2",
+        "th": "Frozen Server 2"
+      },
+      "desc": {
+        "en": "A Minecraft world where democracy, freedom, equality, and creativity bloom beautifully.",
+        "th": "โลก Minecraft ที่ประชาธิปไตย อิสรภาพ ความเท่าเทียม และความคิดสร้างสรรค์ ได้ผลิบานสะพรั่งอย่างสวยงาม"
+      },
+      "link": "https://812003.xyz/fs2"
+    },
+    {
+      "id": "kkuic2024",
+      "section": "contributions",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2024-05-18",
+      "title": {
+        "en": "KKUIC Open House 2024",
+        "th": "KKUIC Open House 2024"
+      },
+      "desc": {
+        "en": "Co-host of the Creative Media Technology major workshop.",
+        "th": "ตัวแทนการนำเวิร์กชอปของสาขาเทคโนโลยีสื่อสร้างสรรค์"
+      },
+      "me": {
+        "title": {
+          "en": "KKUIC Open House 2024 (Co-host, Creative Media Technology workshop)",
+          "th": "KKUIC Open House 2024 (ผู้ร่วมจัดเวิร์กช็อป สาขาเทคโนโลยีสื่อสร้างสรรค์)"
+        }
+      }
+    },
+    {
+      "id": "kkuic2023",
+      "section": "contributions",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2023-11-07",
+      "title": {
+        "en": "KKUIC Open House 2023",
+        "th": "KKUIC Open House 2023"
+      },
+      "desc": {
+        "en": "Speaker of the Creative Media Technology major.",
+        "th": "ตัวแทนการพูดบรรยายเกี่ยวกับสาขาเทคโนโลยีสื่อสร้างสรรค์"
+      },
+      "me": {
+        "title": {
+          "en": "KKUIC Open House 2023 (Speaker, Creative Media Technology)",
+          "th": "KKUIC Open House 2023 (วิทยากร สาขาเทคโนโลยีสื่อสร้างสรรค์)"
+        }
+      }
+    },
+    {
+      "id": "kkuic2023feb",
+      "section": "contributions",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2023-02-12",
+      "title": {
+        "en": "KKUIC Open House",
+        "th": "KKUIC Open House"
+      },
+      "desc": {
+        "en": "Co-host of the Communication Arts Division workshop.",
+        "th": "ตัวแทนการนำเวิร์กชอปของสาขาวิชานิเทศศาสตร์"
+      },
+      "me": {
+        "title": {
+          "en": "KKUIC Open House (Co-speaker, Communication Arts workshop)",
+          "th": "KKUIC Open House (วิทยากรร่วม เวิร์กช็อปนิเทศศาสตร์)"
+        }
+      }
+    },
+    {
+      "id": "srinagarind",
+      "section": "contributions",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2022-04",
+      "title": {
+        "en": "Srinagarind Hospital's website",
+        "th": "เว็บไซต์ของโรงพยาบาลศรีนครินทร์"
+      },
+      "desc": {
+        "en": "Co-designed the main page and the article page with [p0ndja](https://me.pondja.com/).",
+        "th": "ออกแบบหน้าหลักและหน้าบทความของเว็บไซต์ร่วมกับ [p0ndja](https://me.pondja.com/)"
+      },
+      "link": "https://srinagarind.md.kku.ac.th/",
+      "me": {
+        "title": {
+          "th": "เว็บไซต์โรงพยาบาลศรีนครินทร์"
+        }
+      }
+    },
+    {
+      "id": "smdonlineschool",
+      "section": "contributions",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2020-04",
+      "end": "2022-03",
+      "title": {
+        "en": "SMD Discord Online School",
+        "th": "SMD Discord Online School"
+      },
+      "desc": {
+        "en": "An online platform for the Demonstration School of Khon Kaen University (Modindaeng) to teach the students during the COVID-19 pandemic.",
+        "th": "ช่องทางสำหรับใช้ในการเรียนการสอนออนไลน์ระหว่างการระบาดของโรค COVID-19 ของโรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)"
+      },
+      "link": "https://discord.gg/Xfcex7C"
+    },
+    {
+      "id": "openstreetmap",
+      "section": "contributions",
+      "pages": [
+        "index",
+        "me"
+      ],
+      "start": "2017-04",
+      "end": "now",
+      "title": {
+        "en": "OpenStreetMap",
+        "th": "OpenStreetMap"
+      },
+      "link": "https://www.openstreetmap.org/user/kritzy_8",
+      "desc": {
+        "en": "Maper at openstreetmap.org with more than 200 published edits.",
+        "th": "นักทำแผนที่ที่ openstreetmap.org มีการเปลี่ยนแปลงที่ได้รับการเผยแพร่มากกว่า 200 รายการ"
+      }
+    },
+    {
+      "id": "universityprojects",
+      "section": "works",
+      "pages": [
+        "me"
+      ],
+      "start": "2022-09-10",
+      "end": "2024-05-15",
+      "title": {
+        "en": "University Projects",
+        "th": "โปรเจกต์มหาวิทยาลัย"
+      },
+      "subpage": {
+        "en": "universityprojects",
+        "th": "universityprojects_th"
+      }
+    },
+    {
+      "id": "smdonlineschooltutorial",
+      "section": "works",
+      "pages": [
+        "me"
+      ],
+      "start": "2020-06-28",
+      "title": {
+        "en": "How to use SMD Discord Online School",
+        "th": "วิธีใช้งาน SMD Discord Online School"
+      },
+      "link": "https://www.youtube.com/watch?v=oQdJgQEt4bI"
+    }
+  ],
+  "pages": {
+    "index": {
+      "thumbnail": "img/preview/main-thumbnail.webp"
+    },
+    "me": {
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    }
+  },
+  "bio": {
+    "en": "A graphic designer who loves to write novels and play guitar. Please check out my first e-book: [My Next-door Neighbor](https://812003.xyz/mynextdoorneighbor).",
+    "th": "กราฟิกดีไซเนอร์ที่ชอบเขียนนิยายและเล่นกีตาร์ได้นิดหน่อย ขอกวักมือชวนทุกคนมาอ่าน e-book เล่มแรกในชีวิตของผม [ซามอยด์ข้างบ้าน (My Next-door Neighbor)](https://812003.xyz/mynextdoorneighbor)"
+  },
+  "subs": {
+    "avsmd": {
+      "lang": "en",
+      "kicker": "PORTFOLIO / EXPERIENCES",
+      "title": "Assistant of The Audiovisual Department, Demonstration School of Khon Kaen University (Modindaeng)",
+      "subtitle": "May 2019 - Mar 2020",
+      "countUnit": "",
+      "prefix": "SEC",
+      "sections": [
+        {
+          "heading": "OVERVIEW",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Details coming soon."
+            }
+          ]
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "avsmd_th": {
+      "lang": "th",
+      "kicker": "พอร์ตโฟลิโอ / ประสบการณ์",
+      "title": "ผู้ช่วยฝ่ายโสตฯและสารสนเทศ โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)",
+      "subtitle": "พ.ค. 2019 - มี.ค. 2020",
+      "countUnit": "",
+      "prefix": "SEC",
+      "sections": [
+        {
+          "heading": "ภาพรวม",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "รายละเอียดจะมาเร็ว ๆ นี้"
+            }
+          ]
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "kkuesports": {
+      "lang": "en",
+      "kicker": "PORTFOLIO / EXPERIENCES",
+      "title": "Graphic Designer, KKU E-Sports Club",
+      "subtitle": "Jul 2021 - Mar 2023",
+      "countUnit": "",
+      "prefix": "SEC",
+      "sections": [
+        {
+          "heading": "OVERVIEW",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Details coming soon."
+            }
+          ]
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "kkuesports_th": {
+      "lang": "th",
+      "kicker": "พอร์ตโฟลิโอ / ประสบการณ์",
+      "title": "Graphic Designer ชมรม KKU E-Sports",
+      "subtitle": "ก.ค. 2021 - มี.ค. 2023",
+      "countUnit": "",
+      "prefix": "SEC",
+      "sections": [
+        {
+          "heading": "ภาพรวม",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "รายละเอียดจะมาเร็ว ๆ นี้"
+            }
+          ]
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "msccontract": {
+      "lang": "en",
+      "kicker": "PORTFOLIO / EXPERIENCES",
+      "title": "Graphic Designer (Contract), Metro Systems Corporation Public Company Limited",
+      "subtitle": "September 1 - October 31, 2025",
+      "countUnit": "entries",
+      "prefix": "POST",
+      "sections": [
+        {
+          "heading": "3D scanner trade-up promotion",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metro3dprint/posts/pfbid02RU4wtPQwkhBE9VmwqxgJm3k5rrxKD47zBNVqyyLG9Y7nHRvF4hFbbYxXpx1rTV9xl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metro3dprint/posts/1408204491306403\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🚀 อัปเกรดเครื่องสแกน 3D ของคุณเป็นรุ่นใหม่ ลดทันที 20% ❗️\n                ยกระดับความแม่นยำของการตรวจวัด 3D ด้วยเทคโนโลยีล่าสุดจาก...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metro3dprint\"\n                >Metro-3D Printer &amp; 3D Scanner</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metro3dprint/posts/1408204491306403\"\n                >Thursday, October 30, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-10-31"
+        },
+        {
+          "heading": "Halloween content - 3D printer",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<blockquote\n            class=\"tiktok-embed\"\n            cite=\"https://www.tiktok.com/@metrodes/video/7566921832251641108\"\n            data-video-id=\"7566921832251641108\"\n            style=\"max-width: 325px; min-width: 125px\"\n          >\n            <section>\n              <a\n                target=\"_blank\"\n                title=\"@metrodes\"\n                href=\"https://www.tiktok.com/@metrodes?refer=embed\"\n                >@metrodes</a\n              >\n              ใครบอกผีต้องน่ากลัว ผีของเราน่ารักและพิมพ์ไวสุดๆ 💕🖨️\n              <a\n                title=\"3ddesign\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/3ddesign?refer=embed\"\n                >#3DDesign</a\n              >\n              <a\n                title=\"ultimaker\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/ultimaker?refer=embed\"\n                >#ultimaker</a\n              >\n              <a\n                title=\"halloween\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/halloween?refer=embed\"\n                >#halloween</a\n              >\n              <a\n                title=\"ghost\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/ghost?refer=embed\"\n                >#ghost</a\n              >\n              <a\n                title=\"fyppppppppppppppppppppppp\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/fyppppppppppppppppppppppp?refer=embed\"\n                >#fyppppppppppppppppppppppp</a\n              >\n              <a\n                title=\"viral\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/viral?refer=embed\"\n                >#viral</a\n              >\n              <a\n                title=\"tiktokengineer\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/tiktokengineer?refer=embed\"\n                >#TikTokEngineer</a\n              >\n              <a\n                title=\"ผี\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/%E0%B8%9C%E0%B8%B5?refer=embed\"\n                >#ผี</a\n              >\n              <a\n                title=\"halloween2025\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/halloween2025?refer=embed\"\n                >#halloween2025</a\n              >\n              <a\n                title=\"casper\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/casper?refer=embed\"\n                >#casper</a\n              >\n              <a\n                title=\"ผีหลอก\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/%E0%B8%9C%E0%B8%B5%E0%B8%AB%E0%B8%A5%E0%B8%AD%E0%B8%81?refer=embed\"\n                >#ผีหลอก</a\n              >\n              <a\n                target=\"_blank\"\n                title=\"♬ original sound  - DES Engineering\"\n                href=\"https://www.tiktok.com/music/original-sound-DES-Engineering-7566921870314851090?refer=embed\"\n                >♬ original sound - DES Engineering</a\n              >\n            </section>\n          </blockquote>"
+            }
+          ],
+          "when": "2025-10-30"
+        },
+        {
+          "heading": "3D scanner end-year promotion",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metro3dprint/posts/pfbid0K1G5a44b2CBw8XAuduceJB3AhVfPNy9K8UvwXyo7Eq5GfGT5wgsGzMjN3BSLNFYLl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metro3dprint/posts/1407486381378214\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                ✨ เปลี่ยนงานสแกนให้แม่นยำระดับอุตสาหกรรม ด้วยเทคโนโลยีจาก\n                SHINING 3D...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metro3dprint\"\n                >Metro-3D Printer &amp; 3D Scanner</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metro3dprint/posts/1407486381378214\"\n                >Thursday, October 30, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-10-30"
+        },
+        {
+          "heading": "3D printer 3 years warranty promotion",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metro3dprint/posts/pfbid0xgLUj2oKqbrWCPwFitPvmfY4fJL2Zm4zpLy8DnDJWqWQjoG1dQFP9fSffZcDy5T3l\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metro3dprint/posts/1387731770020342\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🎉 โปรโมชั่นพิเศษจาก UltiMaker อัปเกรดประสบการณ์การพิมพ์ 3D\n                ให้เหนือกว่าเดิม พร้อมรับ การรับประกันยาวนานถึง 3 ปี! . 💥...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metro3dprint\"\n                >Metro-3D Printer &amp; 3D Scanner</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metro3dprint/posts/1387731770020342\"\n                >Thursday, October 9, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-10-10"
+        },
+        {
+          "heading": "UltiMaker's 3D printers are as fast as A19 Pro chip",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metro3dprint/posts/pfbid02rHTVpKBRpo4k8Sxaj95u8jmbPRfKpfWbHVQPtH8dofanC888sEssQoupPoh48GZ8l\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metro3dprint/posts/1359951032798416\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                ⚡ Chip A19 Pro vs. UltiMaker Speed 500 mm/s เร็วเหมือนกัน\n                แต่…นี่คือความเร็วที่ “สร้างได้” 🚀 . มือถือ 📱 เอาไว้โพสต์...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metro3dprint\"\n                >Metro-3D Printer &amp; 3D Scanner</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metro3dprint/posts/1359951032798416\"\n                >Thursday, September 11, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-11"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026 event",
+          "blocks": [
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "https://metrosystems-des.com/wp-content/uploads/2025/10/AllTeam_SWID26.jpg",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "https://metrosystems-des.com/wp-content/uploads/2025/10/DSC00528.jpg",
+                  "size": "s-small",
+                  "alt": ""
+                },
+                {
+                  "src": "https://metrosystems-des.com/wp-content/uploads/2025/10/DSC00583.jpg",
+                  "size": "s-small",
+                  "alt": ""
+                },
+                {
+                  "src": "https://metrosystems-des.com/wp-content/uploads/2025/10/DSC00189.jpg",
+                  "size": "s-small",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2025-10-08"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: Countdown",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid02dch7jzxqbQZdCuuJfGZZzkHrHGY2j3AbYmnUygbD5g1gUGHZkLoAo5TtE6po4SrHl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1667035531207828\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                ⏰ เหลืออีก 5 วันสุดท้าย กับงานใหญ่แห่งปี SOLIDWORKS Innovation\n                Day 2026 😊 . 📍 8 ตุลาคม 2568 | Hyatt Regency Bangkok...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1667035531207828\"\n                >Thursday, October 2, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-10-03"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: Guest's Badge",
+          "blocks": [
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/msccontrct-innobadge.webp",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2025-09-25"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: Event activities",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid02AKURDva523F52y3hXQCYr8GTV9q3EdVtprB8Fgqs4KNcfaN83WCnxqXcytM2W2Hel\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1656244475620267\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🎉 SOLIDWORKS Innovation Day 2026 กลับมาแล้ว! พร้อมกิจกรรมมันส์\n                ๆ และของรางวัลเพียบ 💯 . ✨ ไฮไลต์กิจกรรมในงาน ✨ ⚔️ Model...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1656244475620267\"\n                >Sunday, September 21, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-22"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: Register now and win amazing prizes!",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid02KvZ5UVqLo2onGNJ9z3Xek48zJcJBWR7pXkLwRA5zdBY8AUBJMFrZZkSgSZ8f6AGDl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1654343472477034\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🔥 นับถอยหลัง! เหลือเวลาเพียง 18 วัน เท่านั้น 🎉 ฉลอง 30 ปี\n                SOLIDWORKS ในงาน #innovationday2026 🚀 พบฟีเจอร์ใหม่...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1654343472477034\"\n                >Friday, September 19, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-19"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: Special speaker announcement",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid02hfGva6VdtohS8Se3Zn6AYEAqdkxuiRjLLJ9JCdYnarFnPHCpGGQFVHqQ7tiHnQ6Hl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1653364699241578\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🚀 พบกับ Guest Speaker คนพิเศษ Katanyu Tonight\n                ที่จะมาพูดในหัวข้อ “Technology is transforming the future of\n                engineering” ...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1653364699241578\"\n                >Thursday, September 18, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-19"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: Lucky draw prizes",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid0SDyMF5iWPaoCELtz3keAYGrT7edgGBwX3Dn25kzYEehYA1xTsCCPCdSyLNsp1Su1l\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1649347479643300\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🎉 ร่วมฉลอง 30 ปีแห่งความสำเร็จ กับ Dassault Systèmes\n                ในงานใหญ่ประจำปี &quot;SOLIDWORKS Innovation Day 2026&quot; . 🌟\n                LET’S AMAZE...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1649347479643300\"\n                >Sunday, September 14, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-15"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: Model Mania Battle booth design",
+          "blocks": [
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/msccontrct-innommbooth1.webp",
+                  "size": "s-large-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/msccontrct-innommbooth2.webp",
+                  "size": "s-large-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2025-10-10"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: Prizes if you are joining",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid0crTqB9CH35J4pBZ7xfoNTXH5STtvB8iPGNqFJB5SE5dU3cc3jze3RhAoZvGEGHgUl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1640160910561957\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                👉 มาร่วมงาน &quot;SOLIDWORKS INNOVATION DAY 2026&quot;\n                กับเมโทรซิสเต็มส์ฯ ลุ้นรับอะไรบ้างภายในงาน ไปดูกันเลย 😍 . 🎁\n                สิทธิพิเศษ 🎁 🔹...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1640160910561957\"\n                >Thursday, September 4, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-05"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: Registration is now open!",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid02ctkmJwWHGAyzRD9EpX4Z66zsXW3rrGujzCfmZekWogkysRGfcsLVPUiWyCWCqj7al\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1637488984162483\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🎉 ฉลอง 30 ปี SOLIDWORKS กับงานใหญ่แห่งปี SOLIDWORKS Innovation\n                Day 2026 . 🌟 LET’S AMAZE TOGETHER 🌟 🔧...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1637488984162483\"\n                >Tuesday, September 2, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-02"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: Thank you for joining!",
+          "blocks": [
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/msccontrct-innothx.webp",
+                  "size": "s-large-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2025-09-10"
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "msccontract_th": {
+      "lang": "th",
+      "kicker": "พอร์ตโฟลิโอ / ประสบการณ์",
+      "title": "Graphic Designer (สัญญาจ้าง) ที่ บริษัท เมโทรซิสเต็มส์คอร์ปอเรชั่น จำกัด (มหาชน)",
+      "subtitle": "1 กันยายน - 31 ตุลาคม 2025",
+      "countUnit": "รายการ",
+      "prefix": "POST",
+      "sections": [
+        {
+          "heading": "โปรโมชั่นเทรดอินเครื่องสแกน 3D",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metro3dprint/posts/pfbid02RU4wtPQwkhBE9VmwqxgJm3k5rrxKD47zBNVqyyLG9Y7nHRvF4hFbbYxXpx1rTV9xl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metro3dprint/posts/1408204491306403\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🚀 อัปเกรดเครื่องสแกน 3D ของคุณเป็นรุ่นใหม่ ลดทันที 20% ❗️\n                ยกระดับความแม่นยำของการตรวจวัด 3D ด้วยเทคโนโลยีล่าสุดจาก...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metro3dprint\"\n                >Metro-3D Printer &amp; 3D Scanner</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metro3dprint/posts/1408204491306403\"\n                >Thursday, October 30, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-10-31"
+        },
+        {
+          "heading": "คอนเทนต์ฮาโลวีน - เครื่องพิมพ์ 3D",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<blockquote\n            class=\"tiktok-embed\"\n            cite=\"https://www.tiktok.com/@metrodes/video/7566921832251641108\"\n            data-video-id=\"7566921832251641108\"\n            style=\"max-width: 325px; min-width: 125px\"\n          >\n            <section>\n              <a\n                target=\"_blank\"\n                title=\"@metrodes\"\n                href=\"https://www.tiktok.com/@metrodes?refer=embed\"\n                >@metrodes</a\n              >\n              ใครบอกผีต้องน่ากลัว ผีของเราน่ารักและพิมพ์ไวสุดๆ 💕🖨️\n              <a\n                title=\"3ddesign\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/3ddesign?refer=embed\"\n                >#3DDesign</a\n              >\n              <a\n                title=\"ultimaker\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/ultimaker?refer=embed\"\n                >#ultimaker</a\n              >\n              <a\n                title=\"halloween\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/halloween?refer=embed\"\n                >#halloween</a\n              >\n              <a\n                title=\"ghost\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/ghost?refer=embed\"\n                >#ghost</a\n              >\n              <a\n                title=\"fyppppppppppppppppppppppp\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/fyppppppppppppppppppppppp?refer=embed\"\n                >#fyppppppppppppppppppppppp</a\n              >\n              <a\n                title=\"viral\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/viral?refer=embed\"\n                >#viral</a\n              >\n              <a\n                title=\"tiktokengineer\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/tiktokengineer?refer=embed\"\n                >#TikTokEngineer</a\n              >\n              <a\n                title=\"ผี\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/%E0%B8%9C%E0%B8%B5?refer=embed\"\n                >#ผี</a\n              >\n              <a\n                title=\"halloween2025\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/halloween2025?refer=embed\"\n                >#halloween2025</a\n              >\n              <a\n                title=\"casper\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/casper?refer=embed\"\n                >#casper</a\n              >\n              <a\n                title=\"ผีหลอก\"\n                target=\"_blank\"\n                href=\"https://www.tiktok.com/tag/%E0%B8%9C%E0%B8%B5%E0%B8%AB%E0%B8%A5%E0%B8%AD%E0%B8%81?refer=embed\"\n                >#ผีหลอก</a\n              >\n              <a\n                target=\"_blank\"\n                title=\"♬ original sound  - DES Engineering\"\n                href=\"https://www.tiktok.com/music/original-sound-DES-Engineering-7566921870314851090?refer=embed\"\n                >♬ original sound - DES Engineering</a\n              >\n            </section>\n          </blockquote>"
+            }
+          ],
+          "when": "2025-10-30"
+        },
+        {
+          "heading": "โปรโมชั่นส่งท้ายปีเครื่องสแกน 3D",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metro3dprint/posts/pfbid0K1G5a44b2CBw8XAuduceJB3AhVfPNy9K8UvwXyo7Eq5GfGT5wgsGzMjN3BSLNFYLl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metro3dprint/posts/1407486381378214\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                ✨ เปลี่ยนงานสแกนให้แม่นยำระดับอุตสาหกรรม ด้วยเทคโนโลยีจาก\n                SHINING 3D...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metro3dprint\"\n                >Metro-3D Printer &amp; 3D Scanner</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metro3dprint/posts/1407486381378214\"\n                >Thursday, October 30, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-10-30"
+        },
+        {
+          "heading": "โปรโมชั่นรับประกันเครื่องพิมพ์ 3D 3 ปี",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metro3dprint/posts/pfbid0xgLUj2oKqbrWCPwFitPvmfY4fJL2Zm4zpLy8DnDJWqWQjoG1dQFP9fSffZcDy5T3l\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metro3dprint/posts/1387731770020342\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🎉 โปรโมชั่นพิเศษจาก UltiMaker อัปเกรดประสบการณ์การพิมพ์ 3D\n                ให้เหนือกว่าเดิม พร้อมรับ การรับประกันยาวนานถึง 3 ปี! . 💥...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metro3dprint\"\n                >Metro-3D Printer &amp; 3D Scanner</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metro3dprint/posts/1387731770020342\"\n                >Thursday, October 9, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-10-10"
+        },
+        {
+          "heading": "เครื่องพิมพ์ 3D ของ UltiMaker เร็วเท่าชิป A19 Pro",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metro3dprint/posts/pfbid02rHTVpKBRpo4k8Sxaj95u8jmbPRfKpfWbHVQPtH8dofanC888sEssQoupPoh48GZ8l\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metro3dprint/posts/1359951032798416\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                ⚡ Chip A19 Pro vs. UltiMaker Speed 500 mm/s เร็วเหมือนกัน\n                แต่…นี่คือความเร็วที่ “สร้างได้” 🚀 . มือถือ 📱 เอาไว้โพสต์...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metro3dprint\"\n                >Metro-3D Printer &amp; 3D Scanner</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metro3dprint/posts/1359951032798416\"\n                >Thursday, September 11, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-11"
+        },
+        {
+          "heading": "งาน SOLIDWORKS Innovation Day 2026",
+          "blocks": [
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "https://metrosystems-des.com/wp-content/uploads/2025/10/AllTeam_SWID26.jpg",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "https://metrosystems-des.com/wp-content/uploads/2025/10/DSC00528.jpg",
+                  "size": "s-small",
+                  "alt": ""
+                },
+                {
+                  "src": "https://metrosystems-des.com/wp-content/uploads/2025/10/DSC00583.jpg",
+                  "size": "s-small",
+                  "alt": ""
+                },
+                {
+                  "src": "https://metrosystems-des.com/wp-content/uploads/2025/10/DSC00189.jpg",
+                  "size": "s-small",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2025-10-08"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: นับถอยหลัง",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid02dch7jzxqbQZdCuuJfGZZzkHrHGY2j3AbYmnUygbD5g1gUGHZkLoAo5TtE6po4SrHl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1667035531207828\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                ⏰ เหลืออีก 5 วันสุดท้าย กับงานใหญ่แห่งปี SOLIDWORKS Innovation\n                Day 2026 😊 . 📍 8 ตุลาคม 2568 | Hyatt Regency Bangkok...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1667035531207828\"\n                >Thursday, October 2, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-10-03"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: บัตรผู้เข้าร่วมงาน",
+          "blocks": [
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/msccontrct-innobadge.webp",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2025-09-25"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: กิจกรรมภายในงาน",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid02AKURDva523F52y3hXQCYr8GTV9q3EdVtprB8Fgqs4KNcfaN83WCnxqXcytM2W2Hel\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1656244475620267\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🎉 SOLIDWORKS Innovation Day 2026 กลับมาแล้ว! พร้อมกิจกรรมมันส์\n                ๆ และของรางวัลเพียบ 💯 . ✨ ไฮไลต์กิจกรรมในงาน ✨ ⚔️ Model...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1656244475620267\"\n                >Sunday, September 21, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-22"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: ลงทะเบียนเลยเพื่อลุ้นรับรางวัลสุดพิเศษ!",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid02KvZ5UVqLo2onGNJ9z3Xek48zJcJBWR7pXkLwRA5zdBY8AUBJMFrZZkSgSZ8f6AGDl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1654343472477034\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🔥 นับถอยหลัง! เหลือเวลาเพียง 18 วัน เท่านั้น 🎉 ฉลอง 30 ปี\n                SOLIDWORKS ในงาน #innovationday2026 🚀 พบฟีเจอร์ใหม่...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1654343472477034\"\n                >Friday, September 19, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-19"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: ประกาศรายชื่อวิทยากรพิเศษ",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid02hfGva6VdtohS8Se3Zn6AYEAqdkxuiRjLLJ9JCdYnarFnPHCpGGQFVHqQ7tiHnQ6Hl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1653364699241578\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🚀 พบกับ Guest Speaker คนพิเศษ Katanyu Tonight\n                ที่จะมาพูดในหัวข้อ “Technology is transforming the future of\n                engineering” ...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1653364699241578\"\n                >Thursday, September 18, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-19"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: ของรางวัลลักกี้ดรอว์",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid0SDyMF5iWPaoCELtz3keAYGrT7edgGBwX3Dn25kzYEehYA1xTsCCPCdSyLNsp1Su1l\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1649347479643300\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🎉 ร่วมฉลอง 30 ปีแห่งความสำเร็จ กับ Dassault Systèmes\n                ในงานใหญ่ประจำปี &quot;SOLIDWORKS Innovation Day 2026&quot; . 🌟\n                LET’S AMAZE...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1649347479643300\"\n                >Sunday, September 14, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-15"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: การออกแบบบูธ Model Mania Battle",
+          "blocks": [
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/msccontrct-innommbooth1.webp",
+                  "size": "s-large-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/msccontrct-innommbooth2.webp",
+                  "size": "s-large-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2025-10-10"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: ของรางวัลสำหรับผู้ร่วมงาน",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid0crTqB9CH35J4pBZ7xfoNTXH5STtvB8iPGNqFJB5SE5dU3cc3jze3RhAoZvGEGHgUl\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1640160910561957\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                👉 มาร่วมงาน &quot;SOLIDWORKS INNOVATION DAY 2026&quot;\n                กับเมโทรซิสเต็มส์ฯ ลุ้นรับอะไรบ้างภายในงาน ไปดูกันเลย 😍 . 🎁\n                สิทธิพิเศษ 🎁 🔹...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1640160910561957\"\n                >Thursday, September 4, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-05"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: เปิดให้ลงทะเบียนแล้ว!",
+          "blocks": [
+            {
+              "type": "embed",
+              "html": "<div\n            class=\"fb-post\"\n            data-href=\"https://www.facebook.com/metrosolidworks/posts/pfbid02ctkmJwWHGAyzRD9EpX4Z66zsXW3rrGujzCfmZekWogkysRGfcsLVPUiWyCWCqj7al\"\n            data-width=\"500\"\n            data-show-text=\"true\"\n          >\n            <blockquote\n              cite=\"https://www.facebook.com/metrosolidworks/posts/1637488984162483\"\n              class=\"fb-xfbml-parse-ignore\"\n            >\n              <p>\n                🎉 ฉลอง 30 ปี SOLIDWORKS กับงานใหญ่แห่งปี SOLIDWORKS Innovation\n                Day 2026 . 🌟 LET’S AMAZE TOGETHER 🌟 🔧...\n              </p>\n              Posted by\n              <a href=\"https://www.facebook.com/metrosolidworks\"\n                >Metro SOLIDWORKS</a\n              >\n              on&nbsp;<a\n                href=\"https://www.facebook.com/metrosolidworks/posts/1637488984162483\"\n                >Tuesday, September 2, 2025</a\n              >\n            </blockquote>\n          </div>"
+            }
+          ],
+          "when": "2025-09-02"
+        },
+        {
+          "heading": "SOLIDWORKS Innovation Day 2026: ขอบคุณที่มาร่วมงาน!",
+          "blocks": [
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/msccontrct-innothx.webp",
+                  "size": "s-large-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2025-09-10"
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "msccoop": {
+      "lang": "en",
+      "kicker": "PORTFOLIO / EXPERIENCES",
+      "title": "Graphic Designer Intern (Co-operative education), Metro Systems Corporation Public Company Limited",
+      "subtitle": "Aug 5 - Nov 29, 2024",
+      "countUnit": "",
+      "prefix": "SEC",
+      "sections": [
+        {
+          "heading": "OVERVIEW",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Worked as a graphic designer in the Design & Engineering Solutions department of the Metro Systems Corporation Public Company Limited (Metro DES). In addition to design work, I was responsible for shooting photos and videos when the company held events."
+            },
+            {
+              "type": "text",
+              "text": "In the 4 months of co-op, I got to work with the marketing team of the Metro DES department, which is a small team of 8 people, including me. The work that I did was mostly designing posters or product advertisements for the company to post on their social media and website. I also got to design some of the physical products, such as the interaction wall, booth sign, and prize signs."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-main.webp",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "3DEXPERIENCE WORKS INNOVATION DAY 2025",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "This led to my main project during the co-op: the visual design for the **3DEXPERIENCE Works Innovation Day 2025** event. This event is held by the company to showcase the new version of its main product, SolidWorks—a software that helps engineers design and test their products before manufacturing them."
+            },
+            {
+              "type": "text",
+              "text": "The event was held on October 4, 2024, at the Novotel Suvarnabhumi Airport Hotel, Bangkok, with more than 300 guests attending. I was responsible for designing various posters and signs for the event in both online and offline formats, such as the lucky draw prizes, the Model Mania Battle logo, and the special promotion sheet."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-2.webp",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-1.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/metro-coop-3.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "LEARNINGS & MEMORIES",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Throughout the co-op, I learned a lot about how to work in a real-world environment, such as how to communicate with the team, how to manage time and deadlines, and how to handle feedback. I also got to use my graphic design skills to create various designs for the company, which helped me improve my skills significantly, especially in using Adobe Illustrator professionally."
+            },
+            {
+              "type": "text",
+              "text": "This will always be a special memory in my life, and I appreciate the opportunity that I got from Metro Systems Corporation and the Design & Engineering Solutions department. You can read the co-op report that I wrote [here](https://812003.xyz/cooppaper)."
+            },
+            {
+              "type": "text",
+              "text": "For P' Kwang, P' Note, P' Nam, and everyone else in the Metro DES team, I love you all so much. Thank you for being so kind and teaching me so many things. I'll remember all of you in my heart <3."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-4.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/metro-coop-5.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-6.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/metro-coop-7.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/metro-coop-9.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-8.webp",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "msccoop_th": {
+      "lang": "th",
+      "kicker": "พอร์ตโฟลิโอ / ประสบการณ์",
+      "title": "Graphic Designer Intern (นักศึกษาสหกิจศึกษา) ที่ บริษัท เมโทรซิสเต็มส์คอร์ปอเรชั่น จำกัด (มหาชน)",
+      "subtitle": "5 ส.ค. - 29 พ.ย. 2024",
+      "countUnit": "",
+      "prefix": "SEC",
+      "sections": [
+        {
+          "heading": "ภาพรวม",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "ทำงานเป็น Graphic Designer ในแผนก Design & Engineering Solutions ของบริษัท เมโทรซิสเต็มส์คอร์ปอเรชั่น จำกัด (มหาชน) (Metro DES) อีกทั้งยังรับผิดชอบการถ่ายภาพและวิดีโอเมื่อบริษัทจัดงานหรือออกบูธต่าง ๆ"
+            },
+            {
+              "type": "text",
+              "text": "ในตลอดระยะเวลา 4 เดือนช่วงการฝึกงานสหกิจศึกษา ผมได้ทำงานในฝ่ายการตลาดของ Metro DES ซึ่งเป็นทีมขนาดเล็กจำนวน 8 คนรวมผมแล้ว โดยผมจะรับผิดชอบในงานของการออกแบบโปสเตอร์ข่าวสารและโฆษณาสำหรับให้ทางบริษัทเผยแพร่ผ่านทางช่องทางออนไลน์ต่าง ๆ ทั้งเว็บไซต์และโซเชียลมีเดีย นอกจากนี้ผมยังได้ออกแบบสิ่งที่เป็นของจับต้องได้อย่างเช่น interaction wall, ป้ายบูธ, หรือป้ายรับรางวัลภายในงาน"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-main.webp",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "INNOVATION DAY 2025",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "ซึ่งนำมาสู่โปรเจกต์หลักที่ผมทำในระหว่างการฝึกสหกิจศึกษา นั่นก็คือการออกแบบสื่อและชิ้นงานภายในงาน **3DEXPERIENCE Works Innovation Day 2025** ซึ่งเป็นงานสัมมนาสำหรับเปิดตัวเวอร์ชันใหม่ของผลิตภัณฑ์หลักของแผนกอย่าง SolidWorks ซึ่งเป็นซอฟต์แวร์ที่ใช้ในการออกแบบและทดสอบชิ้นงานทางวิศวกรรมก่อนการผลิตจริง"
+            },
+            {
+              "type": "text",
+              "text": "งานถูกจัดขึ้นในวันที่ 4 ตุลาคม 2024 ที่โรงแรมโนโวเทล สุวรรณภูมิ แอร์พอร์ต และมีแขกเข้าร่วมงานมากกว่า 300 คน ซึ่งผมได้รับผิดชอบในการออกแบบโปสเตอร์และป้ายมากมายสำหรับใช้ภายในงาน ทั้งรูปแบบออนไลน์และออฟไลน์ เช่น รายการของรางวัลในกิจกรรม lucky draw, โลโก้การแข่งขัน Model Mania Battle, และรายการ special promotion"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-2.webp",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-1.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/metro-coop-3.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "การเรียนรู้และความทรงจำ",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "ตลอดการฝึกสหกิจศึกษานี้ ผมได้เรียนรู้เป็นอย่างมากในเรื่องของการทำงานในสภาพแวดล้อมจริง เช่น การสื่อสารภายในและนอกทีม การบริหารจัดการเวลาในการทำงาน และการรับฟังความคิดเห็นหรือข้อเสนอแนะเพื่อนำมาปรับใช้ ผมยังได้นำความรู้ด้านการออกแบบกราฟิกที่ได้เรียนรู้มาใช้งานจริงกับทางบริษัท ซึ่งทำให้ผมได้พัฒนามันให้ดียิ่งขึ้นไปอีกด้วย โดยเฉพาะการใช้งาน Adobe Illustrator แบบจริง ๆ จัง ๆ เป็นครั้งแรกในชีวิต"
+            },
+            {
+              "type": "text",
+              "text": "นี่จะเป็นความทรงจำและประสบการณ์พิเศษที่ผมจะเก็บไว้เป็นอย่างดีอย่างแน่นอน และผมดีใจเป็นอย่างยิ่งสำหรับโอกาสในครั้งนี้จากบริษัท เมโทรซิสเต็มส์คอร์ปอเรชั่น จำกัด (มหาชน) และแผนก Design & Engineering Solutions ครับ โดยทุกท่านสามารถอ่านเอกสารรายงานการฝึกสหกิจศึกษาของผมได้ [ที่นี่](https://812003.xyz/cooppaper)"
+            },
+            {
+              "type": "text",
+              "text": "ถึงพี่กวาง พี่โน้ต พี่น้ำ และพี่ ๆ ทุกคนในทีม Metro DES ผมรักพี่ ๆ ทุกคนมากๆ เลยนะครับ ขอบคุณที่ใจดี ใจเย็น และคอยสอนอะไรหลายอย่างให้กับผม จนทำให้นักศึกษาฝึกงานคนนี้ได้เติบโตขึ้นเยอะเลย จะจดจำพี่ ๆ ทุกคนไว้ในใจเสมอครับ <3"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-4.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/metro-coop-5.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-6.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/metro-coop-7.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/metro-coop-9.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/metro-coop-8.webp",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "scsmd": {
+      "lang": "en",
+      "kicker": "PORTFOLIO / EXPERIENCES",
+      "title": "Member of The Student Council, Demonstration School of Khon Kaen University (Modindaeng)",
+      "subtitle": "May 2017 - Feb 2021",
+      "countUnit": "",
+      "prefix": "SEC",
+      "sections": [
+        {
+          "heading": "OVERVIEW",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Details coming soon."
+            }
+          ]
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "scsmd_th": {
+      "lang": "th",
+      "kicker": "พอร์ตโฟลิโอ / ประสบการณ์",
+      "title": "สมาชิกสภานักเรียน โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)",
+      "subtitle": "พ.ค. 2017 - ก.พ. 2021",
+      "countUnit": "",
+      "prefix": "SEC",
+      "sections": [
+        {
+          "heading": "ภาพรวม",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "รายละเอียดจะมาเร็ว ๆ นี้"
+            }
+          ]
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "sss": {
+      "lang": "en",
+      "kicker": "PORTFOLIO / EXPERIENCES",
+      "title": "SMD Science Show Visual Designer and Coach, Demonstration School of Khon Kaen University (Modindaeng)",
+      "subtitle": "May 2019 - now",
+      "countUnit": "",
+      "prefix": "SEC",
+      "sections": [
+        {
+          "heading": "OVERVIEW",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Details coming soon."
+            }
+          ]
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "sss_th": {
+      "lang": "th",
+      "kicker": "พอร์ตโฟลิโอ / ประสบการณ์",
+      "title": "นักออกแบบสื่อและผู้ช่วยฝึกซ้อมการแสดงของ SMD Science Show ที่โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)",
+      "subtitle": "พ.ค. 2019 - ปัจจุบัน",
+      "countUnit": "",
+      "prefix": "SEC",
+      "sections": [
+        {
+          "heading": "ภาพรวม",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "รายละเอียดจะมาเร็ว ๆ นี้"
+            }
+          ]
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "universityprojects": {
+      "lang": "en",
+      "kicker": "PORTFOLIO / PREVIOUS WORKS",
+      "title": "University Projects",
+      "subtitle": "September 10, 2022 - May 15, 2024",
+      "countUnit": "projects",
+      "prefix": "PRJ",
+      "sections": [
+        {
+          "heading": "The Beauty of Mortality: Embalming Artistry",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "A documentary that is the final project for the Documentary Film and Video class. I was the co-director, co-videographer, co-coordinator, video editor, and co-translator. The topic came from Front Row Group member Pinnudda Thiyathat, who remembered the embalming artist who did the make-up for her grandfather after he passed away."
+            },
+            {
+              "type": "text",
+              "text": "Preparing it meant contacting many organizations in the Esan region, including the embalming artist (Ms. Sarinya Utaisa), Srinagarind Hospital, and KKU Academy, all within two and a half weeks. It was a very special occasion to film in a big hospital and watch an embalming artist work, and it ended up being one of the proudest works of Front Row Group."
+            },
+            {
+              "type": "video",
+              "id": "eaQxdJvAS5E",
+              "title": "The Beauty of Mortality: Embalming Artistry"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_pnoii_1.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_pnoii_2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_pnoii_3.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_pnoii_4.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2024-05-15"
+        },
+        {
+          "heading": "SHEOUT application mockup and brand identity",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Part of the final project for the Advanced Multimedia Production class, where Front Row Group was assigned to make an application that fights the fast fashion crisis in Gen Z. I was the co-designer for both the application and the brand identity. [View the mockup](https://812003.xyz/sheout-mockup)"
+            },
+            {
+              "type": "text",
+              "text": "SHEOUT is a second-hand clothes and accessories platform that reduces waste by giving items a second or third life. The logo is one of my proudest works: the word OUT with a cross-out line symbolizes that no clothes or accessories are left out to become waste."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_sheout1.webp",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_sheout2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_sheout3.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2024-04-11"
+        },
+        {
+          "heading": "Through the Lens of Ingthicha",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "An assignment in the Documentary Film and Video class showing two sides of Ingthicha Phanthurak (Ing), president of the KKUIC Student Union: her role as president, and who she is with her friends. I was the director, cameraman, and video editor."
+            },
+            {
+              "type": "text",
+              "text": "We show the atmosphere of a Student Union meeting, where it often heats up and Ing has to stay calm and in control, then contrast it with her hanging out with friends."
+            },
+            {
+              "type": "video",
+              "id": "qdMh6LCCM6Q",
+              "title": "Through the Lens of Ingthicha"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_ttloi1.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_ttloi2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2024-03-02"
+        },
+        {
+          "heading": "Donut",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The final project for the Motion Graphics and Animation class: a short animation of one product made in Blender. Donut is one of the first lessons everyone learning Blender goes through, so I combined techniques from my summer break with the lectures to make my donut move and feel lively."
+            },
+            {
+              "type": "video",
+              "id": "2ji0bi2CCng",
+              "title": "Donut"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_donut1.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_donut2.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-12-24"
+        },
+        {
+          "heading": "3D Room",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "An assignment of the Motion Graphics and Animation class. As a Swiftie, I based the room on my real bedroom, with a black desk and a bed with a black sheet, then added more Taylor Swift elements such as posters and book colors that match her album colors."
+            },
+            {
+              "type": "text",
+              "text": "My real bookshelf is only 3 shelves tall and I struggle to fit everything, so in Blender I made it 4 shelves tall, which is a lot easier than extending it in real life."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_3droom1.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_3droom2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-11-29"
+        },
+        {
+          "heading": "The Solar System",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The midterm project of the Motion Graphics and Animation class. The idea came from a lesson on parenting in Adobe After Effects, where a small spaceship goes around a mothership. Combined with my old interest in astrology, I made a short video giving brief information about the sun and each planet in our solar system."
+            },
+            {
+              "type": "video",
+              "id": "X1Q9YodMlnQ",
+              "title": "The Solar System"
+            }
+          ],
+          "when": "2023-10-18"
+        },
+        {
+          "heading": "Frozen Server 2's Hanyang Palace Infographic",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "An assignment for the Persuasion and Argumentation class, where everyone made an infographic about anything. I chose a history-rich attraction in my Minecraft world: Hanyang Palace. It tells its history and the notable sites inside, and can be used as a guideline for visiting."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_hanyang.webp",
+                  "size": "s-xlarge",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-10-17"
+        },
+        {
+          "heading": "The Mouth",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The short film my friends and I made for the Hug Kor Chiang Khan Short Film Camp. I was the co-director, co-cameraman, video editor, and co-visual effects."
+            },
+            {
+              "type": "text",
+              "text": "It is heavily influenced by the ghost culture of Thailand, so before filming we prayed to the local holy tree and apologized in advance, since our storyline involves kicking a tree."
+            },
+            {
+              "type": "video",
+              "id": "_aIYBzz7DbM",
+              "title": "KKUIC - FRG: The Mouth"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_hkck1.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_hkck2.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-08-13"
+        },
+        {
+          "heading": "Scrap Book: Varee Valley",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The final project for the Photography for Communication Arts class, themed around architecture and the history behind it. We chose Varee Valley, a cafe and restaurant near Ubonratana Dam, renovated in a modern Esan style. Each of us was responsible for a photographer position."
+            },
+            {
+              "type": "text",
+              "text": "The final product is the scrapbook below, capturing both the beauty of the building and the meaning behind its design. It is one of the most enjoyable projects of my university life."
+            },
+            {
+              "type": "html",
+              "html": "<div class=\"box media\">\n            <iframe class=\"flip\" src=\"https://heyzine.com/flip-book/381af0ee56.html\" title=\"Flipbook\" loading=\"lazy\" allowfullscreen scrolling=\"no\"></iframe>\n          </div>"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_vv1.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_vv2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_vv3.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-03-25"
+        },
+        {
+          "heading": "Analysis: Yaeng Scene (Podcast)",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The final project for Ethics in Communications: a podcast analyzing the program \"Yaeng Scene\" and its ethical issues. I analyzed the program and wrote the script for the speaker."
+            },
+            {
+              "type": "video",
+              "id": "NjmirB2MBvU",
+              "title": "Analysis: Yaeng Scene (Podcast)"
+            }
+          ],
+          "when": "2023-03-22"
+        },
+        {
+          "heading": "History and Issues of Human Communication",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The final documentary of the Crisis in Communication class, telling the history of human communication and the issues with each method. We planned a serious style but the funny style, inspired by Chuck on Earth, suited us better."
+            },
+            {
+              "type": "text",
+              "text": "It looks full of facts but is actually full of fake information. It was very fun to write the script, direct, and edit."
+            },
+            {
+              "type": "video",
+              "id": "IbiI_rHc-Po",
+              "title": "History and Issues of Human Communication"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_cic1.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_cic2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_cic3.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-03-14"
+        },
+        {
+          "heading": "News Interview",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "A news reporting role play for the Magazine and Newspaper Journalism class. We interviewed people at KKU about bullying, their experiences, and how they handled it. I was the cameraman and video editor."
+            },
+            {
+              "type": "video",
+              "id": "ITKaCUKvxpM",
+              "title": "News Interview"
+            }
+          ],
+          "when": "2023-02-11"
+        },
+        {
+          "heading": "Frozen Server 2 Federal Government's brand identity",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The midterm project for the Professional Image Management class, where each student designed a brand identity for something they like. I chose the government of my Minecraft world, building on the Flag and Symbol Act of Frozen Server 2, giving a clearer guideline that will be incorporated into the act."
+            },
+            {
+              "type": "text",
+              "text": "It was my first brand identity design and I enjoyed it, especially telling the class the secret behind each element. It was also the first time my Minecraft world got the recognition it deserves."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_fs2.webp",
+                  "size": "s-xlarge",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-01-28"
+        },
+        {
+          "heading": "The New KKUIC Building",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The final project for the Multimedia Production class: a review of the new KKUIC building for new students, with a style influenced by the YouTuber Boontharit. I was responsible for directing, script writing, cameraman, light and location setting, and video editing."
+            },
+            {
+              "type": "video",
+              "id": "e0GINiMMm00",
+              "title": "The New KKUIC Building"
+            }
+          ],
+          "when": "2022-10-18"
+        },
+        {
+          "heading": "News Reporting",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The final project for the Radio Journalism and Broadcasting class, reporting hot news topics: the typhoon flooding and the Little Mermaid casting controversy. I was responsible for script writing, camera control, and video editing."
+            },
+            {
+              "type": "video",
+              "id": "K7UAs08Qj6Y",
+              "title": "News Reporting"
+            }
+          ],
+          "when": "2022-10-14"
+        },
+        {
+          "heading": "The Roommate",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The final project for the Narrative Films class, inspired by [p0ndja](https://me.pondja.com)'s project of the same name. It is about a person living alone who gets a roommate she gets along with, until she finds out the roommate never existed. I was responsible for directing, script writing, camera control, light and location setting, and video editing."
+            },
+            {
+              "type": "video",
+              "id": "8KOGgEOR0DA",
+              "title": "The Roommate"
+            }
+          ],
+          "when": "2022-10-03"
+        },
+        {
+          "heading": "The Murderer",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "An assignment of the Narrative Films class with the theme love or thriller; we chose thriller. It is a one-scene short film about bullies who get killed by the person they bullied, and the first university project that needed this much technical equipment. I was responsible for directing, script writing, camera control, and video editing."
+            },
+            {
+              "type": "video",
+              "id": "V7OHYRAvudk",
+              "title": "The Murderer"
+            }
+          ],
+          "when": "2022-09-10"
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    },
+    "universityprojects_th": {
+      "lang": "th",
+      "kicker": "พอร์ตโฟลิโอ / ผลงาน",
+      "title": "โปรเจกต์ในมหาวิทยาลัย",
+      "subtitle": "10 กันยายน 2022 - 15 พฤษภาคม 2024",
+      "countUnit": "โปรเจกต์",
+      "prefix": "PRJ",
+      "sections": [
+        {
+          "heading": "สารคดีทำความรู้จักอาชีพช่างแต่งหน้าศพ",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "สารคดีนี้เป็นงานไฟนอลโปรเจกต์ของรายวิชา Documentary Film and Video โดยผมรับหน้าที่กำกับร่วม, คุมกล้องร่วม, ประสานงานร่วม, ตัดต่อ, และแปลบทร่วม"
+            },
+            {
+              "type": "text",
+              "text": "ในชิ้นงานไฟนอลนี้อาจารย์ได้ให้อิสระแก่นักศึกษาในการเลือกหัวข้อได้ด้วยตัวเอง แต่ต้องอยู่ภายใต้คำแนะนำจากทางอาจารย์ ในระหว่างการคิดหัวข้อที่จะทำนั้น หนึ่งในสมาชิก Front Row Group อย่างนางสาวปิ่นนัดดา ไทยทัต ได้เจอรูปของตาของเธอที่เสียชีวิตไปเมื่อสองปีก่อน และเธอจำได้ว่าตอนนั้นมีช่างแต่งหน้าศพมาทำการแจ่งหน้าให้เธอเป็นจิตอาสาด้วย เมื่อปรึกษากับอาจารย์แล้วอาจารย์ให้ความสนใจ นี่จึงได้กลายมาเป็นหัวข้อของสารคดีของเราในชิ้นงานไฟนอลนี้"
+            },
+            {
+              "type": "video",
+              "id": "eaQxdJvAS5E",
+              "query": "si=RcL5NH-chSjdaY0P",
+              "title": "YouTube video player"
+            },
+            {
+              "type": "text",
+              "text": "ในการเตรียมการก่อนถ่ายทำสารคดีชิ้นนี้ เราต้องได้ติดต่อประสานงานในการขออนุญาตหน่วยงานต่าง ๆ มากมายในภาคตะวันออกเฉียงเหนือ ซึ่งได้แก่ช่างแต่งหน้าศพ (นางสาวศริญญา อุทัยสา) โรงพยาบาลศรีนครินทร์ และ KKU Academy ซึ่งเป็นกระบวนการที่ต้องทำงานหนักพอสมควรเนื่องจากระยะเวลาในการทำงานไฟนอลชิ้นนี้อยู่ที่สองอาทิตย์ครึ่ง แต่สุดท้ายแล้วพวกเราก็ทำได้สำเร็จ (เย้) และพวกเราก็ได้เรียนรู้เป็นอย่างมากทั้งในเรื่องการติดต่อประสานงานและความสำคัญของอาชีพช่างแต่งหน้าศพ"
+            },
+            {
+              "type": "text",
+              "text": "นี่ถือเป็นโอกาสที่พิเศษมากเลยที่พวกเราได้มีโอกาสในการถ่ายทำในโรงพยาบาลขนาดใหญ่อย่างโรงพยาบาลศรีนครินทร์ และได้มีช่างแต่งหน้าศพมาทำการแต่งหน้าศพจริง ๆ ให้พวกเราเป็นวิทยาทาน ซึ่งน่าจะเป็นโอกาสเพียงครั้งเดียวในชีวิตของพวกเราเลย พวกเราตื่นเต้นและสนุกมากในการทำสารคดีชิ้นนี้ และพวกเรากล้าพูดเลยว่านี่ถือเป็นงานที่ภาคภูมิใจมากที่สุดของพวกเราชาว Front Row Group"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_pnoii_1.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_pnoii_2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_pnoii_3.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_pnoii_4.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2024-05-15"
+        },
+        {
+          "heading": "แบบร่างแอปพลิเคชันและภาพลักษณ์แบรนด์ของ SHEOUT",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "งานนี้เป็นส่วนหนึ่งของไฟนอลโปรเจกต์ของวิชา Advanced Mutimedia Production ที่พวกเรา Front Row Group ได้รับมอบหมายให้ออกแบบแอปพลิเคชันในการสู้กับปัญหา fast fashion ของ Gen Z โดยในโปรเจกต์นี้ผมรับหน้าที่ออกแบบร่วมในส่วนของทั้งแอปพลิเคชันและภาพลักษณ์ของแบรนด์"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_sheout1.webp",
+                  "size": "s-large",
+                  "alt": ""
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "ในฐานะ Gen Z พวกเรารู้ว่าปัญหาหนึ่งของ fast fashion คือการที่มันแทบจะเป็นไปไม่ได้เลยที่ Gen Z จะหยุดซื้อเสื้อผ้าหรือเครื่องประดับใหม่ ๆ ดังนั้น เพื่อป้องกันไม่ให้เสื้อหน้าและเครื่องประดับเก่า ๆ กลายเป็นขยะแก่โลกของเรา พวกเราจึงคิดค้น SHEOUT ขึ้นมา โดย SHEOUT เป็นช่องทางในการซื้อขายสินค้าแฟชันมือสองที่มุ่งเน้นเพื่อการลดขยะจากเสื้อผ้าและเครื่องประดับที่ไม่ต้องการแล้วของ Gen Z และกลุ่มอายุอื่น ๆ เพื่อมอบชีวิตใหม่แก่เสื้อผ้าและเครื่องประดับเหล่านั้นและช่วยโลกของเราไปด้วยกัน"
+            },
+            {
+              "type": "text",
+              "text": "การออกแบบแอปพลิเคชันและภาพลักษณ์แบรนด์ของ SHEOUT นั้นมีการคำนึงถึงความโมเดิร์นและการใช้งานเป็นหลัก ซึ่งเป็นสิ่งที่ Gen Z ต้องการ โดยส่วนตัวผมชอบการออกแบบโลโก้ของผมมาก โดยเฉพาะในส่วนของความหมายที่ว่า คำว่า OUT ที่มีการขีดฆ่าออก หมายความว่าขะไม่มีเสื้อผ้าหรือเครื่องประดับใดถูกทอดทิ้ง (left out) และกลายไปเป็นขยะแน่นอน ผมว่าความคิดนี้ของผมมันสุดยอดดีครับ"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_sheout2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_sheout3.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "headingLink": "https://812003.xyz/sheout-mockup",
+          "when": "2024-04-11"
+        },
+        {
+          "heading": "ผ่านมุมมองของอิงค์ธิฌาศ์",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "โปรเจกต์นี้เป็นงานในวิชา Documentary Film and Video ที่กลุ่มเราต้องการจะให้ผู้คนเข้าใจและรู้จักอิงค์ธิฌาศ์ พันธุรักษ์ (อุ๊งอุิ๊ง) นายกสโมสรนักศึกษาของวิทยาลัยนานาชาติ มหาวิทยาลัยขอนแก่น ผ่านการนำเสนอด้านที่เธอต้องเป็นผู้นำในการทำงานของสโมฯ และด้านที่เธอใช้ชีวิตและเวลาส่วนตัวกับเพื่อน ๆ ของเธอ ที่เธอสามารถเป็นตัวตนในแบบที่เธอเป็นได้โดยไม่ต้องกังวลใด ๆ สำหรับงานนี้ ผมรับผิดชอบในด้านการกำกับ คุมกล้อง และตัดต่อวิดีโอ"
+            },
+            {
+              "type": "video",
+              "id": "qdMh6LCCM6Q",
+              "query": "si=2ComfqDWuiQUbm1B",
+              "title": "YouTube video player"
+            },
+            {
+              "type": "text",
+              "text": "ในช่วงของการวางแผนว่าพวกเราจะถ่ายอะไรกันบ้างนั้น เนื่องในวันนั้นมีการประชุมของสโมฯ พอดี จึงเป็นโอกาสอันดีที่จะเลือกนำบรรยากาศระหว่างการประชุมมาใส่ในสาคดีนี้ด้วย เพราะจากคำบอกเล่าของอิงค์ธิฌาศ์เอง เธอบอกว่าบรรยากาศมักจะมีการโต้เถียงอยู่บ่อยครั้ง และเธอจะต้องเป็นคนที่สงบนิ่งและควบคุมการประชุมให้ดำเนินไปอย่างไม่สะดุด ในส่วนที่เหลือนั้นเราเหลือที่จะถ่ายในส่วนเวลาที่อิงค์ธิฌาศ์ออกไปใช้เวลาพักผ่อนหลังเลิกเรียนกับพวกเรา"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_ttloi1.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_ttloi2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2024-03-02"
+        },
+        {
+          "heading": "โดนัท",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "งานนี้คือโปรเจกต์ของวิชา Motion Graphics and Animation โดยโจทย์ของงานคือการทำอนิเมชั่นผลิตภัณฑ์อะไรก็ได้สั้น ๆ โดยผมได้นำความตลอดรายวิชาและจากการศึกษาเพิ่มเติมของผมเข้าด้วยกันในการสร้างสรรค์งานชิ้นนี้ในโปรแกรม Blender"
+            },
+            {
+              "type": "video",
+              "id": "2ji0bi2CCng",
+              "query": "si=vLQNGRB84zte_4jF",
+              "title": "YouTube video player"
+            },
+            {
+              "type": "text",
+              "text": "โดนัทเป็นอะไรที่คนที่สนใจที่จะเรียนการใช้งาน Blender แทบทุกคนต้องเคยได้ทำ ซึ่งผมเองก็เช่นกัน เนื่องจากมันช่วยแนะนำเราในการใช้งานโปรแกรมเบื้องต้นในแทบทุกเครื่องมือ โดยผมที่ได้เรียนรู้เรื่องโปรแกรม Blender นี้ด้วยตัวเองในช่วงปิดเทอมซัมเมอร์ก็ได้นำความรู้ที่ได้จากการเรียนดังกล่าวไปรวมเข้ากับการสอนของอาจารย์ จนได้ออกมาเป็นโดนัทที่ผมทำไว้ในตอนปิดเทอมที่เคลื่อนไหวแบบมีชีวิตชีวาขึ้นมาตามที่อยากให้เป็น"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_donut1.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_donut2.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-12-24"
+        },
+        {
+          "heading": "ห้องสามมิติ",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "ผลงานนี้เป็นงานในรายวิชา Motion Graphics and Animation ด้วยความที่ผมเป็น Swiftie (แฟนคลับของ Taylor Swift) ผลเลยได้ทำห้องที่ถอดแบบมาจากห้องของผม ที่มีโต๊ะสีดำที่ผมใช้วางคอมพิวเตอร์ และเตียงที่มีผ้าปูสีดำ และผมได้เพิ่มความเป็นแฟนคลับ Taylor Swift ลงไป เช่นการที่มีโปสเตอร์แปะที่ผนัง หรือสีของหนังสือในชั้นว่างชั้นบนสุดที่เป็นสีของแต่ละอัลบั้มของ Taylor Swift"
+            },
+            {
+              "type": "text",
+              "text": "ในห้องในชีวิตจริงของผมมันมีชั้นหนังสือที่สูง 3 ชั้นอยู่ด้วย แต่ในงานชิ้นนี้ผมเปลี่ยนสีของมันให้เข้ากับธีมของห้องมากขึ้น และด้วยความที่ชั้นหนังสือของผมมันมีแค่ 3 ชั้น และตอนนี้มันก็เริ่มที่จะเต็มแล้ว ผมเลยได้ขยายความสูงของมันเป็น 4 ชั้น เพราะการขยายชั้นหนังสือใน Blender มันง่ายกว่าการไปซื้อใหม่ในชีวิตจริง จริงไหมครับ?"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_3droom1.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_3droom2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-11-29"
+        },
+        {
+          "heading": "ระบบสุริยะ",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "งานนี้เป็นโปรเจกต์มิดเทอมของวิชา Motion Graphics and Animation โดยผมได้ไอเดียการทำงานชิ้นนี้ขณะอาจารย์กำลังสอนเรื่องการทำ parenting ของโปรแกรม Adobe After Effects ที่เป็นการสอนทำให้ยานอวกาศเล็ก ๆ บินรอบยานแม่ ผมเลยอยากทำอะไรที่มันหมุน ๆ วน ๆ รอบ ๆ กันเหมือนกับที่อาจารย์สอนตอนนั้น ผมรวมความอยากทำนี้เข้ากับสิ่งที่ผมสนใจมาตั้งแต่เมื่อก่อน นั่นคือดาราศาสตร์ ผมเลยเลือกที่จะทำอนิเมชันอธิบายดาวแต่ละดวงในระบบสุริยะของเราแบบคร่าว ๆ ครับ"
+            },
+            {
+              "type": "video",
+              "id": "X1Q9YodMlnQ",
+              "query": "si=_08MY7UzxfMSMPJZ",
+              "title": "YouTube video player"
+            }
+          ],
+          "when": "2023-10-18"
+        },
+        {
+          "heading": "อินโฟกราฟิกของพระราชวังฮันยางแห่ง Frozen Server 2",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "อินโฟกราฟิกนี้เป็นงานของวิชา Persuasion and Argumentation โดยอาจารย์ให้งานเดี่ยวทุกคนในการทำอินโฟกราฟิกที่เกี่ยวกับเรื่องอะไรก็ได้ที่แต่ละคน สนใจ ผมเลยเลือกที่จะทำเกี่ยวกับสถานที่ท่องเที่ยวที่เต็มไปด้วยประวัติศาสตร์ในโลก Minecraft ของผมอย่างพระราชวังฮันยาง โดยในอินโฟกราฟิกนี้จะเล่าถึงประวัติความเป็นมาของพระราชวัง รวมไปถึงสถานที่สำคัญภายใน ที่สามารถให้ผู้ที่สนใจใช้เป็นไกด์นำเที่ยวได้"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_hanyang.webp",
+                  "size": "s-xlarge",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-10-17"
+        },
+        {
+          "heading": "ปากเป็น",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "ตามที่ผมได้กล่าวถึงงานชิ้นนี้ไปในส่วนของประสบการณ์การเข้าค่ายหนังสั้นของผม งานชิ้นนี้เป็นงานที่ผมกับเพื่อน ๆ ได้ทำขึ้นมาในระหว่างการเข้าค่ายหนังสั้นฮักก๋อเชียงคาน โดยสำหรับผมเองนั้น รับหน้าที่ในการเป็นผู้กำกับร่วม คุมกล้องร่วม ตัดต่อ และทำเทคนิคพิเศษร่วม"
+            },
+            {
+              "type": "video",
+              "id": "_aIYBzz7DbM",
+              "query": "si=d1gcC37eGORlZSA9",
+              "title": "YouTube video player"
+            },
+            {
+              "type": "text",
+              "text": "หนังสั้นเรื่องนี้ที่พวกเราทำขึ้นมาได้รับแรงบันดาลใจอย่างมากจากความเชื่อท้องถิ่นของไทยในเรื่องของผีและเจ้าที่ และในฐานะที่ผมมีเซนส์ด้านการเห็นผีบ้างในบางเวลา เพื่อความสบายใจในระหว่างการถ่ายทำ พวกเราจึงได้มีการไหว้สิ่งศักดิ์สิทธิ์ท้องถิ่นด้วย เนื่องจากในบทของหนังสั้นนั้นมีการลบหลู่สิ่งศักดิ์สิทธิ์เป็นแกนหลัก เราจึงทำไว้ก่อนเพื่อไปการขอขมาและเพื่อความสบายใจ"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_hkck1.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_hkck2.webp",
+                  "size": "s-medium",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-08-13"
+        },
+        {
+          "heading": "สมุดภาพ: วารี วัลเลย์",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "งานนี้เป็นโปรเจกต์ไฟนอลในวิชา Photography for Communication Arts โดยโจทย์คือสมุดภาพที่เกี่ยวข้องกับสถาปัตยกรรมของสิ่งก่อสร้าง และเบื้องหลังของการออกแบบ รวมถึงความเป็นมาของสิ่งก่อสร้างนั้น ๆ โดยพวกเราเลือกวารี วัลเลย์ เป็นสถานที่ในการถ่ายงานไฟนอล เนื่องจากมีระยะการเดินทางไม่ไกลจากมหาวิทยาลัยขอนแก่นและมีดีไซน์ที่น่าสนใจ และในงานนี้ สมาชิกในกลุ่มทุกคนก็มีส่วนร่วมในรูปภาพสวย ๆ ทั้งหมดร่วมกันด้วย"
+            },
+            {
+              "type": "html",
+              "html": "<div class=\"box media\">\n            <iframe class=\"flip\" src=\"https://heyzine.com/flip-book/381af0ee56.html\" title=\"Flipbook\" loading=\"lazy\" allowfullscreen scrolling=\"no\"></iframe>\n          </div>"
+            },
+            {
+              "type": "text",
+              "text": "โดยในสมุดภาพที่เป็นผลงานของโปรเจกต์นี้นั้นจะรวบรวมรูปภาพที่แสดงถึงองค์ประกอบทางสถาปัตยกรรม และความหมายแฝงในการออกแบบเหล่านั้น ซึ่งเมื่อรวมเข้ากับเทคนิคการถ่ายรูปที่ได้เรียนมาตลอดทั้งเทอม ทำให้ได้เป็นผลงานที่สวยงาม และด้วยการถ่ายภาพเป็นหนึ่งในสิ่งที่ผมชอบ ก็เลยสนุกในการทำมาก ๆ งานหนึ่งในชีวิตมหาวิทยาลัยเลยครับ"
+            },
+            {
+              "type": "text",
+              "text": "วารี วัลเลย์ เป็นคาเฟ่และร้านอาหารที่อยู่ใกล้ ๆ กับเขื่อนอุบลรัตน์ ริมฝั่งของแม่น้ำพอง โดยที่ร้านยังมีโซนของห้องประชุมและสัมมนาที่สามารถใช้จัดงานได้ รวมไปถึงยังมีบริเวณของโรงแรมที่สามารถเข้าพักได้ แต่จุดเด่นหลักของวารี วัลเลย์ เลยก็คือส่วนอาคารที่เป็นคาเฟ่และร้านอาหาร ที่พึ่งถูกรีโนเวตใหม่ไปไม่กี่ปีก่อนให้กลายเป็นสไตล์โมเดิร์นผสมวัฒนธรรมอีสาน ซึ่งมีความแปลกใหม่ น่าสนใจมาก และเตะตามาก ทำให้เราเลือกอาคารแห่งนี้เป็นสถานที่ในการถ่ายงานไฟนอลในวิชานี้"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_vv1.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_vv2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_vv3.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-03-25"
+        },
+        {
+          "heading": "พอดแคสต์วิเคราะห์รายการแย่งซีน",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "งานนี้เป็นโปรเจกต์ไฟนอลในวิชา Ethics in Communications โดยพวกเราเลือกที่จะทำพอดแคสต์วิเคราะห์รายการ \"แย่งซีน\" ในเรื่องของสิ่งที่เหมาะและไม่เหมาะสมในด้านจริยธรรมของรายการ สำหรับงานนี้ ผมรับหน้าที่เป็นผู้วิเคราะห์รายการและเขียนบทให้ผู้ดำเนินรายการในพอดแคสต์"
+            },
+            {
+              "type": "video",
+              "id": "NjmirB2MBvU",
+              "query": "si=xVWFz5ODZevWPf1b",
+              "title": "YouTube video player"
+            }
+          ],
+          "when": "2023-03-22"
+        },
+        {
+          "heading": "ประวัติศาสตร์และปัญหาในการสื่อสารของมนุษย์",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "สารคดีนี้เป็นงานไฟนอลของวิชา Crisis in Communication ที่เล่าถึงประวัติศาสตร์ในการสื่อสารของมนุษย์ในแต่ละยุคสมัยในประวัติศาสตร์ และปัญหาของแต่ละวิธีการสื่อสารนั้น ๆ ซึ่งในตอนแรกจริง ๆ แล้วพวกเราอยากจะทำสารคดีแบบจริงจัง แต่พอทำ ๆ ไปแล้วพวกเราคิดกันว่าถ้าทำแบบติดตลกมันอาจจะแปลกใหม่และเข้ากับพวกเรากว่า (55555) ซึ่งหัวใจหลักของการนำมาเป็นแบบอย่างเลยก็คือสารคดี Chuck on Earth"
+            },
+            {
+              "type": "video",
+              "id": "IbiI_rHc-Po",
+              "query": "si=ZkTEWHQm55zVK6RE",
+              "title": "YouTube video player"
+            },
+            {
+              "type": "text",
+              "text": "สารคดีนี้ถ้ามองดูเผิน ๆ อาจจะคิดว่ามันดูมีสาระมาก แต่จริง ๆ แล้วพวกเราเลือกเขียนข้อมูลผิด ๆ และบิดเบือนลงไปมากพอสมควรเลยเพื่อความบันเทิง (แต่ก็ไม่ทั้งหมดนะครับ 555) เช่นอันนึงที่ผมชอบมากที่ว่า \"ชาวอียิปต์โบราณวาดอักษรไฮโรกลิฟิกไว้ตามผนังและเพดานของสุสานก็เพื่อให้คนตายอ่านเล่นบันเทิง ๆ\" ซึ่งในตอนที่ผมทำหน้าที่ในการเขียนบทสารคดีนี้ก็สนุกและบันเทิงมาก ๆ รวมไปถึงหน้าที่อื่น ๆ ที่ผมทำอย่างการกำกับร่วม เป็นตัวละครเสริม คุมกล้องร่วม ตัดต่อ และทำเทคนิคพิเศษร่วม"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_cic1.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_cic2.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                },
+                {
+                  "src": "img/elements/me/pw_cic3.webp",
+                  "size": "s-medium-sq",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-03-14"
+        },
+        {
+          "heading": "สัมภาษณ์และรายงานข่าว",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "การรายงานข่าวนี้เป็นการสมมุติบทบาทในวิชา Magazine and Newspaper Journalism โดยอาจารย์ให้โจทย์มาเป็นการที่เราจะต้องสัมภาษณ์ผู้คนในเรื่องที่พวกเราสนใจ ซึ่งเราเลือกหัวข้อเป็นเรื่องเกี่ยวกับการบูลี่ในสังคม และสัมภาษณ์นักศึกษาในมหาวิทยาลัยขอนแก่นเกี่ยวกับประสบการณ์และวิธีการรับมือของพวกเขา โดยในงานชิ้นนี้ผมรับหน้าทีในการคุมกล้องและตัดต่อ"
+            },
+            {
+              "type": "video",
+              "id": "ITKaCUKvxpM",
+              "query": "si=oBeS9fOfptcbGoB_",
+              "title": "YouTube video player"
+            }
+          ],
+          "when": "2023-02-11"
+        },
+        {
+          "heading": "ภาพลักษณ์องค์กรของรัฐบาลกลางแห่ง Frozen Server 2",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "เป็นงานมิดเทอมในวิชา Professional Image Management ที่อาจารย์ให้ให้ออกแบบภาพลักษณ์ของแบรนด์หรือองค์กรที่มีอยู่จริงหรือสมมุติก็ได้ ผมเลยเลือกที่จะทำภาพลักษณ์แบรนด์ของรัฐบาลกลางของโลก Minecraft ของผม เนื่องจากผมมีการวางรากฐานในส่วนนี้แล้วในบางส่วนในรูปของรัฐบัญญัติว่าด้วยธงและตราสัญลักษณ์แห่ง Frozen Server 2 และงานชิ้นนี้ก็ได้นำกฎหมายนั้นออกมาทำเป็นภาพ ให้คนสามารถเข้าใจได้ง่ายขึ้น และผมยังได้เสริมบางส่วนนอกเหนือจากนั้นลงไปด้วย ซึ่งในภายหลังส่วนที่ผมทำเสริมเข้าไปก็ถูกนำไปบรรจุลงในกฎหมายฉบับแก้ไขด้วย"
+            },
+            {
+              "type": "text",
+              "text": "ชิ้นงานนี้เป็นครั้งแรก ๆ เลยที่ผมได้ทำอะไรเกี่ยวกับการสร้างและออกแบบภาพลักษณ์แบรนด์ ซึ่งผมยอมรับว่าสนุกสนานกับมันมากในแบบที่ไม่คาดมาก่อน และการได้เล่าเหตุผลเบื้องหลังของการออกแบบในแต่ละชิ้นส่วนของผลงานก็เป็นสิ่งที่ผมรู้สึกชอบมาก มันเหมือนกับผมได้เล่าและพูดในสิ่งที่ชอบและคิดมาอย่างพิถีพิถัน เหมือนว่าตาของผมจะเป็นประกายในขณะนั้นเลยครับ แต่สิ่งที่สำคัญคือการได้พูดเล่าถึงโลก Minecraft ของผม และให้มันได้รับการมองเห็ยที่มันควรได้รับในประวัติศาสตร์หลายปีของมันที่ผมลงแรงไปกับมัน"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "img/elements/me/pw_fs2.webp",
+                  "size": "s-xlarge",
+                  "alt": ""
+                }
+              ]
+            }
+          ],
+          "when": "2023-01-28"
+        },
+        {
+          "heading": "รีวิวอาคารใหม่ของ KKUIC",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "งานนี้เป็นโปรเจกต์ไฟนอลในวิชา Multimedia Production โดยโจทย์ของงานคือการถ่ายคลิปอะไรก็ได้ที่ได้ใช้ความรู้ตลอดเทอมที่เรียนมาเกี่ยวกับการตัดต่อวิดีโอและการออกแบบกราฟิกclass, กลุ่มของผมเลือกที่จะถ่ายคลิปรีวิวตึกใหม่ของวิทยาลัยนานาชาติ เพื่อเป็นข้อมูลแนะนำให้กับนักศึกษาใหม่เกี่ยวกับคณะ ซึ่งรูปแบบการถ่ายทำและการพูดในคลิปก็ได้รับแรงบันดาลใจอย่างมากจากคลิปของ Boontharit ในโปรเจกต์นี้ผมรับผิดชอบในส่วนของการเป็นผู้กำกับ เขียนบทร่วม คุมกล้อง จัดแสงร่วม จัดสถานที่ร่วม และตัดต่อ"
+            },
+            {
+              "type": "video",
+              "id": "e0GINiMMm00",
+              "query": "si=8STif15U7jlArDxQ",
+              "title": "YouTube video player"
+            }
+          ],
+          "when": "2022-10-18"
+        },
+        {
+          "heading": "รายงานข่าว",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "งานไฟนอลของวิชา Radio Journalism and Broadcasting โดยเป็นงานที่เราต้องรายงานข่าวในประเด็นที่กำลังเป็นกระแสสังคมอยู่ในขณะนั้นโดยใช้ความรู้ ที่เรียนมา โดยพวกเราเลือกในเรื่องของน้ำท่วมจากผลของไต้ฝุ่น และการวิพากษ์วิจารณ์ตัวละครที่จะมาแสดงเรื่อง Little Mermaid เวอร์ชั่นคนแสดง ในงานนี้ ผมรับผิดชอบในส่วนของการคุมกล้องร่วม เขียนบทร่วม และตัดต่อ"
+            },
+            {
+              "type": "video",
+              "id": "K7UAs08Qj6Y",
+              "query": "si=CIbyc28eTN7cB5R9",
+              "title": "YouTube video player"
+            }
+          ],
+          "when": "2022-10-14"
+        },
+        {
+          "heading": "The Roommate",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "ไฟนอลโปรเจกต์ของวิชา Narrative Films โดยเป็นหนังสั้นชื่อว่า \"The Roommate\" ที่ได้แรงบัลดาลใจของเนื้อเรื่องจากโปรเจกต์ของ [p0ndja](https://me.pondja.com) ในชื่อเดียวกัน แต่ว่าเราก็ได้ดัดแปลงบทในหลาย ๆ ส่วนเช่นกัน คงไว้แค่แกนหลักของเรื่อง ที่เกี่ยวกับชีวิตของคนที่อยู่คนเดียว จนวันหนึ่งมีรูมเมตมาอยู่ด้วย และเริ่มสนิทกัน แต่ท้ายที่สุดแล้ว รูมเมตคนนั้นไม่มีอยู่จริงตั้งแต่แรก ในโปรเจกต์นี้ผมรับผิดชอบในส่วนของการเป็นผู้กำกับ เขียนบทร่วม ตัวละครเสริม คุมกล้องร่วม จัดแสงร่วม จัดสถานที่ร่วม และตัดต่อ"
+            },
+            {
+              "type": "video",
+              "id": "8KOGgEOR0DA",
+              "query": "si=uWN4bLI95XNUD8TN",
+              "title": "YouTube video player"
+            }
+          ],
+          "when": "2022-10-03"
+        },
+        {
+          "heading": "The Murderer",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "งานชิ้นนี้เป็นงานในรายวิชา Narrative Films โดยอาจารย์ให้เลือกธีมระหว่างรักและตื่นเต้น โดยพวกเราเลือกธีมตื่นเต้น จนได้มาเป็นหนังสั้นซีนเดียวนี้ ที่เกี่ยวเพื่อนสองคนที่ชอบบูลี่คน ๆ นึง ถูกคนที่บูลี่นั้นเอาคืนโดยการฆาตกรรม งานชิ้นนี้ยังเป็นงานแรกในชีวิตมหาวิทยาลัยด้วยที่พวกเราได้อุปกรณ์ทางเทคนิคในการถ่ายทำขนาดนี้ แต่ก็สนุกดีครับ ผมได้เรียนรู้การใช้อุปกรณ์มากมายจากงานนี้เลย สำหรับงานนี้ผมรับหน้าที่กำกับร่วม เขียนบทร่วม คุมกล้อง และตัดต่อ"
+            },
+            {
+              "type": "video",
+              "id": "V7OHYRAvudk",
+              "query": "si=5J8Q3264ZlhR796r",
+              "title": "YouTube video player"
+            }
+          ],
+          "when": "2022-09-10"
+        }
+      ],
+      "thumbnail": "img/preview/thumb-e-portfolio.webp"
+    }
+  },
+  "specs": {
+    "img/preview/main-thumbnail.webp": {
+      "title": "[kritzy_8]",
+      "left": "it's me, hi!",
+      "right": "not a lot going on at the moment",
+      "footer": "812003.xyz",
+      "theme": "dark"
+    },
+    "img/preview/thumb-e-portfolio.webp": {
+      "title": "[e]-portfolio",
+      "left": "kritzy_8",
+      "right": "",
+      "footer": "812003.xyz",
+      "theme": "dark"
+    },
+    "img/preview/404-thumbnail.webp": {
+      "title": "ㅤ\n[error 404]\npage not found",
+      "left": "err_404",
+      "right": "are you lost?",
+      "footer": "812003.xyz/error/404",
+      "theme": "dark"
+    },
+    "img/preview/thumb-thumbnail.webp": {
+      "title": "ㅤ\n[error 404]\nlove not found",
+      "left": "err_404",
+      "right": "life is sad",
+      "footer": "812003.xyz/pages/love404",
+      "theme": "dark"
+    },
+    "img/preview/403-thumbnail.webp": {
+      "title": "ㅤ\n[error 403]\nforbidden!",
+      "left": "err_403",
+      "right": "what r u trying to do?",
+      "footer": "812003.xyz/error/403",
+      "theme": "dark"
+    },
+    "img/preview/500-thumbnail.webp": {
+      "title": "ㅤ\n[error 500]\ninternal server error",
+      "left": "err_500",
+      "right": "the server tripped over its own feet",
+      "footer": "812003.xyz/error/500",
+      "theme": "dark"
+    },
+    "img/preview/fs2-thumbnail.webp": {
+      "title": "Frozen Server [2]",
+      "left": "fs2",
+      "right": "",
+      "footer": "",
+      "theme": "dark"
+    },
+    "img/preview/lovster-thumbnail.webp": {
+      "title": "[Lovster Harbor]\n(กลับบ้านมาหากุ้ง)",
+      "left": "kz8 (h3)",
+      "right": "mark & will",
+      "footer": "812003.xyz/lovster",
+      "theme": "dark"
+    },
+    "img/preview/mnn-thumbnail.webp": {
+      "title": "[My Next-door Neighbor]\n(ซามอยด์ข้างบ้าน)",
+      "left": "kz8 (h2)",
+      "right": "matthew & tyler",
+      "footer": "812003.xyz/mynextdoorneighbor",
+      "theme": "dark"
+    },
+    "img/preview/ttotwkatfp-thumbnail.webp": {
+      "title": "[the tale] of\nthe wind knight\nand the fire prince",
+      "left": "kz8 (h1)",
+      "right": "baldwin & fintan",
+      "footer": "812003.xyz/ttotwkatfp",
+      "theme": "dark"
+    },
+    "img/preview/uteot-thumbnail.webp": {
+      "title": "[Until the End of Time]\n(จนกว่ากาลเวลาจะดับสูญ)",
+      "left": "kz8 (h4)",
+      "right": "luke & win",
+      "footer": "812003.xyz/untiltheendoftime",
+      "theme": "dark"
+    },
+    "img/preview/thumb-kz8-review.webp": {
+      "title": "kz8([review])",
+      "left": "review things",
+      "right": "music and more",
+      "footer": "812003.xyz/review",
+      "theme": "dark"
+    }
+  },
+  "overrides": {}
+}

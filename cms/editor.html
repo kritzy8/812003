@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Content admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/img/favicon/favicon-96x96.png" />
+    <link rel="icon" type="image/svg+xml" href="/img/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="/img/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="812003" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<style>
+
+  /* "blueprint" design system, see DESIGN.md. Dark is normal; body.light-theme switches (same saved setting as the site). */
+  :root {
+    --bg: #08090a; --panel: #0c0d0f; --line: #24262b; --line-2: #33363d;
+    --dash-img: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' shape-rendering='crispEdges' fill='%2333363d'><rect x='1' y='0' width='6' height='1'/><rect x='1' y='13' width='6' height='1'/><rect x='0' y='1' width='1' height='6'/><rect x='13' y='1' width='1' height='6'/><rect x='0' y='0' width='1' height='1'/><rect x='13' y='0' width='1' height='1'/><rect x='0' y='13' width='1' height='1'/><rect x='13' y='13' width='1' height='1'/></svg>");
+    --dot: #23252a; --txt: #f4f4f5; --muted: #9a9ca3; --faint: #62656d; --accent: #56ccff; --accent-ink: #001018;
+    --hover: rgba(255, 255, 255, 0.035); --pink: #ff2775; --green: #5cc045;
+    --sans: Inter, "Noto Sans Thai", Arial, sans-serif;
+    --mono: "JetBrains Mono", "Noto Sans Thai", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color-scheme: dark;
+  }
+  body.light-theme {
+    --bg: #eeeeea; --panel: #f9f9f7; --line: #cfcfc8; --line-2: #b9b9b1;
+    --dash-img: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' shape-rendering='crispEdges' fill='%23b9b9b1'><rect x='1' y='0' width='6' height='1'/><rect x='1' y='13' width='6' height='1'/><rect x='0' y='1' width='1' height='6'/><rect x='13' y='1' width='1' height='6'/><rect x='0' y='0' width='1' height='1'/><rect x='13' y='0' width='1' height='1'/><rect x='0' y='13' width='1' height='1'/><rect x='13' y='13' width='1' height='1'/></svg>");
+    --dot: #d3d3cb; --txt: #101113; --muted: #55575c; --faint: #8a8c91; --accent: #0699d9; --accent-ink: #ffffff;
+    --hover: rgba(0, 0, 0, 0.035); --pink: #d6125c; --green: #2f8f1c;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  ::selection { color: var(--bg); background: var(--txt); }
+  ::-webkit-scrollbar { width: .5em; height: .5em; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line-2); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+  body { margin: 0; color: var(--txt); font: 15px/1.6 var(--sans); background-color: var(--bg); transition: background-color 300ms; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3, p { margin: 0; font-family: var(--sans); color: inherit; }
+  code { font-family: var(--mono); font-size: .9em; background: var(--hover); border: 1px solid var(--line); padding: 0 5px; }
+  .mono { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .grow { flex: 1; }
+  .hide { display: none !important; }
+
+  /* ---------- page structure: full-width lines, a framed column in the middle ---------- */
+  .band { border-top: 1px solid var(--line); }
+  .band:last-of-type { border-bottom: 1px solid var(--line); }
+  .frame { position: relative; max-width: 1040px; margin: 0 auto; background-color: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .band:last-of-type > .frame::before, .band:last-of-type > .frame::after { content: ""; position: absolute; bottom: -5px; width: 7px; height: 7px; border: 1px solid var(--line-2); background: var(--panel); }
+  .band:last-of-type > .frame::before { left: -4px; } .band:last-of-type > .frame::after { right: -4px; }
+  @media (max-width: 1048px) { .band:last-of-type > .frame::before { left: 0; } .band:last-of-type > .frame::after { right: 0; } }
+  .frame.dotted, .spacer { background-image: radial-gradient(var(--dot) 1px, transparent 1.3px); background-size: 12px 12px; }
+  .spacer .frame { height: 48px; }
+  #page { min-height: calc(100vh - 110px); }
+
+  /* top bar */
+  header.top { position: sticky; top: 0; z-index: 20; background: var(--panel); }
+  header.top .frame { border-bottom: 0; }
+  .wrap { padding: 10px 28px; min-height: 56px; display: flex; gap: 16px; align-items: center; flex-wrap: nowrap; }
+  .nav button { white-space: nowrap; }
+  .brand { font-weight: 600; letter-spacing: -.01em; font-size: 17px; }
+  .brand .mono { color: var(--faint); margin-left: 8px; }
+  .nav { display: flex; gap: 2px; }
+  .nav button { border: 0; padding: 8px 12px; color: var(--muted); background: transparent; }
+  .nav button:hover:not(:disabled) { background: var(--hover); border: 0; }
+  .nav button[aria-current="page"] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+  .preview { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+  .preview a { margin-left: 12px; color: var(--muted); border-bottom: 1px solid var(--line-2); transition: all 200ms; }
+  .preview a:hover { color: var(--accent); border-color: var(--accent); }
+  .preview i { margin-right: 4px; }
+  .pv { position: relative; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+  .pv summary { list-style: none; cursor: pointer; padding: 8px 12px; color: var(--muted); border: 1px solid var(--line-2); display: inline-flex; gap: 6px; align-items: center; transition: all 200ms; user-select: none; }
+  .pv summary::-webkit-details-marker { display: none; }
+  .pv summary:hover, .pv[open] summary { color: var(--accent); border-color: var(--accent); }
+  .pv .caret { font-size: 9px; margin: 0; transition: transform 200ms; }
+  .pv[open] .caret { transform: rotate(180deg); }
+  .pvmenu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 190px; background: var(--panel); border: 1px solid var(--line-2); z-index: 30; display: flex; flex-direction: column; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+  .pvmenu a { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 10px 14px; color: var(--muted); }
+  .pvmenu a:hover { background: var(--hover); color: var(--accent); }
+  .pvmenu a i { font-size: 10px; margin: 0; opacity: .6; }
+  @media (max-width: 760px) { .wrap { flex-wrap: wrap; } .nav { order: 5; width: 100%; overflow-x: auto; } }
+
+  /* floating buttons: square, see-through with a blur */
+  .fab { position: fixed; right: 30px; z-index: 30; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; font-size: 18px; color: var(--accent); border: 1px solid var(--line-2); background: rgba(255,255,255,.04); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+  body.light-theme .fab { background: rgba(255,255,255,.3); box-shadow: 0 4px 14px rgba(40,40,30,.16); }
+  .fab:hover { color: var(--txt) !important; border-color: var(--txt) !important; background: rgba(255,255,255,.08) !important; }
+  .fab i { font-size: 18px; }
+  #toTop { bottom: 30px; } #theme { bottom: 88px; }
+  body.light-theme #theme i { rotate: 180deg; }
+
+  /* ---------- buttons (.btn) ---------- */
+  button {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 600 12px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+    padding: 11px 16px; border: 1px solid var(--line-2); background: transparent; color: var(--txt); border-radius: 0;
+    transition: all 200ms;
+  }
+  button i { font-size: 1.05em; }
+  button:hover:not(:disabled) { background: var(--hover); border-color: var(--txt); }
+  button:disabled { opacity: .38; cursor: default; }
+  button.primary { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+  button.primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); opacity: .85; }
+  button.danger { color: var(--pink); }
+  button.danger:hover:not(:disabled) { border-color: var(--pink); }
+  button.small { padding: 5px 9px; font-size: 11px; }
+
+  /* ---------- section head ---------- */
+  .head { display: flex; align-items: baseline; gap: 14px; padding: 22px 0 18px; flex-wrap: wrap; }
+  .head h2 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+  .head .mono { color: var(--faint); }
+  .head .count { margin-left: auto; }
+  .head h2 i { color: var(--accent); font-size: .8em; margin-right: 4px; }
+
+  .view { display: none; padding: 0 28px 40px; }
+  .view.on { display: block; }
+  #banner:not(:empty) { padding: 22px 28px 0; }
+
+  /* ---------- tabs: one cell each, like the social links ---------- */
+  .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0 -28px 22px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .tab { border: 0; border-left: 1px solid var(--line); padding: 18px 16px; color: var(--muted); font-size: 11px; justify-content: space-between; }
+  .tab:first-child { border-left: 0; }
+  .tab:hover:not(:disabled) { background: var(--hover); border-color: var(--line); border-left-color: var(--line); }
+  .tab[aria-selected="true"] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+  .tab i { margin-right: 8px; }
+  .tab .n { margin-left: auto; color: var(--faint); }
+
+  .bar { display: flex; align-items: center; margin-bottom: 18px; gap: 10px; }
+  .bar .hint { color: var(--faint); font-size: 12px; }
+
+  /* ---------- dashed things, drawn from an image so every dash matches ---------- */
+  .box, .blk, fieldset, details.plain, .banner {
+    position: relative; border: 1px solid transparent; border-image: var(--dash-img) 1 repeat;
+  }
+  .corner { position: absolute; width: 9px; height: 9px; border: 1px solid var(--line-2); background: var(--panel); pointer-events: none; }
+  .corner.tl { top: -5px; left: -5px; } .corner.tr { top: -5px; right: -5px; }
+  .corner.bl { bottom: -5px; left: -5px; } .corner.br { bottom: -5px; right: -5px; }
+  .dline-t { border-top: 1px solid transparent; border-image: var(--dash-img) 1 repeat; }
+
+  /* ---------- rows: date on the left, title on the right ---------- */
+  .list .row { position: relative; display: grid; grid-template-columns: 210px 1fr auto; gap: 24px; padding: 22px 28px; align-items: start; border-top: 1px solid transparent; border-image: var(--dash-img) 1 repeat; transition: background-color 200ms; }
+  .list .row:first-child { border-top: 0; }
+  .list .row:hover { background: var(--hover); }
+  .row .when { padding-top: 4px; color: var(--faint); line-height: 1.6; }
+  .row h3 { font-size: 17px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  .row .m { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--faint); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+  .chip { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-2); padding: 0 7px; }
+  .chip i { margin-right: 4px; font-size: 9px; }
+  .acts { display: flex; gap: 6px; }
+  .empty { padding: 40px; text-align: center; color: var(--faint); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+
+  .banner { margin: 0; padding: 16px 20px; background: var(--panel); }
+  .banner.ok { border-image: none; border-color: var(--green); }
+  .banner.err { border-image: none; border-color: var(--pink); }
+  .banner h2 { font: 600 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .banner h2 i { margin-right: 8px; }
+  .banner.ok h2 { color: var(--green); } .banner.err h2 { color: var(--pink); }
+  .banner ul { margin: 8px 0 0; padding-left: 20px; font-family: var(--mono); font-size: 13px; }
+
+  /* ---------- dialogs ---------- */
+  dialog { border: 1px solid var(--line-2); border-radius: 0; background: var(--panel); color: var(--txt); padding: 0; width: min(720px, 94vw); max-height: 92vh; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  form.dform { display: flex; flex-direction: column; max-height: 92vh; }
+  .dh { padding: 18px 22px; font: 600 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid transparent; border-image: var(--dash-img) 1 repeat; }
+  .dh i { color: var(--accent); margin-right: 8px; }
+  .db { padding: 22px; overflow: auto; display: grid; gap: 18px; }
+  .df { padding: 14px 22px; display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid transparent; border-image: var(--dash-img) 1 repeat; }
+
+  /* ---------- fields (same as the Link Center form) ---------- */
+  label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+  label > span.l { font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  input[type=text], input[type=url], input[type=date], input[type=month], select, textarea {
+    font: inherit; font-size: 15px; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: 0; background: var(--bg); color: var(--txt); width: 100%; outline: none; transition: border-color 200ms;
+  }
+  input::placeholder, textarea::placeholder { color: var(--faint); }
+  input[type=checkbox] { accent-color: var(--accent); }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  button:focus-visible, summary:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+  textarea { min-height: 70px; resize: vertical; line-height: 1.6; }
+  textarea.code { font: 12.5px/1.5 var(--mono); min-height: 110px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .two > label, .three > label { align-content: start; }
+  .checks { display: flex; gap: 18px; }
+  .checks label { display: flex; gap: 8px; align-items: center; color: var(--txt); font-size: 15px; }
+  fieldset { padding: 16px 18px 18px; margin: 0; display: grid; gap: 16px; }
+  legend { font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 8px; background: var(--panel); }
+  details.plain { padding: 14px 18px; }
+  details.plain summary { cursor: pointer; font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  details.plain[open] summary { margin-bottom: 16px; }
+  details.plain > div { display: grid; gap: 16px; }
+  .warn { color: var(--pink); font-size: 12px; }
+  .note { color: var(--faint); font-size: 12px; line-height: 1.5; }
+
+  /* ---------- subpage editor ---------- */
+  dialog.wide { width: min(960px, 96vw); }
+  #genCanvas { width: 100%; height: auto; aspect-ratio: 1200 / 630; border: 1px solid var(--line-2); background: var(--bg); display: block; }
+  .hint-line { color: var(--faint); font-size: 12px; margin: -4px 0 18px; }
+  .bar.wrapbar { flex-wrap: wrap; }
+  input.filter { max-width: 240px; padding: 8px 12px; font-size: 14px; }
+  .pgbody { display: block; }
+  .pgrow { display: grid; grid-template-columns: auto 96px 1fr auto; gap: 16px; align-items: center; padding: 14px 20px; border-top: 1px solid transparent; border-image: var(--dash-img) 1 repeat; transition: background-color 200ms; }
+  .pgrow:first-child { border-top: 0; border-image: none; }
+  .pgrow:hover, .pgrow.sel { background: var(--hover); }
+  .pgrow img { width: 96px; aspect-ratio: 1200 / 630; object-fit: cover; border: 1px solid var(--line-2); background: var(--hover); }
+  .pgrow h3 { font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .pgrow .f { font: 11px var(--mono); letter-spacing: .04em; color: var(--faint); overflow-wrap: anywhere; margin-top: 2px; }
+  .pgrow .f .chip { margin-left: 8px; }
+  .filegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .fcard { position: relative; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .fcard img { width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; border: 1px solid var(--line-2); background: var(--hover); display: block; }
+  .fcard h3 { font: 600 13px var(--mono); overflow-wrap: anywhere; }
+  .fcard .meta { font: 11px var(--mono); letter-spacing: .04em; color: var(--faint); }
+  .fcard .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fcard .uses { font: 11px var(--mono); color: var(--muted); overflow-wrap: anywhere; max-height: 5.2em; overflow: auto; }
+  .fcard .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+  label.inl { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .chip.warnchip { color: var(--pink); border-color: var(--pink); }
+  details.sec > summary input[type=checkbox] { margin: 0 4px 0 0; }
+  @media (max-width: 560px) { .pgrow { grid-template-columns: auto 64px 1fr; } .pgrow img { width: 64px; } .pgrow button { grid-column: 3; justify-self: start; } }
+  .lblcol { display: grid; gap: 10px; }
+  .lbl-m { font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .thumb { display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: center; }
+  .thumb img { width: 240px; aspect-ratio: 1200 / 630; object-fit: cover; border: 1px solid var(--line-2); background: var(--hover); }
+  .thumb .path { font: 10.5px var(--mono); color: var(--faint); overflow-wrap: anywhere; }
+  .thumb .dims { font: 10.5px var(--mono); letter-spacing: .04em; color: var(--green); margin: 4px 0 12px; min-height: 1.4em; }
+  .thumb .dims.bad { color: var(--pink); }
+  @media (max-width: 560px) { .thumb { grid-template-columns: 1fr; } .thumb img { width: 100%; } }
+  .ebar { position: sticky; top: 57px; z-index: 10; background: var(--panel); padding: 14px 28px; margin: 0 -28px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .ebar .name { font: 600 12px/1.4 var(--mono); letter-spacing: .06em; }
+  .ebar a { font: 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--accent); }
+  .card { padding: 24px; display: grid; gap: 18px; margin-bottom: 22px; }
+  details.sec > summary { cursor: pointer; padding: 16px 20px; display: flex; gap: 12px; align-items: center; list-style: none; transition: background-color 200ms; }
+  details.sec > summary:hover { background: var(--hover); }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::before { content: "+"; font-family: var(--mono); color: var(--accent); width: 12px; }
+  details.sec[open] > summary::before { content: "–"; }
+  details.sec[open] > summary { border-bottom: 1px solid transparent; border-image: var(--dash-img) 1 repeat; }
+  details.sec > summary .st { font-weight: 600; flex: 1; overflow-wrap: anywhere; font-size: 16px; }
+  details.sec > summary .sn { font: 11px var(--mono); letter-spacing: .08em; color: var(--faint); }
+  .sec-wrap { margin-bottom: 22px; }
+  .secbody { padding: 20px; display: grid; gap: 16px; }
+  .blk { padding: 14px 16px; display: grid; gap: 12px; background: var(--bg); }
+  .blk .bh { display: flex; gap: 6px; align-items: center; }
+  .blk .bt { font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); flex: 1; }
+  .blk .bt i { margin-right: 8px; }
+  .addrow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .addrow .lbl { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: 4px; }
+  .img { display: grid; grid-template-columns: 72px 1fr 150px auto; gap: 14px; align-items: center; padding-top: 12px; border-top: 1px solid transparent; border-image: var(--dash-img) 1 repeat; }
+  .img:first-of-type { border-top: 0; padding-top: 0; border-image: none; }
+  .img img { width: 72px; height: 54px; object-fit: cover; border: 1px solid var(--line-2); background: var(--hover); }
+  .img .path { font: 10.5px var(--mono); color: var(--faint); overflow-wrap: anywhere; margin-top: 4px; }
+  .pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; padding: 22px; overflow: auto; }
+  .pick button { padding: 5px; display: grid; gap: 5px; font: 10px var(--mono); letter-spacing: 0; text-transform: none; text-align: left; overflow: hidden; }
+  .pick button img { width: 100%; height: 80px; object-fit: cover; background: var(--hover); }
+  .pick button.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .pick button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  @media (max-width: 860px) {
+    .list .row { grid-template-columns: 1fr auto; gap: 8px 16px; padding: 18px 20px; }
+    .list .row .when { grid-column: 1 / -1; padding-top: 0; }
+    .tabs { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+    .tab { border-left: 0; border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    .view { padding: 0 18px 32px; } .wrap { padding: 10px 18px; } #banner:not(:empty) { padding: 18px 18px 0; }
+    .tabs, .ebar { margin-left: -18px; margin-right: -18px; } .ebar { padding: 12px 18px; }
+    .two, .three { grid-template-columns: 1fr; } .img { grid-template-columns: 56px 1fr; }
+    .fab { right: 14px; }
+  }
+  .wrap { flex-wrap: wrap; gap: 10px; }
+  .nav { width:100%; overflow-x:auto; order:5; padding-bottom:2px; }
+  .nav button { flex:1; justify-content:center; }
+  .ebar { top: 106px; }
+  .brand { white-space:nowrap; }
+  .row h3, .ebar .name { overflow-wrap:anywhere; }
+  @media(max-width: 760px) {
+    header.top {position:relative}
+    .ebar {top:0}
+    .wrap .brand .mono {display:none}
+    .wrap .preview {order:6}
+    .wrap .pvmenu {right:0}
+    .wrap {padding:10px;gap:6px}
+    .wrap button,.wrap summary {font-size:11px;padding:8px}
+  }
+</style>
+</head>
+<body>
+<button class="fab" id="toTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+<button class="fab" id="theme" aria-label="Switch light / dark"><i class="fa-solid fa-circle-half-stroke"></i></button>
+<header class="band top">
+  <div class="frame"><div class="wrap">
+    <div class="brand">kritzy_8<span class="mono">/ admin</span></div>
+    <nav class="nav">
+      <button id="navLists" aria-current="page"><i class="fa-solid fa-list"></i> Lists</button>
+      <button id="navSubs"><i class="fa-solid fa-file-lines"></i> Subpages</button>
+      <button id="navPages"><i class="fa-solid fa-image"></i> Thumbnails</button>
+      <button id="navFiles"><i class="fa-solid fa-images"></i> Image files</button>
+      <button id="navBio"><i class="fa-solid fa-user"></i> Bio</button>
+      <button id="navHistory"><i class="fa-solid fa-clock-rotate-left"></i> History</button>
+    </nav>
+    <span class="grow"></span>
+    <button id="logout" class="small" title="Sign out">Sign out</button>
+    <span id="dirty" class="preview"></span>
+    <details class="pv" id="pv">
+      <summary><i class="fa-regular fa-eye"></i> Preview <i class="fa-solid fa-chevron-down caret"></i></summary>
+      <div class="pvmenu">
+        <a rel="noopener" href="PUBLIC_ORIGIN/" target="_blank">Home <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <a rel="noopener" href="PUBLIC_ORIGIN/th" target="_blank">Home (TH) <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <a rel="noopener" href="PUBLIC_ORIGIN/me" target="_blank">Me <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <a rel="noopener" href="PUBLIC_ORIGIN/th/me" target="_blank">Me (TH) <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+      </div>
+    </details>
+    <button class="primary" id="save" disabled><i class="fa-solid fa-floppy-disk"></i> Publish</button>
+  </div></div>
+</header>
+<div class="band spacer"><div class="frame dotted"></div></div>
+<div class="band"><main class="frame" id="page">
+  <div id="banner" role="status"></div>
+
+  <!-- ===== lists ===== -->
+  <section class="view on" id="view-lists">
+    <div class="head">
+      <span class="mono" id="vNum">01</span><h2 id="vTitle">Experiences</h2><span class="mono" id="vSlug">/ experience</span><span class="mono count" id="vCount"></span>
+    </div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="bar">
+      <span class="hint" id="hint"></span>
+      <span class="grow"></span>
+      <button id="add"><i class="fa-solid fa-plus"></i> Add entry</button>
+    </div>
+    <div class="box"><div class="list" id="list"></div></div>
+  </section>
+
+  <!-- ===== subpage list ===== -->
+  <section class="view" id="view-subs">
+    <div class="head">
+      <span class="mono">02</span><h2><i class="fa-solid fa-file-lines"></i> Subpages</h2><span class="mono">/ me</span><span class="mono count" id="subCount"></span>
+    </div>
+    <div class="bar">
+      <span class="hint">The detail pages that open from the Me page (photos, videos, text).</span>
+      <span class="grow"></span>
+      <button id="newSub"><i class="fa-solid fa-plus"></i> New subpage</button>
+    </div>
+    <div class="box"><div class="list" id="subList"></div></div>
+  </section>
+
+  <!-- ===== link-preview images of the Home and Me pages ===== -->
+  <section class="view" id="view-pages">
+    <div class="head">
+      <span class="mono">03</span><h2><i class="fa-solid fa-image"></i> Thumbnails</h2><span class="mono">/ link preview</span><span class="mono count" id="pgCount"></span>
+    </div>
+    <div class="bar wrapbar">
+      <input type="text" id="pgFilter" class="filter" placeholder="Filter pages…" aria-label="Filter pages" />
+      <span class="grow"></span>
+      <button id="pSet" disabled title="Choose one image for every ticked page"><i class="fa-solid fa-check-double"></i> Set for selected<span id="pSetN"></span></button>
+      <button id="pMake" title="Make an image without assigning it to a page"><i class="fa-solid fa-wand-magic-sparkles"></i> Make image</button>
+      <button id="pRegen" title="Redraw every generated image with the current design"><i class="fa-solid fa-arrows-rotate"></i> Redraw all</button>
+      <button class="primary" id="pSave" disabled><i class="fa-solid fa-floppy-disk"></i> Publish</button>
+    </div>
+    <p class="hint-line">The picture shown when a page is shared. Tick pages (or a whole folder) to give them the same image. Wide images work best, about 1200 × 630.</p>
+    <div id="pagesBox"></div>
+  </section>
+
+  <!-- ===== every thumbnail file ===== -->
+  <section class="view" id="view-files">
+    <div class="head">
+      <span class="mono">04</span><h2><i class="fa-solid fa-images"></i> Image files</h2><span class="mono">/ img/preview</span><span class="mono count" id="flCount"></span>
+    </div>
+    <div class="bar wrapbar">
+      <input type="text" id="flFilter" class="filter" placeholder="Filter images…" aria-label="Filter images" />
+      <select id="flSort" aria-label="Sort images" style="max-width:200px">
+        <option value="new">Newest first</option><option value="name">Name</option><option value="used">Most used</option><option value="size">Largest file</option>
+      </select>
+      <label class="inl"><input type="checkbox" id="flUnused" /> Unused only</label>
+      <span class="grow"></span>
+      <button id="flMake"><i class="fa-solid fa-wand-magic-sparkles"></i> Make image</button>
+    </div>
+    <p class="hint-line">Every image in <code>img/preview</code>, with the pages that use it. Usage counts cover the main site’s page previews.</p>
+    <div class="filegrid" id="fileGrid"></div>
+  </section>
+
+  <!-- ===== subpage editor ===== -->
+  <section class="view" id="view-edit">
+    <div class="ebar">
+      <button id="back"><i class="fa-solid fa-arrow-left"></i> All subpages</button>
+      <span class="name" id="eName"></span>
+      <a id="ePrev" rel="noopener" data-site="PUBLIC_ORIGIN" target="_blank" class="preview">View live <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+      <span class="grow"></span>
+      <span id="eDirty" class="preview"></span>
+      <button id="draft" disabled>Save draft</button>
+      <button class="primary" id="eSave" disabled><i class="fa-solid fa-floppy-disk"></i> Publish</button>
+    </div>
+    <div id="editor"></div>
+  </section>
+  <section class="view" id="view-bio">
+    <div class="head"><span class="mono">05</span><h2>Profile bio</h2><span class="mono">/ shared</span></div>
+    <div class="bar wrapbar"><span class="hint">Write **bold text** or add a [link](https://example.com).</span><span class="grow"></span>
+      <button id="bioSave" class="primary" disabled>Publish bio</button></div>
+    <div class="box card">
+      <label><span class="l">English</span><textarea id="bio-en" rows="5" lang="en"></textarea></label>
+      <label><span class="l">Thai</span><textarea id="bio-th" rows="5" lang="th"></textarea></label>
+    </div>
+  </section>
+  <section class="view" id="view-history">
+    <div class="head"><span class="mono">06</span><h2>Version history</h2></div>
+    <p class="hint-line">Restore lists, pages, drafts, bios and thumbnail settings from the last 50 saves. Image files keep their latest versions.</p>
+    <div class="box"><div class="list" id="historyList"></div></div>
+  </section>
+</main></div>
+
+<!-- entry dialog -->
+<dialog id="dlg">
+  <form method="dialog" id="form" class="dform" novalidate>
+    <div class="dh" id="dlgTitle">Entry</div>
+    <div class="db">
+      <div class="two">
+        <label><span class="l">Section</span>
+          <select id="f-section">
+            <option value="experience">Experiences</option>
+            <option value="projects">Personal projects</option>
+            <option value="contributions">Contributions</option>
+            <option value="works">Previous works</option>
+          </select></label>
+        <div>
+          <span class="l" style="font-size:13px;font-weight:600">Show on</span>
+          <div class="checks" style="margin-top:8px">
+            <label><input type="checkbox" id="f-p-index" /> Home page</label>
+            <label><input type="checkbox" id="f-p-me" /> Me page</label>
+          </div>
+        </div>
+      </div>
+      <div class="two">
+        <label><span class="l">Title (English)</span><input type="text" id="f-title-en" /></label>
+        <label><span class="l">Title (Thai)</span><input type="text" id="f-title-th" /></label>
+      </div>
+      <div class="two">
+        <label><span class="l">Description (English)</span><textarea id="f-desc-en"></textarea></label>
+        <label><span class="l">Description (Thai)</span><textarea id="f-desc-th"></textarea></label>
+      </div>
+      <div class="note" style="margin-top:-8px">Descriptions appear on the home page only. Write <code>[text](https://link)</code> to make a link inside a description.</div>
+      <fieldset>
+        <legend>Dates</legend>
+        <div class="three">
+          <label><span class="l">Precision</span>
+            <select id="f-prec"><option value="month">Month and year</option><option value="day">Exact day</option></select></label>
+          <label><span class="l">Start</span><input type="month" id="f-start" /></label>
+          <label><span class="l">End</span>
+            <select id="f-endmode"><option value="none">No end (single date)</option><option value="date">Ends on…</option><option value="now">Present / ongoing</option></select></label>
+        </div>
+        <label id="endWrap"><span class="l">End date</span><input type="month" id="f-end" /></label>
+        <div class="note">Month names are written automatically in English and Thai.</div>
+      </fieldset>
+      <fieldset>
+        <legend>Where it links</legend>
+        <label><span class="l">External link (optional)</span><input type="url" id="f-link" placeholder="https://" /></label>
+        <div class="two">
+          <label><span class="l">Subpage file, English (optional)</span><input type="text" id="f-sub-en" list="subNames" placeholder="msccoop" /></label>
+          <label><span class="l">Subpage file, Thai (optional)</span><input type="text" id="f-sub-th" list="subNames" placeholder="msccoop_th" /></label>
+        </div>
+        <datalist id="subNames"></datalist>
+        <div id="subWarn" class="warn"></div>
+        <div class="note">A subpage is a page in the <b>Subpages</b> tab. It links from the Me page, so it takes priority over the external link there.</div>
+      </fieldset>
+      <details class="plain">
+        <summary>Different on the Me page (optional)</summary>
+        <div>
+          <div class="two">
+            <label><span class="l">Title (English)</span><input type="text" id="f-m-title-en" /></label>
+            <label><span class="l">Title (Thai)</span><input type="text" id="f-m-title-th" /></label>
+          </div>
+          <label><span class="l">Link</span><input type="url" id="f-m-link" placeholder="https://" /></label>
+          <div class="note">Leave empty to use the same text and link as the home page.</div>
+        </div>
+      </details>
+      <div id="formErr" class="warn"></div>
+    </div>
+    <div class="df">
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit" class="primary"><i class="fa-solid fa-check"></i> Done</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- new subpage dialog -->
+<dialog id="newDlg">
+  <form method="dialog" id="newForm" class="dform" novalidate>
+    <div class="dh"><i class="fa-solid fa-file-circle-plus"></i> New subpage</div>
+    <div class="db">
+      <label><span class="l">File name</span><input type="text" id="n-name" placeholder="myproject" />
+        <span class="note">Lowercase letters, numbers, - or _ only. It becomes <code>me/<i>name</i>.html</code> and the address <code>/me/<i>name</i></code>.</span></label>
+      <div class="two">
+        <label><span class="l">Title (English)</span><input type="text" id="n-title-en" /></label>
+        <label><span class="l">Title (Thai)</span><input type="text" id="n-title-th" /></label>
+      </div>
+      <div class="checks"><label><input type="checkbox" id="n-th" checked /> Also create the Thai page (<code>name_th</code>)</label></div>
+      <div id="newErr" class="warn"></div>
+    </div>
+    <div class="df">
+      <button type="button" id="newCancel">Cancel</button>
+      <button type="submit" class="primary"><i class="fa-solid fa-plus"></i> Create</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- set thumbnail for one or more pages -->
+<dialog id="setDlg" class="wide">
+  <div class="dform">
+    <div class="dh"><i class="fa-solid fa-image"></i> Link preview image</div>
+    <div class="db">
+      <div><h3 id="setTitle" style="font-size:17px;font-weight:600"></h3><div class="note" id="setList" style="margin-top:4px"></div></div>
+      <div id="setPicker"></div>
+    </div>
+    <div class="df">
+      <button type="button" id="setCancel">Cancel</button>
+      <button type="button" class="primary" id="setApply"><i class="fa-solid fa-check"></i> Use this image</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- thumbnail generator -->
+<dialog id="genDlg" class="wide">
+  <form method="dialog" id="genForm" class="dform" novalidate>
+    <div class="dh"><i class="fa-solid fa-wand-magic-sparkles"></i> Make a thumbnail</div>
+    <div class="db">
+      <canvas id="genCanvas" width="1200" height="630" aria-label="Preview of the thumbnail"></canvas>
+      <label><span class="l">Title</span>
+        <textarea id="g-title" rows="2" placeholder="kritzy[_]8's&#10;e-portfolio"></textarea>
+        <span class="note">One to three lines. Put [square brackets] around words to colour them with the accent.</span></label>
+      <div class="two">
+        <label><span class="l">Label, top left</span><input type="text" id="g-left" placeholder="it's me, hi" /></label>
+        <label><span class="l">Label, top right</span><input type="text" id="g-right" placeholder="e-portfolio" /></label>
+      </div>
+      <div class="two">
+        <label><span class="l">Label, bottom</span><input type="text" id="g-foot" placeholder="812003.xyz/me" /></label>
+        <label><span class="l">Look</span>
+          <select id="g-theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+      </div>
+      <label><span class="l">File name</span><input type="text" id="g-name" /><span class="note" id="g-nameNote"></span></label>
+      <div id="genErr" class="warn"></div>
+    </div>
+    <div class="df">
+      <button type="button" id="genCancel">Cancel</button>
+      <button type="submit" class="primary" id="genUse"><i class="fa-solid fa-check"></i> Use this image</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- photo picker -->
+<dialog id="pickDlg">
+  <form method="dialog" class="dform" novalidate>
+    <div class="dh"><i class="fa-solid fa-images"></i> <span id="pickTitle">Choose photos already on your site</span></div>
+    <div class="pick" id="pickGrid"></div>
+    <div class="df">
+      <span class="note" id="pickCount" style="margin-right:auto;align-self:center"></span>
+      <button type="button" id="pickCancel">Cancel</button>
+      <button type="button" class="primary" id="pickAdd"><i class="fa-solid fa-plus"></i> Add selected</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/editor.js"></script>
+</body>
+</html>
