@@ -64,8 +64,10 @@
 .ft-logo {
   display: block;
   height: 24px;
-  width: auto;
-  fill: currentColor;
+  aspect-ratio: 3205 / 500;
+  background-color: currentColor;
+  -webkit-mask: url("./kz8-logo-full.svg") center / contain no-repeat;
+  mask: url("./kz8-logo-full.svg") center / contain no-repeat;
 }
 .ft-socials {
   display: flex;
