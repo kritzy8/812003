@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FS2 Admin</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/frozenserver2/img/dept/fed.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/frozenserver2/css/fs2.css" />
+    <style>
+      [hidden] { display: none !important; }
+      html, body { height: 100%; }
+      body { background: var(--elev); display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+      .adm-top { flex: none; }
+      .adm-top { position: sticky; top: 0; z-index: 60; background: var(--navy-deep); color: #fff; border-bottom: 3px solid var(--accent); }
+      .adm-top .in { display: flex; align-items: center; gap: 16px; padding: 12px 20px; }
+      .adm-top h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+      .adm-top h1 img { width: 26px; height: 26px; }
+      .adm-top .grow { flex: 1; }
+      .adm-top .btn { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+      .adm-top .btn:hover { background: rgba(255, 255, 255, 0.12); }
+      .adm-top .in { flex-wrap: wrap; }
+      .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+      .tabs a { padding: 7px 14px; border-radius: 6px; font-size: 14.5px; font-weight: 600; color: rgba(255, 255, 255, 0.8); }
+      .tabs a:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+      .tabs a[aria-current="true"] { background: var(--accent); color: #0b1a36; }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+      .adm { display: grid; grid-template-columns: 360px minmax(0, 1fr); flex: 1; min-height: 0; }
+      .adm-list { background: var(--surface); border-right: 1px solid var(--line-2); display: flex; flex-direction: column; min-height: 0; }
+      .adm-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+      .adm-scroll { flex: 1; overflow-y: auto; }
+      .adm-bar { flex: none; background: var(--surface); border-top: 1px solid var(--line-2); box-shadow: 0 -6px 18px -12px rgba(0, 0, 0, 0.35); padding: 12px 28px; display: grid; gap: 10px; z-index: 5; }
+      .adm-bar .bar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .adm-bar .state { font-size: 14px; color: var(--muted); }
+      .adm-bar .state b { color: var(--link); }
+      .adm-bar .grow { flex: 1; }
+      .adm-bar .group { display: flex; gap: 10px; flex-wrap: wrap; }
+      .adm-tools { padding: 14px 16px; display: grid; gap: 10px; border-bottom: 1px solid var(--line); }
+      .adm-tools .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .adm input[type="search"], .adm select, .adm input[type="text"], .adm input[type="date"], .adm input[type="url"], .adm textarea {
+        width: 100%; background: var(--surface); border: 1px solid var(--line-2); color: var(--text); font-family: var(--sans);
+        font-size: 15px; padding: 9px 12px; border-radius: 6px; line-height: 1.5;
+      }
+      .adm textarea { resize: vertical; font-size: 16px; }
+      .adm textarea:lang(th) { font-family: "Noto Sans Thai", var(--sans); }
+      .adm input:focus, .adm select:focus, .adm textarea:focus { outline: 3px solid var(--link); outline-offset: 0; }
+      .adm-count { font-size: 12.5px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; }
+      .items { overflow-y: auto; flex: 1; list-style: none; margin: 0; padding: 0; }
+      .items button { all: unset; box-sizing: border-box; display: grid; gap: 4px; width: 100%; padding: 12px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+      .items button:hover { background: var(--elev); }
+      .items button[aria-current="true"] { background: var(--elev); box-shadow: inset 4px 0 0 var(--accent); }
+      .items button:focus-visible { outline: 3px solid var(--link); outline-offset: -3px; }
+      .items .top { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .items .top .tag { font-size: 11.5px; }
+      .items .top .new { color: var(--link); font-weight: 700; margin-left: auto; }
+      .items .ttl { font-size: 14.5px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .items .empty { padding: 28px 18px; color: var(--muted); font-size: 14.5px; }
+
+      .adm-edit { padding: 28px 36px 48px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(380px, 1fr); gap: 44px; align-items: start; }
+      .adm-edit .col { display: grid; gap: 18px; min-width: 0; }
+      form.contents { display: contents; }
+      .adm-edit .col.side { position: sticky; top: 28px; }
+      .adm-edit h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+      .field { display: grid; gap: 7px; border: 0; padding: 0; margin: 0; min-width: 0; }
+      .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .field > label, .field > legend { font-size: 14px; font-weight: 700; padding: 0; }
+      .field .opt { font-weight: 500; color: var(--muted); font-size: 12.5px; margin-left: 6px; }
+      .hint { font-size: 13.5px; color: var(--muted); }
+      .hint code, .path { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; background: var(--elev); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; color: var(--text); }
+      .picks { display: grid; gap: 7px; }
+      .pick { position: relative; display: flex; align-items: center; gap: 14px; padding: 9px 12px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); cursor: pointer; }
+      .pick input { position: absolute; opacity: 0; pointer-events: none; }
+      .pick .tag { flex: none; min-width: 118px; }
+      .pick small { font-size: 13.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+      .pick small i { font-size: 12px; width: 14px; text-align: center; }
+      .pick:hover { border-color: var(--navy); }
+      .pick:has(input:checked) { border-color: var(--navy); box-shadow: 0 0 0 3px var(--accent); }
+      .pick:has(input:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+      .problems { display: grid; gap: 6px; list-style: none; padding: 0; margin: 0; }
+      .problems:empty { display: none; }
+      .problems li { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; }
+      .problems li i { margin-top: 4px; font-size: 13px; }
+      .problems li[data-kind="error"] { color: #b3261e; }
+      .problems li[data-kind="warn"] { color: #8a5a00; }
+      :root[data-theme="dark"] .problems li[data-kind="error"] { color: #ff8f86; }
+      :root[data-theme="dark"] .problems li[data-kind="warn"] { color: #f3c55d; }
+      .btn.danger { color: #b3261e; border-color: #e6b8b4; }
+      .btn.danger:hover:not(:disabled) { background: #fdecea; }
+      .banner { padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); font-size: 15px; display: grid; gap: 6px; }
+      .banner[data-kind="ok"] { border-color: #66c28a; background: #effaf3; color: #0d4d27; }
+      .banner[data-kind="error"] { border-color: #e6b8b4; background: #fdecea; color: #7a1a14; }
+      .banner b { font-weight: 700; }
+      .banner ul { margin: 0; padding-left: 18px; }
+      .none { padding: 60px 32px; color: var(--muted); font-size: 16px; }
+      @media (max-width: 1100px) {
+        body { height: auto; overflow: visible; display: block; }
+        .adm { grid-template-columns: 1fr; height: auto; }
+        .adm-list { height: 360px; border-right: 0; border-bottom: 1px solid var(--line-2); }
+        .adm-pane { display: block; }
+        .adm-scroll { overflow: visible; }
+        .adm-bar { position: sticky; bottom: 0; padding: 10px 16px; }
+        .adm-edit { grid-template-columns: 1fr; padding: 24px 20px 40px; }
+        .adm-edit .col.side { position: static; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="adm-top">
+      <div id="workspace" data-revision="CURRENT_REVISION" data-site="PUBLIC_ORIGIN"></div>
+      <script src="/frozenserver2/_admin/workspace.js"></script>
+      <div class="in">
+        <h1><img src="/frozenserver2/img/dept/fed.png" alt="" />FS2 Admin</h1>
+        <nav class="tabs" aria-label="Sections">
+          <a href="/frozenserver2/_admin" aria-current="true">News</a>
+          <a href="/frozenserver2/_admin/data#announcements">Announcements</a>
+          <a href="/frozenserver2/_admin/data#departments">Departments</a>
+          <a href="/frozenserver2/_admin/data#laws">Laws</a>
+          <a href="/frozenserver2/_admin/data#elections">Elections</a>
+          <a href="/frozenserver2/_admin/data#addresses">Addresses</a>
+          <a href="/frozenserver2/_admin/data#maps">Maps</a>
+          <a href="/frozenserver2/_admin/data#wiki">Wiki</a>
+          <a href="/frozenserver2/_admin/transit">Transit</a>
+        </nav>
+        <span class="grow"></span>
+        <a class="btn sm" href="/frozenserver2/news.html" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Preview news page</a>
+      </div>
+    </div>
+
+    <div class="adm">
+      <aside class="adm-list" aria-label="All posts">
+        <div class="adm-tools">
+          <button class="btn primary" id="new" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> New post</button>
+          <input type="search" id="q" placeholder="Search posts" aria-label="Search posts" />
+          <div class="row">
+            <select id="ftag" aria-label="Filter by type"></select>
+            <select id="fyear" aria-label="Filter by year"></select>
+          </div>
+          <div class="adm-count" id="count"></div>
+        </div>
+        <ul class="items" id="items"></ul>
+      </aside>
+
+      <section class="adm-pane">
+      <div class="adm-scroll">
+      <main class="adm-edit" id="edit" hidden>
+        <form id="f" class="contents" autocomplete="off" novalidate>
+          <div class="col main">
+            <h2>Post</h2>
+            <div class="field">
+              <label for="th">Thai headline</label>
+              <textarea id="th" name="th" rows="2" lang="th"></textarea>
+            </div>
+            <div class="field">
+              <label for="en">English headline</label>
+              <textarea id="en" name="en" rows="2" lang="en"></textarea>
+            </div>
+            <div class="field">
+              <label for="x">Summary <span class="opt">optional</span></label>
+              <textarea id="x" name="x" rows="4" lang="en"></textarea>
+            </div>
+            <div class="field">
+              <label for="url">Link <span class="opt">optional</span></label>
+              <input id="url" name="url" type="url" placeholder="https://" />
+            </div>
+          </div>
+
+          <div class="col side">
+            <h2>Preview</h2>
+            <ul class="entries" id="pv"></ul>
+            <ul class="problems" id="problems" aria-live="polite"></ul>
+            <h2>Details</h2>
+            <fieldset class="field">
+              <legend>Type</legend>
+              <div class="picks" id="picks"></div>
+              <p class="hint">An announcement from the government is <b>Government</b>.</p>
+            </fieldset>
+            <div class="field-row">
+              <div class="field">
+                <label for="d">Date</label>
+                <input id="d" name="d" type="date" />
+              </div>
+              <div class="field">
+                <label for="fs2">FS2 date <span class="opt">optional</span></label>
+                <input id="fs2" name="fs2" type="text" placeholder="Jun 15, 5" />
+                <p class="hint"><code>Jun 15, 5</code> or <code>15.06.0005</code></p>
+              </div>
+            </div>
+          </div>
+        </form>
+      </main>
+      <div class="none" id="none">Loading the posts…</div>
+      </div>
+      <div class="adm-bar">
+        <div class="banner" id="banner" hidden role="status"></div>
+        <div class="bar-row">
+          <span class="state" id="state"></span>
+          <span class="grow"></span>
+          <span class="group" id="selbtns" hidden>
+            <button class="btn" type="button" id="caption"><i class="fa-regular fa-message" aria-hidden="true"></i> Copy caption</button>
+            <button class="btn" type="button" id="dup"><i class="fa-regular fa-clone" aria-hidden="true"></i> Duplicate</button>
+            <button class="btn danger" type="button" id="del"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete</button>
+          </span>
+          <button class="btn primary" id="save" type="button" disabled title="Ctrl+S"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save draft</button>
+        </div>
+      </div>
+      </section>
+    </div>
+
+    <script src="/frozenserver2/_admin/ui.js"></script>
+    <script src="/frozenserver2/data/news.js"></script>
+    <script src="/frozenserver2/js/fs2.js"></script>
+    <script src="/frozenserver2/_admin/admin.js"></script>
+  </body>
+</html>

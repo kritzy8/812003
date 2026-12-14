@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FS2 Admin · Transit</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/frozenserver2/img/dept/fed.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/frozenserver2/css/fs2.css" />
+    <style>
+      [hidden] { display: none !important; }
+      html, body { height: 100%; }
+      body { background: var(--elev); display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+      .adm-top { flex: none; position: sticky; top: 0; z-index: 60; background: var(--navy-deep); color: #fff; border-bottom: 3px solid var(--accent); }
+      .adm-top .in { display: flex; align-items: center; gap: 16px; padding: 12px 20px; flex-wrap: wrap; }
+      .adm-top h1 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+      .adm-top h1 img { width: 26px; height: 26px; }
+      .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+      .tabs a { padding: 7px 14px; border-radius: 6px; font-size: 14.5px; font-weight: 600; color: rgba(255, 255, 255, 0.8); }
+      .tabs a:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+      .tabs a[aria-current="true"] { background: var(--accent); color: #0b1a36; }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+      .adm { display: grid; grid-template-columns: 320px minmax(0, 1fr); flex: 1; min-height: 0; }
+      .adm-list { background: var(--surface); border-right: 1px solid var(--line-2); display: flex; flex-direction: column; min-height: 0; }
+      .adm-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+      .adm-scroll { flex: 1; overflow-y: auto; }
+      .adm-bar { flex: none; background: var(--surface); border-top: 1px solid var(--line-2); box-shadow: 0 -6px 18px -12px rgba(0, 0, 0, 0.35); padding: 12px 28px; display: grid; gap: 10px; }
+      .adm-bar .bar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .adm-bar .state { font-size: 14px; color: var(--muted); }
+      .adm-bar .state b { color: var(--link); }
+      .grow { flex: 1; }
+      .adm-tools { padding: 14px 16px; display: grid; gap: 10px; border-bottom: 1px solid var(--line); }
+      .planrow { display: flex; gap: 8px; align-items: center; }
+      .planrow [hidden], .plannote[hidden] { display: none; }
+      .planrow select { flex: 1; min-width: 0; font: inherit; font-size: 14px; font-weight: 600; padding: 7px 8px; border: 1px solid var(--line-2); border-radius: 6px; background: #fff; }
+      .planrow select.isplan { border-color: #7a5ad8; background: #f4f0ff; color: #3d2a85; }
+      .plannote { font-size: 13px; color: #3d2a85; background: #f4f0ff; border: 1px solid #d6cbf5; border-radius: 6px; padding: 6px 10px; }
+      dialog#newplan { border: 1px solid var(--line-2); border-radius: 10px; padding: 22px 24px; width: min(440px, 92vw); box-shadow: 0 18px 50px rgba(10, 20, 40, 0.25); }
+      dialog#newplan::backdrop { background: rgba(10, 20, 40, 0.35); }
+      dialog#newplan h2 { margin: 0 0 6px; font-size: 20px; }
+      dialog#newplan form { display: grid; gap: 14px; }
+      dialog#newplan label.name { display: grid; gap: 5px; font-weight: 600; font-size: 14px; }
+      dialog#newplan input[type="text"] { font: inherit; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 6px; }
+      dialog#newplan fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+      dialog#newplan legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+      dialog#newplan .opt { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 8px; cursor: pointer; }
+      dialog#newplan .opt:has(input:checked) { border-color: #7a5ad8; background: #f4f0ff; }
+      dialog#newplan .opt input { margin-top: 3px; }
+      dialog#newplan .opt span { font-size: 12.5px; color: var(--muted); grid-column: 2; }
+      dialog#newplan .acts { display: flex; justify-content: flex-end; gap: 10px; }
+      .seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+      .seg button { all: unset; text-align: center; padding: 8px 0; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--muted); }
+      .seg button + button { border-left: 1px solid var(--line-2); }
+      .seg button[aria-current="true"] { background: var(--navy); color: #fff; }
+      .seg button:focus-visible { outline: 3px solid var(--link); outline-offset: -3px; }
+
+      .adm input[type="search"], .adm input[type="number"], .adm input[type="text"], .adm select {
+        width: 100%; background: var(--surface); border: 1px solid var(--line-2); color: var(--text); font-family: var(--sans);
+        font-size: 14.5px; padding: 7px 10px; border-radius: 6px; line-height: 1.4;
+      }
+      .adm input[type="color"] { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); cursor: pointer; }
+      .adm input:lang(th) { font-family: "Noto Sans Thai", var(--sans); }
+      .adm input:focus, .adm select:focus { outline: 3px solid var(--link); outline-offset: 0; }
+
+      .items { overflow-y: auto; flex: 1; list-style: none; margin: 0; padding: 0; }
+      .items button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+      .items button:hover { background: var(--elev); }
+      .items button[aria-current="true"] { background: var(--elev); box-shadow: inset 4px 0 0 var(--accent); }
+      .items button:focus-visible { outline: 3px solid var(--link); outline-offset: -3px; }
+      .items .txt { display: grid; gap: 2px; min-width: 0; }
+      .items .ttl { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .items .isub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .items .empty { padding: 24px 18px; color: var(--muted); font-size: 14.5px; }
+      .chip { flex: none; display: inline-grid; place-items: center; min-width: 34px; height: 22px; padding: 0 6px; border-radius: 4px; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
+
+      .pane { padding: 24px 28px 40px; display: grid; gap: 22px; }
+      .pane h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+      .pane h3 { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+      .hint { font-size: 13px; color: var(--muted); line-height: 1.5; }
+      .hint code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--elev); border: 1px solid var(--line); padding: 0 5px; border-radius: 4px; color: var(--text); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 14px; align-items: end; }
+      .f { display: grid; gap: 5px; min-width: 0; }
+      .f > span { font-size: 13px; font-weight: 600; }
+      .f.wide { grid-column: span 2; }
+      .f.check { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; }
+      .f.check input { width: 18px; height: 18px; accent-color: var(--navy); }
+      .colorrow { display: flex; gap: 8px; align-items: center; }
+
+      /* the sign editor: picture on the left, settings on the right */
+      .signed { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 28px; align-items: start; }
+      .stage { position: sticky; top: 0; display: grid; gap: 12px; }
+      .stage-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); }
+      .stage-bar b { color: var(--text); font-variant-numeric: tabular-nums; }
+      .iconbtn { all: unset; cursor: pointer; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); }
+      .iconbtn:hover { border-color: var(--navy); }
+      .iconbtn:focus-visible { outline: 3px solid var(--link); }
+      .board { background: repeating-conic-gradient(#d9dee6 0 25%, #eef1f5 0 50%) 0 0 / 16px 16px; border: 1px solid var(--line-2); border-radius: 8px; padding: 24px; overflow: auto; max-height: calc(100dvh - 330px); min-height: 200px; display: grid; place-items: center; }
+      .frame { position: relative; line-height: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 10px 30px -12px rgba(0, 0, 0, 0.45); }
+      .frame canvas { image-rendering: pixelated; display: block; }
+      .frame .blocks { position: absolute; inset: 0; pointer-events: none; }
+      .readout { font-size: 13.5px; display: flex; gap: 8px; align-items: flex-start; }
+      .readout.warn { color: #8a5a00; }
+      .exports { display: flex; gap: 10px; flex-wrap: wrap; }
+      .ovw { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+      .ovboard { background: repeating-conic-gradient(#d9dee6 0 25%, #eef1f5 0 50%) 0 0 / 16px 16px; border: 1px solid var(--line-2); border-radius: 8px; padding: 16px; max-height: 720px; overflow: auto; display: grid; justify-items: center; }
+      .ovboard canvas { display: block; max-width: 100%; height: auto; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+      @media (max-width: 1100px) { .ovw { grid-template-columns: 1fr; } }
+      .settings { display: grid; gap: 18px; }
+      .settings section { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 8px; padding: 14px 16px; }
+      .settings .grid { grid-template-columns: 1fr 1fr; }
+
+      /* stops table */
+      .stops { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; }
+      .stops th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 8px 8px; background: var(--elev); }
+      .stops td { padding: 5px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+      .stops td.no { width: 36px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+      .stops td.num { width: 80px; }
+      .stops td.status { width: 170px; }
+      .stops td.act { width: 112px; white-space: nowrap; }
+      .stops td.ext { width: 200px; }
+      .exts { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 8px; }
+      .exts h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+      .exts label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+      .exts .hint { margin: 0; }
+      .exts .extrow { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+      .exts .extrow .from { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; }
+      .exts .extrow .from select { width: auto; flex: 1; min-width: 0; }
+      .exts .isub { color: var(--muted); font-size: 12px; }
+      .stops .iconbtn { width: 28px; height: 28px; display: inline-grid; }
+      .stops tr[data-status="construction"] td.no { box-shadow: inset 3px 0 0 #e0a400; }
+      .stops tr[data-status="planned"] td.no { box-shadow: inset 3px 0 0 #9aa6ba; }
+      .stops tr[data-status="closed"] td.no { box-shadow: inset 3px 0 0 #b3261e; }
+
+      .problems { display: grid; gap: 4px; list-style: none; padding: 0; margin: 0; }
+      .problems:empty { display: none; }
+      .problems li { font-size: 14px; color: #b3261e; }
+      .banner { padding: 8px 14px; border-radius: 6px; font-size: 14.5px; }
+      .banner[data-kind="ok"] { border: 1px solid #66c28a; background: #effaf3; color: #0d4d27; }
+      .banner[data-kind="error"] { border: 1px solid #e6b8b4; background: #fdecea; color: #7a1a14; }
+      .btn.danger { color: #b3261e; border-color: #e6b8b4; }
+      .btn.danger:hover:not(:disabled) { background: #fdecea; color: #b3261e; }
+      .used { display: flex; gap: 6px; flex-wrap: wrap; }
+      .walk { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      .walk .tag { display: inline-flex; gap: 6px; align-items: center; padding: 4px 6px 4px 10px; border: 1px solid var(--line-2); border-radius: 99px; font-size: 13.5px; background: var(--surface); }
+      .walk .tag button { all: unset; cursor: pointer; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; }
+      .walk .tag button:hover { background: var(--elev); }
+      .items .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--muted); }
+      .items .dot.on { background: #1f8a4c; border-color: #1f8a4c; }
+      .adm-scroll:has(> .mapmode) { overflow: hidden; }
+      .pane.mapmode { padding: 0; height: 100%; display: block; }
+      .mapwrap { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100%; }
+      .mtools { display: flex; align-items: center; gap: 6px; padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--line-2); flex-wrap: wrap; }
+      .mtools .tgroup { display: flex; gap: 4px; }
+      .mtools .iconbtn[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+      .mtools .iconbtn:disabled { opacity: 0.4; cursor: default; }
+      .mtools .sep { width: 1px; height: 22px; background: var(--line-2); margin: 0 6px; }
+      .mchk { display: flex; gap: 6px; align-items: center; font-size: 13.5px; }
+      .mzl { min-width: 48px; text-align: center; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .mpos { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .mhint { padding: 6px 14px; font-size: 13px; color: var(--muted); background: var(--elev); border-bottom: 1px solid var(--line); }
+      .mbody { display: grid; grid-template-columns: minmax(0, 1fr) 330px; min-height: 0; }
+      .mcanvas { position: relative; overflow: hidden; background: #d5dae2; min-height: 0; }
+      .mcanvas > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
+      .mcanvas svg .artboard { filter: drop-shadow(0 6px 18px rgba(0,0,0,.25)); }
+      .mcanvas svg[data-tool="select"] [data-ref] { cursor: move; }
+      .mcanvas svg[data-tool="select"] [data-ref^="seg:"] { cursor: pointer; }
+      .mcanvas svg[data-tool="place"], .mcanvas svg[data-tool="area"], .mcanvas svg[data-tool="stroke"], .mcanvas svg[data-tool="text"], .mcanvas svg[data-tool="icon"] { cursor: crosshair; }
+      .mcanvas svg.panning { cursor: grab; }
+      .mcanvas .hpt { fill: #fff; stroke: #0b5cab; cursor: grab; }
+      .mcanvas .hpt.on { fill: #0b5cab; }
+      .mcanvas .hmid { cursor: copy; }
+      .mcanvas .hmid circle { fill: rgba(255,255,255,.9); stroke: #0b5cab; stroke-width: 1; vector-effect: non-scaling-stroke; }
+      .mcanvas .hmid path { stroke: #0b5cab; }
+      .minsp { background: var(--elev); border-left: 1px solid var(--line-2); overflow-y: auto; padding: 14px; display: grid; gap: 14px; align-content: start; }
+      .minsp section { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 8px; padding: 12px 14px; }
+      .minsp .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      /* nothing in the panel may make it wider than the panel itself */
+      .minsp { grid-template-columns: minmax(0, 1fr); overflow-x: hidden; }
+      .minsp section, .minsp .grid > * { min-width: 0; }
+      .minsp input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), .minsp select { max-width: 100%; min-width: 0; }
+      .lgic { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px 8px; align-items: center; }
+      .lgic .nm { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+      .lgic .acts { display: flex; gap: 4px; }
+      .minsp .chip { color: #fff; }
+      .warnt { color: #8a5a00; }
+      .mcblock { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 10px; }
+      .mcblock summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+      .mcblock[open] { gap: 10px; }
+      .mcblock[open] > * + * { margin-top: 10px; }
+      .posgrid { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
+      .posgrid button { all: unset; height: 30px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 5px; font-size: 12px; font-weight: 700; cursor: pointer; background: var(--surface); }
+      .posgrid button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+      .ringlist { display: grid; gap: 2px; }
+      .ringlist .f.check { padding-bottom: 2px; }
+      .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+      .swatches button { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; padding: 3px 8px 3px 4px; border: 1px solid var(--line-2); border-radius: 99px; background: var(--surface); }
+      .swatches span { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); }
+      @media (max-width: 1280px) { .signed { grid-template-columns: 1fr; } .stage { position: static; } .board { max-height: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="adm-top">
+      <div id="workspace" data-revision="CURRENT_REVISION" data-site="PUBLIC_ORIGIN"></div>
+      <script src="/frozenserver2/_admin/workspace.js"></script>
+      <div class="in">
+        <h1><img src="/frozenserver2/img/dept/fed.png" alt="" />FS2 Admin</h1>
+        <nav class="tabs" aria-label="Sections">
+          <a href="/frozenserver2/_admin">News</a>
+          <a href="/frozenserver2/_admin/data#announcements">Announcements</a>
+          <a href="/frozenserver2/_admin/data#departments">Departments</a>
+          <a href="/frozenserver2/_admin/data#laws">Laws</a>
+          <a href="/frozenserver2/_admin/data#elections">Elections</a>
+          <a href="/frozenserver2/_admin/data#addresses">Addresses</a>
+          <a href="/frozenserver2/_admin/data#maps">Maps</a>
+          <a href="/frozenserver2/_admin/data#wiki">Wiki</a>
+          <a href="/frozenserver2/_admin/transit" aria-current="true">Transit</a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="adm">
+      <aside class="adm-list" aria-label="Transit data">
+        <div class="adm-tools">
+          <div class="planrow">
+            <select id="plan" aria-label="Which network to edit"></select>
+            <button class="btn sm danger" id="plandel" type="button" hidden title="Delete this plan" aria-label="Delete this plan"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+          </div>
+          <div class="plannote" id="plannote" hidden></div>
+          <div class="seg" role="tablist">
+            <button type="button" data-view="signs">Signs</button>
+            <button type="button" data-view="lines">Lines</button>
+            <button type="button" data-view="stations">Stations</button>
+            <button type="button" data-view="map">Map</button>
+          </div>
+          <button class="btn primary sm" id="new" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> <span>New</span></button>
+          <input type="search" id="q" placeholder="Search names or codes (LM05)" aria-label="Search names or station codes" />
+        </div>
+        <ul class="items" id="items"></ul>
+      </aside>
+      <div class="adm-pane">
+        <div class="adm-scroll"><div class="pane" id="pane"></div></div>
+        <div class="adm-bar">
+          <div id="msg"></div>
+          <ul class="problems" id="problems"></ul>
+          <div class="bar-row">
+            <span class="state" id="state">Loading…</span>
+            <span class="grow"></span>
+            <button class="btn sm" id="undo" type="button" disabled>Discard changes</button>
+            <button class="btn primary sm" id="save" type="button" disabled><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save draft</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="newplan">
+      <form method="dialog">
+        <div>
+          <h2>New plan</h2>
+          <p class="hint" style="margin:0">A plan is a separate copy of the network, stored privately in the database. The website only shows the main network.</p>
+        </div>
+        <label class="name">Name <input type="text" id="npname" required maxlength="60" placeholder="e.g. 2030 extensions" /></label>
+        <fieldset>
+          <legend>Start from</legend>
+          <label class="opt"><input type="radio" name="npfrom" value="open" checked /> <b>The current network, open stations only</b><span>Every open station and line, with its place on the map. Stops under construction, planned or closed are left out, and so are the signs.</span></label>
+          <label class="opt"><input type="radio" name="npfrom" value="blank" /> <b>A blank canvas</b><span>No stations, lines, water or text. The canvas size, colors and legend settings are kept.</span></label>
+        </fieldset>
+        <div class="acts">
+          <button class="btn sm" value="cancel" formnovalidate>Cancel</button>
+          <button class="btn primary sm" value="ok"><i class="fa-solid fa-plus" aria-hidden="true"></i> Create plan</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/frozenserver2/_admin/ui.js"></script>
+    <script type="module" src="/frozenserver2/_admin/transit.js"></script>
+  </body>
+</html>

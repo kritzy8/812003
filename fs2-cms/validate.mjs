@@ -1,0 +1,395 @@
+const TAGS = ["version", "law", "world", "gov", "court", "build"];
+
+function validate(entries) {
+  const errors = [];
+  if (!Array.isArray(entries)) return ["entries must be a list"];
+  if (!entries.length) return ["the list cannot be empty"];
+  const ids = new Set();
+  const url = /^https?:\/\/\S+$/;
+  entries.forEach((e, i) => {
+    const name = `Post ${i + 1} (${(e?.en || e?.th || "untitled").slice(0, 40)})`;
+    const bad = (m) => errors.push(`${name}: ${m}`);
+    if (!e || typeof e !== "object") return bad("not an object");
+    if (!/^[\w-]{3,40}$/.test(e.id || "")) bad("it has no valid id");
+    else if (ids.has(e.id)) bad("duplicate id");
+    ids.add(e.id);
+    if (!validDate(e.d)) bad("the date is not valid");
+    if (!TAGS.includes(e.tag)) bad("pick a type");
+    if (typeof e.th !== "string" || !e.th.trim()) bad("the Thai headline is empty");
+    if (typeof e.en !== "string" || !e.en.trim()) bad("the English headline is empty");
+    if (e.fs2 !== undefined && !/^\d{2}\.\d{2}\.\d{4}$/.test(e.fs2)) bad("the FS2 date must look like 15.06.0005");
+    if (e.x !== undefined && (typeof e.x !== "string" || e.x.length > 600)) bad("the summary is too long");
+    if (e.url !== undefined && !url.test(e.url)) bad("the link must start with http:// or https://");
+  });
+  return errors;
+}
+
+function clean(e) {
+  const out = { id: e.id, d: e.d };
+  if (e.fs2) out.fs2 = e.fs2;
+  out.tag = e.tag;
+  out.th = e.th.trim();
+  out.en = e.en.trim();
+  if (e.x && e.x.trim()) out.x = e.x.trim();
+  if (e.url && e.url.trim()) out.url = e.url.trim();
+  return out;
+}
+
+function fileId(v) {   // accepts a Google Drive link or the bare id
+  const s = String(v || "").trim();
+  const m = /\/d\/([\w-]{20,})/.exec(s) || /[?&]id=([\w-]{20,})/.exec(s);
+  return m ? m[1] : s;
+}
+
+export function imageDims(buf) {
+  try {
+    if (buf.toString("ascii", 8, 12) === "WEBP") {
+      const t = buf.toString("ascii", 12, 16);
+      if (t === "VP8X") return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+      if (t === "VP8 ") return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+      if (t === "VP8L") { const v = buf.readUInt32LE(21); return { w: (v & 0x3fff) + 1, h: ((v >> 14) & 0x3fff) + 1 }; }
+    }
+    if (buf.readUInt32BE(0) === 0x89504e47) return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+    if (buf[0] === 0xff && buf[1] === 0xd8) {
+      let i = 2;
+      while (i < buf.length) {
+        if (buf[i] !== 0xff) { i++; continue; }
+        const mk = buf[i + 1];
+        if (mk >= 0xc0 && mk <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(mk)) return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+        i += 2 + buf.readUInt16BE(i + 2);
+      }
+    }
+  } catch {}
+  return null;
+}
+
+const LAW_TYPES = ["constitution", "organic", "act", "code", "decree", "other"];
+
+function validDate(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+  if (!m) return false;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  return mo >= 1 && mo <= 12 && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d;
+}
+const text = (v) => typeof v === "string" && v.trim().length > 0;
+const fs2ok = (v) => v === undefined || v === "" || /^\d{2}\.\d{2}\.\d{4}$/.test(v);
+const driveId = (v) => typeof v === "string" && /^[\w-]{20,}$/.test(v);
+export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+/* one definition per set: the file, a tidy-up step, and the checks */
+export function rules(exists, live) {
+const deptKeys = () => live.departments.entries.map(e=>e.key);
+const SETS = {
+  announcements: {
+    file: "announcements.json",
+    prepare(data) {
+      const seen = new Map();
+      data.entries.forEach((e) => {
+        e.d = (e.d || "").trim(); e.th = (e.th || "").trim(); e.en = (e.en || "").trim(); e.file = fileId(e.file);
+        if (!e.fs2) delete e.fs2;
+        if (!e.id) { const n = (seen.get(e.d) || 0) + 1; seen.set(e.d, n); e.id = `${e.d}-${String(n).padStart(2, "0")}-${Math.random().toString(36).slice(2, 5)}`; }
+      });
+      return data;
+    },
+    validate(data) {
+      const errors = [];
+      if (!Array.isArray(data.entries)) return ["entries must be a list"];
+      const ids = new Set();
+      data.entries.forEach((e, i) => {
+        const n = `Announcement ${i + 1} (${(e.th || e.en || "untitled").slice(0, 40)})`;
+        if (ids.has(e.id)) errors.push(`${n}: duplicate id`); ids.add(e.id);
+        if (!validDate(e.d)) errors.push(`${n}: the date is not valid`);
+        if (!deptKeys().includes(e.by)) errors.push(`${n}: pick who issued it`);
+        if (!text(e.th)) errors.push(`${n}: the Thai title is empty`);
+        if (!text(e.en)) errors.push(`${n}: the English title is empty`);
+        if (!fs2ok(e.fs2)) errors.push(`${n}: the FS2 date must look like 15.06.0005`);
+        if (!driveId(e.file)) errors.push(`${n}: the Google Drive file is missing or not valid`);
+      });
+      return errors;
+    },
+  },
+
+  laws: {
+    file: "laws.json",
+    prepare(data) {
+      data.entries.forEach((e) => {
+        ["family", "ver"].forEach((k) => (e[k] = slug(e[k] || "")));
+        e.th = (e.th || "").trim(); e.en = (e.en || "").trim(); e.file = fileId(e.file);
+        if (!e.id) e.id = `${e.family}-${e.ver}`;
+        if (!e.fs2) delete e.fs2;
+      });
+      // in force = the newest version of each law (the provisional constitution and decrees never count)
+      const newest = {};
+      data.entries.forEach((e) => { if (e.type !== "decree" && e.ver !== "provisional" && (!newest[e.family] || e.d > newest[e.family].d)) newest[e.family] = e; });
+      data.entries.forEach((e) => { e.status = e.type === "decree" ? "decree" : newest[e.family] === e ? "current" : "replaced"; });
+      data.entries.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+      return data;
+    },
+    validate(data) {
+      const errors = [];
+      if (!Array.isArray(data.entries)) return ["entries must be a list"];
+      const ids = new Set();
+      data.entries.forEach((e, i) => {
+        const n = `Law ${i + 1} (${(e.th || e.en || "untitled").slice(0, 40)})`;
+        if (!e.family) errors.push(`${n}: it needs a law name key, like penal-code`);
+        if (!e.ver) errors.push(`${n}: it needs a version, like am3 or orig`);
+        if (ids.has(e.id)) errors.push(`${n}: another entry has the same law and version`); ids.add(e.id);
+        if (!LAW_TYPES.includes(e.type)) errors.push(`${n}: pick a type`);
+        if (!validDate(e.d)) errors.push(`${n}: the date is not valid`);
+        if (!text(e.th)) errors.push(`${n}: the Thai name is empty`);
+        if (!text(e.en)) errors.push(`${n}: the English name is empty`);
+        if (!fs2ok(e.fs2)) errors.push(`${n}: the FS2 date must look like 15.06.0005`);
+        if (!driveId(e.file)) errors.push(`${n}: the Google Drive file is missing or not valid`);
+      });
+      return errors;
+    },
+  },
+
+  elections: {
+    file: "elections.json",
+    prepare(data) {
+      data.entries.forEach((e) => {
+        e.no = Number(e.no); e.year = Number(e.year);
+        e.d = (e.d || "").trim(); if (!e.fs2) e.fs2 = "";
+        e.id = "e" + e.no;
+        e.results = (e.results || []).map((r) => ({ name: String(r.name || "").trim(), votes: Number(r.votes) })).filter((r) => r.name);
+        e.results.forEach((r) => { if (!data.candidates[r.name]) data.candidates[r.name] = "#bababa"; });
+      });
+      delete data.candidates[""];   // colors of people with no votes yet stay, so they are ready for the next election
+      data.entries.sort((a, b) => a.no - b.no);
+      return data;
+    },
+    validate(data) {
+      const errors = [];
+      if (!Array.isArray(data.entries)) return ["entries must be a list"];
+      const nos = new Set();
+      data.entries.forEach((e) => {
+        const n = `Election ${e.no}`;
+        if (!Number.isInteger(e.no) || e.no < 1) errors.push(`${n}: the number must be 1 or more`);
+        if (nos.has(e.no)) errors.push(`${n}: two elections have this number`); nos.add(e.no);
+        if (!Number.isInteger(e.year) || e.year < 0) errors.push(`${n}: the FS2 year must be a whole number`);
+        if (e.d && !validDate(e.d)) errors.push(`${n}: the date is not valid`);
+        if (!fs2ok(e.fs2)) errors.push(`${n}: the FS2 date must look like 06.12.0001`);
+        if (!e.results.length) errors.push(`${n}: add at least one candidate`);
+        e.results.forEach((r) => { if (!Number.isInteger(r.votes) || r.votes < 0) errors.push(`${n}: ${r.name} needs a whole number of votes`); });
+      });
+      Object.entries(data.candidates || {}).forEach(([k, v]) => { if (!/^#[0-9a-fA-F]{6}$/.test(v)) errors.push(`The color of ${k} must look like #ffbc1f`); });
+      return errors;
+    },
+  },
+
+  addresses: {
+    file: "addresses.json",
+    prepare(data) {
+      const used = new Set(data.entries.map((e) => e.id).filter(Boolean));
+      data.entries.forEach((e) => {
+        ["no", "street", "streetTh", "name", "nameTh", "owner", "ownerTh"].forEach((k) => (e[k] = String(e[k] ?? "").trim()));
+        ["x", "y", "z"].forEach((k) => { if (e[k] === "" || e[k] === null || e[k] === undefined || Number.isNaN(Number(e[k]))) delete e[k]; else e[k] = Math.round(Number(e[k])); });
+        if (!e.id) { let n = 1, id; do { id = `${slug(e.city)}-n${n++}`; } while (used.has(id)); e.id = id; used.add(id); }
+      });
+      return data;
+    },
+    validate(data) {
+      const errors = [];
+      if (!Array.isArray(data.entries) || !Array.isArray(data.cities)) return ["the address list is damaged"];
+      const cities = new Set(data.cities.map((c) => c.name));
+      data.cities.forEach((c) => { if (!text(c.name) || !text(c.th)) errors.push("Every city needs an English and a Thai name."); });
+      const keys = new Set();
+      data.entries.forEach((e, i) => {
+        const n = `Address ${i + 1} (${e.no || "?"}, ${e.street || "?"}, ${e.city || "?"})`;
+        if (!cities.has(e.city)) errors.push(`${n}: pick a city`);
+        ["no", "street", "streetTh", "name", "nameTh", "owner", "ownerTh"].forEach((k) => { if (!text(e[k])) errors.push(`${n}: ${k} is empty`); });
+        const have = ["x", "y", "z"].filter((k) => e[k] !== undefined).length;
+        if (have && have < 3) errors.push(`${n}: give X, Y, and Z together, or none of them`);
+        const key = `${e.city}|${e.no}|${e.street}`;
+        if (keys.has(key)) errors.push(`${n}: this address appears twice`); keys.add(key);
+      });
+      return errors;
+    },
+  },
+
+  departments: {
+    file: "departments.json",
+    prepare(data) {
+      data.entries.forEach((e) => {
+        ["en", "name", "th", "abbr", "short", "logo", "color", "colorDark"].forEach((k) => (e[k] = String(e[k] ?? "").trim()));
+        e.key = slug(e.key || e.abbr || e.en).replace(/-/g, "");
+        if (!e.name) e.name = e.en;
+        if (!e.short) e.short = e.abbr;
+        if (!e.colorDark) delete e.colorDark;
+      });
+      return data;
+    },
+    validate(data) {
+      const errors = [];
+      if (!Array.isArray(data.entries)) return ["the department list is damaged"];
+      const keys = new Set(), branches = new Set(data.branches.map((b) => b.id));
+      data.entries.forEach((e, i) => {
+        const n = `Department ${i + 1} (${e.en || e.key || "untitled"})`;
+        if (!e.key) errors.push(`${n}: it needs a key, like dod`);
+        if (keys.has(e.key)) errors.push(`${n}: another department has the same key`); keys.add(e.key);
+        if (!text(e.en)) errors.push(`${n}: the English name is empty`);
+        if (!text(e.th)) errors.push(`${n}: the Thai name is empty`);
+        if (!text(e.abbr)) errors.push(`${n}: the abbreviation is empty`);
+        if (!branches.has(e.branch)) errors.push(`${n}: pick a branch`);
+        if (!/^#[0-9a-fA-F]{6}$/.test(e.color)) errors.push(`${n}: the color must look like #56ccff`);
+        if (e.colorDark && !/^#[0-9a-fA-F]{6}$/.test(e.colorDark)) errors.push(`${n}: the dark-mode color must look like #56ccff`);
+        if (!/^img\/dept\/[\w.-]+\.(png|webp|jpe?g|svg)$/.test(e.logo) || !exists(e.logo)) errors.push(`${n}: the logo picture is missing`);
+      });
+      const ann = live.announcements.entries;
+      const gone = [...new Set(ann.map((a) => a.by))].filter((k) => !keys.has(k));
+      gone.forEach((k) => errors.push(`Announcements still use the department "${k}", so it cannot be removed. Change those announcements first.`));
+      return errors;
+    },
+  },
+
+  wiki: {
+    file: "wiki.json",
+    prepare(data) {
+      const old = Object.fromEntries(live.wiki.articles.map(a=>[a.id,a]));
+      const today = new Date().toISOString().slice(0, 10);
+      const used = new Set(data.articles.map((a) => a.id).filter(Boolean));
+      data.categories.forEach((c) => { c.id = slug(c.id || c.en); c.en = String(c.en || "").trim(); c.th = String(c.th || "").trim(); });
+      data.main = data.main || {};
+      data.main.featured = String(data.main.featured || "").trim();
+      data.main.dyk = (data.main.dyk || []).map((x) => ({ text: String((x && x.text) ?? x ?? "").trim() })).filter((x) => x.text);
+      const list = (v) => (Array.isArray(v) ? v : String(v || "").split(/[,\n]/)).map((x) => String(x).trim()).filter(Boolean);
+      data.articles.forEach((a) => {
+        ["th", "en", "summary", "body", "hero", "notice"].forEach((k) => (a[k] = String(a[k] ?? "").replace(/\r/g, "").trim()));
+        if (a.cat && !a.cats) a.cats = [a.cat];
+        delete a.cat;
+        a.cats = [...new Set(list(a.cats))];
+        a.aliases = list(a.aliases);
+        a.seealso = [...new Set(list(a.seealso))];
+        a.links = (a.links || []).map((x) => ({ label: String(x.label || "").trim(), url: String(x.url || "").trim() })).filter((x) => x.label || x.url);
+        a.infobox = a.infobox || {};
+        a.infobox.images = (a.infobox.images || []).map((x) => ({ src: String(x.src || "").trim(), cap: String(x.cap || "").trim() })).filter((x) => x.src);
+        a.infobox.rows = (a.infobox.rows || []).map((r) => ({ k: String(r.k || "").trim(), v: String(r.v || "").trim() })).filter((r) => r.k || r.v);
+        if (!a.id) { const b = slug(a.en || a.th) || "article"; let id = b, n = 2; while (used.has(id)) id = `${b}-${n++}`; a.id = id; used.add(id); }
+        const key = (x) => JSON.stringify([x.th, x.en, x.cats, x.summary, x.hero, x.infobox, x.body, x.aliases, x.seealso, x.links, x.notice]);
+        const o = old[a.id];
+        const oldKey = o ? key({ ...o, cats: o.cats || (o.cat ? [o.cat] : []), aliases: o.aliases || [], seealso: o.seealso || [], links: o.links || [], notice: o.notice || "" }) : "";
+        a.updated = o && oldKey === key(a) ? (o.updated || today) : today;
+      });
+      return data;
+    },
+    validate(data) {
+      const errors = [];
+      if (!Array.isArray(data.articles) || !Array.isArray(data.categories)) return ["the wiki data is damaged"];
+      const cats = new Set(data.categories.map((c) => c.id));
+      data.categories.forEach((c) => { if (!c.id || !text(c.en) || !text(c.th)) errors.push("Every category needs an English and a Thai name."); });
+      const ids = new Set(data.articles.map((a) => a.id));
+      const seen = new Set();
+      data.articles.forEach((a, i) => {
+        const n = `Article ${i + 1} (${a.th || a.en || "untitled"})`;
+        if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(a.id)) errors.push(`${n}: the web name must use only lowercase English letters, numbers, and dashes`);
+        if (seen.has(a.id)) errors.push(`${n}: another article has the same web name`);
+        seen.add(a.id);
+        if (!text(a.th)) errors.push(`${n}: the Thai title is empty`);
+        if (!a.cats.length) errors.push(`${n}: pick at least one category`);
+        a.cats.filter((c) => !cats.has(c)).forEach(() => errors.push(`${n}: a category no longer exists`));
+        a.seealso.filter((x) => !ids.has(x) || x === a.id).forEach((x) => errors.push(`${n}: "See also" points to an article that does not exist (${x})`));
+        a.links.forEach((l) => { if (!text(l.label) || !/^https?:\/\/\S+$/.test(l.url)) errors.push(`${n}: every outside link needs a name and an address starting with https://`); });
+        const inBody = (a.body.replace(/`[^`\n]*`/g, "").match(/!\[[^\]]*\]\([^)\s]+\)/g) || []).map((m) => /\(([^)\s]+)\)$/.exec(m)[1]);
+        [...inBody, a.hero, ...a.infobox.images.map((x) => x.src)].filter(Boolean)
+          .filter((pp) => !/^https?:/.test(pp) && (!/^img\//.test(pp) || pp.includes("..") || !exists(pp)))
+          .forEach((pp) => errors.push(`${n}: the picture ${pp} was not found`));
+      });
+      if (data.main.featured && !ids.has(data.main.featured)) errors.push("The featured article does not exist.");
+      return errors;
+    },
+  },
+
+  maps: {
+    file: "maps.json",
+    prepare(data) { return data; },
+    validate(data) {
+      const errors = [];
+      if (!Array.isArray(data.maps)) return ["the map list is damaged"];
+      data.maps.forEach((m) => {
+        const n = `Map of ${m.city || "?"}`;
+        if (!text(m.city)) errors.push("A map has no city name.");
+        if (!/^img\/map\/[\w.-]+\.(webp|png|jpe?g)$/.test(m.img || "") || !exists(m.img || "")) errors.push(`${n}: the picture file is missing`);
+        ["x0", "z0"].forEach((k) => { if (!Number.isInteger(m[k])) errors.push(`${n}: ${k} must be a whole number`); });
+        if (!(m.scale > 0) || !(m.w > 0) || !(m.h > 0)) errors.push(`${n}: the size or zoom is not valid`);
+      });
+      return errors;
+    },
+  },
+
+  // the train network and the line-diagram signs made from it (the Transit page of the admin)
+  transit: {
+    file: "transit.json",
+    prepare(data) {
+      data.stations = (data.stations || []).map((s) => {
+        const o = { id: slug(s.id || s.en), en: String(s.en || "").trim(), th: String(s.th || "").trim() };
+        if (s.mapLabel && String(s.mapLabel).trim()) o.mapLabel = String(s.mapLabel).trim();
+        const walk = (s.walk || []).filter(Boolean);
+        if (walk.length) o.walk = [...new Set(walk)];
+        return o;
+      });
+      data.lines = (data.lines || []).map((l) => {
+        const used = new Set((l.stops || []).map((p) => String(p.ext || "").trim()).filter(Boolean));
+        // per extension: a shuttle, and the stop it leaves the line at (only what is set, only for names in use)
+        const exts = Object.fromEntries(Object.entries(l.exts || {}).filter(([k]) => used.has(k)).map(([k, v]) => [k, { ...(v?.shuttle ? { shuttle: true } : {}), ...(v?.from ? { from: String(v.from) } : {}) }]).filter(([, v]) => Object.keys(v).length));
+        return {
+        code: String(l.code || "").trim().toUpperCase(), name: String(l.name || "").trim(), color: String(l.color || "").toLowerCase(),
+        kind: l.kind === "intercity" ? "intercity" : "fmrt", loop: !!l.loop,
+        level: ["underground", "ground", "elevated"].includes(l.level) ? l.level : "ground",
+        ...(Number(l.layer) ? { layer: Number(l.layer) } : {}),
+        stops: (l.stops || []).map((p) => {
+          const o = { st: p.st, n: String(p.n || "").trim(), status: p.status || "open" };
+          if (p.label && p.label.trim()) o.label = p.label.trim();
+          if (p.bars && p.bars.trim()) o.bars = p.bars.trim().toUpperCase().split(/[\s,]+/).join(" ");
+          if (p.ext && String(p.ext).trim()) o.ext = String(p.ext).trim();
+          return o;
+        }),
+        ...(Object.keys(exts).length ? { exts } : {}),
+        ...(l.overview && typeof l.overview === "object" && Object.keys(l.overview).length ? { overview: l.overview } : {}),
+        };
+      });
+      data.signs = (data.signs || []).map((g) => ({ ...g, id: slug(g.id || g.name) || "sign", name: String(g.name || "").trim() }));
+      if (data.map && typeof data.map === "object") {
+        const ids = new Set(data.stations.map((s) => s.id));
+        for (const id of Object.keys(data.map.nodes || {})) if (!ids.has(id)) delete data.map.nodes[id];
+      }
+      return data;
+    },
+    validate(data) {
+      const errors = [];
+      const ids = new Set(), codes = new Set(), signIds = new Set();
+      data.stations.forEach((s) => {
+        if (!s.id || !s.en) errors.push(`A station has no English name.`);
+        else if (ids.has(s.id)) errors.push(`Two stations share the id "${s.id}".`);
+        ids.add(s.id);
+      });
+      data.stations.forEach((s) => (s.walk || []).forEach((w) => { if (!ids.has(w)) errors.push(`${s.en}: the footpath link "${w}" is not a station.`); }));
+      data.lines.forEach((l) => {
+        const n = `Line ${l.code || l.name || "?"}`;
+        if (!/^[A-Z0-9]{1,4}$/.test(l.code)) errors.push(`${n}: the code must be 1 to 4 letters or digits.`);
+        else if (codes.has(l.code)) errors.push(`${n}: two lines share this code.`);
+        codes.add(l.code);
+        if (!text(l.name)) errors.push(`${n}: the name is empty.`);
+        if (!/^#[0-9a-f]{6}$/.test(l.color)) errors.push(`${n}: pick a color.`);
+        l.stops.forEach((p, i) => {
+          if (!ids.has(p.st)) errors.push(`${n}, stop ${i + 1}: pick a station.`);
+          if (!/^[\w.-]{1,6}$/.test(p.n)) errors.push(`${n}, stop ${i + 1}: the number is missing.`);
+          if (!["open", "construction", "planned", "closed"].includes(p.status)) errors.push(`${n}, stop ${i + 1}: pick a status.`);
+        });
+      });
+      data.signs.forEach((g) => {
+        if (signIds.has(g.id)) errors.push(`Two signs share the id "${g.id}".`);
+        signIds.add(g.id);
+        if (!text(g.name)) errors.push(`A sign has no name.`);
+        if (!codes.has(g.line)) errors.push(`Sign "${g.name}": pick a line.`);
+        if (!(g.bw >= 1 && g.bw <= 16 && g.bh >= 1 && g.bh <= 16)) errors.push(`Sign "${g.name}": the size must be 1 to 16 blocks.`);
+      });
+      return errors;
+    },
+  },
+};
+
+SETS.news = {validate: d=>validate(d.entries), prepare: d=>({entries:d.entries.map(clean)})};
+return SETS;
+}

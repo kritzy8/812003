@@ -1,0 +1,15 @@
+**
+!fs2-cms/*.mjs
+!fs2-cms/*.js
+!fs2-cms/*.html
+!fs2-cms/*.py
+!fs2-cms/seed.json
+fs2-cms/test.mjs
+!frozenserver2/*.html
+!frozenserver2/html/**
+!frozenserver2/css/**
+!frozenserver2/js/**
+!frozenserver2/img/**
+!webapp/transit/*.js
+!webapp/transit/fa-icons.json
+**/.*
