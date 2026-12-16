@@ -266,6 +266,9 @@
           ${a.en && a.en !== a.th ? `<p class="wen">${esc(a.en)}</p>` : ""}
           <p class="tagline">From the Frozen Server 2 wiki, the encyclopedia of the world${from ? ` <em class="redir">(Redirected from ${esc(from)})</em>` : ""}</p>
           ${a.notice ? `<div class="ambox"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>${R.inline(a.notice, ctx)}</div></div>` : ""}
+          ${a.place ? `<div class="ambox"><div><b>${esc(a.place.name)}</b><br>${esc(a.place.detail)}
+            ${a.place.x !== undefined ? `<br>X ${esc(String(a.place.x))} · Y ${esc(String(a.place.y))} · Z ${esc(String(a.place.z))}` : ""}
+            ${a.place.points || a.place.x !== undefined ? `<br><a href="map.html#place=${encodeURIComponent(a.place.id)}">Show on map</a>` : ""}</div></div>` : ""}
           ${ib}
           <div class="wbody">${html}
             ${seealso.length ? `<h2 id="see-also">See also · ดูเพิ่ม</h2><ul class="cols">${seealso.map((x) => `<li><a class="wl" href="${url.a(x.id)}" lang="th">${esc(x.th)}</a></li>`).join("")}</ul>` : ""}

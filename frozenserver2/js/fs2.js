@@ -207,8 +207,15 @@
     </li>`;
 
   /* shared with the post composer so its preview matches the real list exactly */
-  /* a city's flag, from img/flag/<city-name>.webp (a city with no flag file simply shows none) */
-  const flag = (city) => `<img class="flag" src="img/flag/${String(city).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.webp" alt="" width="24" height="16" loading="lazy" onerror="this.remove()">`;
+  const flag = (city) => {
+    const saved = window.FS2_CITIES?.find(c=>c.name===city)?.flag;
+    const slug = String(city).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (saved === "" || (!saved && !slug)) return "";
+    return `<img class="flag" src="${esc(saved || "img/flag/"+slug+".webp")}" alt="" width="24" height="16" loading="lazy">`;
+  };
+  document.addEventListener("error", e=>{
+    if (e.target.matches?.("img.flag")) e.target.remove();
+  },true);
   document.querySelectorAll('.cities a[href*="#city="]').forEach((a) => a.insertAdjacentHTML("afterbegin", flag(decodeURIComponent(a.getAttribute("href").split("#city=")[1]))));
 
   window.FS2 = { entryHTML, fmt, fmtFs, MONTHS, tags, esc, ic, EXT, flag };
