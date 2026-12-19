@@ -36,7 +36,7 @@
         if (t) document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
-    <link rel="stylesheet" href="css/fs2.css" />
+    <link rel="stylesheet" href="css/fs2.css?v=ededcd0eba6e" />
   </head>
   <body data-page="home">
     <a class="skip" href="#main">Skip to content</a>
@@ -70,14 +70,14 @@
             <div class="stat"><b data-count="nations">2</b><span>Nations</span></div>
             <div class="stat"><b data-count="cities">7</b><span>Cities</span></div>
             <div class="stat"><b>6</b><span>Players</span></div>
-            <div class="stat"><b data-count="laws">38</b><span>Laws passed</span></div>
+            <div class="stat"><b data-count="buildings">163</b><span>Building</span></div>
           </div>
         </div>
 
         <!-- departments -->
-        <section class="depts" aria-label="Federal departments">
+        <section class="depts" aria-labelledby="departments-heading">
           <div class="wrap">
-            <p class="label mono">Meet the departments</p>
+            <h2 class="label" id="departments-heading">Our departments</h2>
           </div>
           <div class="marquee">
             <ul></ul>
@@ -91,7 +91,7 @@
           <div class="sec-head">
             <div>
               <span class="mono eyebrow">Services · บริการและข้อมูล</span>
-              <h2>Need something? <span>Start here.</span></h2>
+              <h2>Need something? Start here.</h2>
             </div>
           </div>
           <div class="cards">
@@ -101,7 +101,7 @@
               ></span>
               <h3>Announcements</h3>
               <span class="th">ประกาศรัฐบาล</span>
-              <p>Fresh word from the government and its departments.</p>
+              <p>The latest announcements from our government.</p>
               <span class="go"
                 >View announcements
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
@@ -113,8 +113,7 @@
               <h3>Current laws</h3>
               <span class="th">กฎหมายที่บังคับใช้</span>
               <p>
-                The rules everyone plays by today, from the constitution down,
-                as PDFs.
+                Browse the laws currently in force.
               </p>
               <span class="go"
                 >View current laws
@@ -151,7 +150,7 @@
               ></span>
               <h3>Addresses</h3>
               <span class="th">ที่อยู่</span>
-              <p>Find where anything is, from a shop to a palace.</p>
+              <p>Find buildings, places and their addresses.</p>
               <span class="go"
                 >Look up an address
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
@@ -171,7 +170,7 @@
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </a>
             <a
-              class="card lg"
+              class="card lg photo-card wiki-photo"
               href="wiki.html"
             >
               <span class="ico"
@@ -183,10 +182,6 @@
                 Everything about the world's history, culture, and how it all
                 works.
               </p>
-              <div class="chips">
-                <span>การก่อตั้ง</span><span>ประวัติศาสตร์</span
-                ><span>ยุคเริ่มแรกหลังการก่อตั้ง</span>
-              </div>
               <span class="go"
                 >Read the wiki
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
@@ -215,10 +210,7 @@
           <div class="sec-head">
             <div>
               <span class="mono eyebrow">News · ข่าวล่าสุด</span>
-              <h2>
-                What's happening.
-                <span class="nw">Updates, laws, and builds.</span>
-              </h2>
+              <h2>What's new in FS2?</h2>
             </div>
             <a class="more link" href="news.html"
               >All news
@@ -235,9 +227,7 @@
           <div class="sec-head">
             <div>
               <span class="mono eyebrow">About · เกี่ยวกับ</span>
-              <h2 class="one-line">
-                A free society, <span class="nw">built block by block.</span>
-              </h2>
+              <h2>Get to know Frozen Server 2</h2>
             </div>
           </div>
           <div class="about">
@@ -256,7 +246,7 @@
               </p>
               <div class="vision">
                 <div>
-                  <span class="mono">Vision</span>
+                  <h3>Vision</h3>
                   <p>โลกที่ทุกคนสามารถเป็นอะไรก็ได้โดยไร้ซึ่งข้อจำกัด</p>
                   <p>
                     The world where everyone can be anything, without limits.
@@ -267,7 +257,7 @@
             <div class="facts-card">
             <dl class="facts">
               <div>
-                <dt><i class="fa-solid fa-landmark" aria-hidden="true"></i>Government</dt>
+                <dt>Government</dt>
                 <dd>
                   Federal direct democracy<small
                     >ประชาธิปไตยทางตรงแบบสหพันธรัฐ</small
@@ -275,7 +265,7 @@
                 </dd>
               </div>
               <div>
-                <dt><i class="fa-solid fa-user-tie" aria-hidden="true"></i>Led by</dt>
+                <dt>Led by</dt>
                 <dd>
                   The President<small
                     >the head of state, elected by players</small
@@ -283,17 +273,17 @@
                 </dd>
               </div>
               <div>
-                <dt><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>Laws</dt>
+                <dt>Laws</dt>
                 <dd>
                   <span data-count="laws">38</span><small data-laws="sentence"></small>
                 </dd>
               </div>
               <div>
-                <dt><i class="fa-solid fa-cube" aria-hidden="true"></i>Version</dt>
+                <dt>Version</dt>
                 <dd>Minecraft 26.3</dd>
               </div>
               <div>
-                <dt><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>Mod loader</dt>
+                <dt>Mod loader</dt>
                 <dd>Fabric</dd>
               </div>
             </dl>
@@ -308,7 +298,7 @@
           <div class="sec-head">
             <div>
               <span class="mono eyebrow">Atlas · ประเทศและเมือง</span>
-              <h2>Two nations, <span>seven cities.</span></h2>
+              <h2>Explore our world</h2>
             </div>
             <a
               class="more link"
@@ -370,11 +360,10 @@
           </div>
           <div class="nations">
             <div class="card nation">
-              <span class="mono">Nation 01</span>
               <h3>Republic of BLACKPINK</h3>
               <p class="th">สาธารณรัฐแบล็คพิงก์</p>
               <div class="cities">
-                <a href="map.html#city=BLACKPINK%20City">BLACKPINK City <small>CAPITAL</small></a>
+                <a href="map.html#city=BLACKPINK%20City">BLACKPINK City <small>Capital</small></a>
                 <a href="map.html#city=Forestland">Forestland</a>
                 <a href="map.html#city=Ban%20Phai">Ban Phai</a>
                 <a href="map.html#city=Hanyang">Hanyang</a>
@@ -383,11 +372,10 @@
               </div>
             </div>
             <div class="card nation">
-              <span class="mono">Nation 02 · Monarchy</span>
               <h3>Kingdom of Slåensø</h3>
               <p class="th">ราชอาณาจักรสโลนโซ</p>
               <div class="cities">
-                <a href="map.html#city=Hovedstad">Hovedstad <small>CAPITAL</small></a>
+                <a href="map.html#city=Hovedstad">Hovedstad <small>Capital</small></a>
               </div>
             </div>
           </div>
@@ -400,7 +388,7 @@
           <div class="sec-head">
             <div>
               <span class="mono eyebrow">Government · โครงสร้างรัฐบาล</span>
-              <h2>Three branches. <span>One federation.</span></h2>
+              <h2>How our government works</h2>
               <p>
                 Who does what? The President leads, every citizen has a seat in
                 the People's Parliament, and the Central Court makes sure the
@@ -450,7 +438,7 @@
     <script src="data/news.js"></script>
     <script src="data/departments.js"></script>
     <script src="data/laws.js"></script>
-    <script src="data/addresses.js"></script>
-    <script src="js/fs2.js"></script>
+    <script src="data/addresses.js?v=20261217-4"></script>
+    <script src="js/fs2.js?v=b8c78f34da8e"></script>
   </body>
 </html>

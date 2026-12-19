@@ -16,10 +16,10 @@ mix the two: FS2 is light by default, has rounded corners, and uses shadows.
 
 1. **Official first.** Every page opens with the official strip, the masthead with the seal, and the
    navy navigation bar. A visitor should always know this is the government's site.
-2. **One accent.** The world blue `#56ccff` (the color of the snowflake emblem) is the only decorative
-   color. It marks the active tab, the bottom edge of navy bands, eyebrows, and focus on dark surfaces.
+2. **One accent.** The world blue `#56ccff` (the color of the snowflake emblem) marks active navigation,
+   key actions, and focus on dark surfaces. Neutral dividers and borders structure the rest of the interface.
    Department colors appear only where a department is meant (labels, swatches, news types).
-3. **Light by default.** White paper, deep-navy text. Dark mode exists only when the reader picks it with
+3. **Light by default.** White paper, deep-navy text. Dark mode uses lightly blue-tinted charcoal and exists only when the reader picks it with
    the theme button. It is never taken from the system setting.
 4. **Bilingual, English-led chrome.** Navigation, buttons, and labels are in American English. Thai sits
    next to it as a second line (`<span>` under a title, `.th` under a card name), never replacing it.
@@ -29,8 +29,8 @@ mix the two: FS2 is light by default, has rounded corners, and uses shadows.
 6. **Data, not markup.** Lists that change (news, laws, announcements, elections, addresses, departments,
    maps, wiki) live in `_admin/*.json` and are built into `data/*.js`. Pages render them with JavaScript.
    Nobody edits `data/*.js` by hand.
-7. **Quiet motion.** Short color and background transitions (0.12 to 0.2 s). The only moving parts are the
-   department marquee and the atlas carousel, and both stop for `prefers-reduced-motion`.
+7. **Quiet motion.** Short color and background transitions (0.12 to 0.2 s). The department marquee,
+   atlas carousel, and one-time home stats animation respect `prefers-reduced-motion`.
 
 ---
 
@@ -60,7 +60,7 @@ mistake.
 
 | Page | File | `data-page` | Data it loads (besides `news`) |
 |---|---|---|---|
-| Home | `index.html` | `home` | departments, laws |
+| Home | `index.html` | `home` | departments, laws, addresses |
 | News | `news.html` | `news` | |
 | Government overview | `government.html` | `gov` | departments |
 | Announcements | `announcements.html` | `gov` | departments, announcements |
@@ -86,26 +86,27 @@ Defined on `:root` (light) and `:root[data-theme="dark"]` in `css/fs2.css`.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--bg` | `#ffffff` | `#0b1220` | page background |
-| `--surface` | `#ffffff` | `#121b2e` | cards, tables, inputs |
-| `--elev` | `#f2f6fb` | `#0f1829` | tinted bands, hover rows, table heads |
-| `--line` | `#dfe6f0` | white 10% | dividers inside cards |
-| `--line-2` | `#c8d3e3` | white 20% | card and input borders |
-| `--text` | `#0e1c3a` | `#eef2f8` | main text |
-| `--soft` | `#2c3b57` | `#c6cfdd` | secondary body text |
-| `--muted` | `#52627d` | `#9aa6ba` | captions, meta, Thai second lines |
-| `--navy` | `#12274d` | `#0e1b36` | navbar, page heads, primary buttons, icon tiles |
-| `--navy-deep` | `#0b1a36` | `#08101f` | official strip, footer, dropdown menus |
+| `--bg` | `#ffffff` | `#141619` | page background |
+| `--surface` | `#ffffff` | `#1e2024` | cards, tables, inputs |
+| `--elev` | `#f2f6fb` | `#191b1e` | tinted bands and secondary surfaces |
+| `--line` | `#dfe6f0` | `#33363a` | dividers inside cards |
+| `--line-2` | `#c8d3e3` | `#41444a` | card and input borders |
+| `--text` | `#0e1c3a` | `#eeeeee` | main text |
+| `--soft` | `#2c3b57` | `#cccccc` | secondary body text |
+| `--muted` | `#52627d` | `#aaaaaa` | captions, meta, Thai second lines |
+| `--navy` | `#12274d` | `#17191d` | primary buttons, table heads and information panels |
+| `--navy-deep` | `#0b1a36` | `#111318` | official strip, footer, dropdown menus and dark-mode page heads/navbar |
 | `--accent` | `#56ccff` | `#56ccff` | the one accent (see principle 2) |
-| `--accent-text` | `#0a63a8` | `#56ccff` | accent used as text on white (eyebrows, small caps) |
-| `--link` | `#0b5cab` | `#86bdff` | links, "Read more", focus outline |
-| `--shadow` | soft two-layer shadow | none | cards, tables |
+| `--accent-text` | `#0a63a8` | `#56ccff` | accent text on the page background |
+| `--link` | `#0b5cab` | `#56ccff` | links, "Read more", focus outline |
+| `--shadow` | light single-layer shadow | none | cards, tables |
 
 Rules:
 - `--accent` is too light for text on white. Use `--accent-text` or `--link` for words.
 - On navy, text is white (`#fff`) or white at 70 to 82% for secondary lines, never `--muted`.
 - Text on an `--accent` fill is navy `#0b1a36` / `#101d33`, never white.
-- Dark mode has no shadows. Borders carry the structure instead.
+- Dark mode uses lightly blue-tinted charcoal surfaces and borders while retaining cyan interactive
+  highlights and meaningful category colors. Hero and photograph overlays have the same subtle cool tint.
 
 ### Department colors
 
@@ -164,13 +165,12 @@ The six news tags reuse department colors so the meaning carries over.
 | Wiki article title | 32 to 46px | -0.03em |
 | Card title | 19px (large card 26px) | -0.02em |
 
-- **Two-tone section titles.** A section title is a statement in two parts; the second part is a
-  `<span>` in `--muted`, on its own line: `Three branches. <span>One federation.</span>`.
-  Add `.one-line` to keep both parts on one line.
-- **Small caps labels** (`.mono`, footer column heads, table heads, eyebrows): 12 to 12.5px, weight 600 to
-  700, uppercase, letter-spacing 0.06 to 0.1em, `--muted`. Despite the name, `.mono` uses the sans font.
+- **Section titles.** Use a single, natural heading in the primary text color, such as "Need something? Start here."
+  or "How our government works".
+- **Labels** (`.mono`, footer column heads, table heads, eyebrows): 13 to 14px, weight 600, sentence case.
+  Despite the name, `.mono` uses the sans font.
 - **Numbers** in dates, counts, and stats use `font-variant-numeric: tabular-nums`.
-- **Eyebrow:** a 28px by 3px accent bar followed by a small-caps label, above a section title.
+- **Eyebrow:** a small muted bilingual category label above a section title.
 
 ---
 
@@ -178,10 +178,11 @@ The six news tags reuse department colors so the meaning carries over.
 
 - **Container:** `.wrap` = `min(1180px, 100% - 48px)`, centered (32px gutter under 760px).
 - **Radius:** `--r: 6px` for cards and buttons, 8 to 10px for wiki cards and dialogs, 50% for the seal and
-  carousel buttons. Labels (`.tag`, `.dept`, `.status-chip`, `.chips span`) are deliberately sharp: radius 0.
+  carousel buttons. Indicators (`.tag`, `.dept`, `.status-chip`, `.branch .abbr`) have square corners;
+  supplemental chips (`.chips span`) have a 4px radius.
 - **Section rhythm:** `section.block` has 104px top padding (76px on phones). Every other section is
   `.tint`: an `--elev` band with lines above and below, so white and pale-blue bands alternate.
-- **Section head:** `.sec-head` holds the eyebrow, the two-tone `h2`, an optional lead paragraph
+- **Section head:** `.sec-head` holds the eyebrow, the `h2`, an optional lead paragraph
   (`max-width: 58ch`), and a "more" link pushed to the right.
 - **Reading width:** paragraphs are capped around 54 to 70ch.
 
@@ -214,21 +215,21 @@ footer from one place.
 </body>
 ```
 
-1. **Official strip** (`.gov-strip`): navy-deep, 13px. Left: flag icon and "An official website of the
-   **Federal Government of Frozen Server 2**". Right: "Run by players, for players".
-2. **Masthead** (`.masthead`): white. The seal (`img/dept/fed.png` in a 58px circle with an accent ring),
+1. **Official strip** (`.gov-strip`): navy-deep, 13px. Flag icon and "An official website of the
+   **Federal Government of Frozen Server 2**".
+2. **Masthead** (`.masthead`): white. The seal (`img/dept/fed.png` in a 58px circle with a neutral ring),
    "Frozen Server 2" and the line "Federal Government · รัฐบาลกลางแห่ง Frozen Server 2". The theme
    button sits on the right.
-3. **Navbar** (`.navbar`): navy, sticky at the top, 3px accent bottom edge. Items: Home, News, Government
-   (with a dropdown: Announcements, Elections, Laws, Addresses), Map, Wiki. Each has a small accent icon.
+3. **Navbar** (`.navbar`): navy, sticky at the top. Items: Home, News, Government
+   (with a dropdown: Announcements, Elections, Laws, Addresses), Map, Wiki. Each has a small monochrome icon.
    The current page gets a lighter background and an accent underline. A "Latest news" button
    (accent fill) sits on the right. The dropdown opens on hover (with a short close delay), on the arrow
    button, and closes on Escape, outside click, scroll, or resize. Its height is written to `--nav-h` so
    sticky elements below can sit under it.
 4. **Page head** (`.page-head`, every page except Home and the wiki): navy band with breadcrumbs
    (`<div id="crumbs" data-here="News" data-parent="government.html" data-parent-label="Government">`),
-   a big title with an optional muted second part, and a lead paragraph.
-5. **Footer**: navy-deep with a 5px accent top edge. Seal and name, three link columns (Government,
+   a title and a lead paragraph.
+5. **Footer**: navy-deep. Seal and name, three link columns (Government,
    Services, This site), then the base line with copyright ("under the license to Triangle"), the
    archive address, and credits.
 6. **Back to top** (`.ttt`): a 44px navy square bottom-right that appears after 600px of scrolling.
@@ -252,61 +253,77 @@ footer from one place.
 
 ### Hero (Home only)
 Night photo of the world (`img/web/hero-night.webp`) under a navy gradient that fades from left to right,
-a 4px accent bottom edge, eyebrow line, huge title, English tagline, Thai tagline, lead, and buttons.
+with a large title, English tagline, and buttons.
 The stats card (`.stats`) overlaps the bottom of the hero by 82px on a pale `--elev` band.
 
 ### Stats
-`.stats`: one white card, 4px accent top edge, five equal cells split by lines. Big number (34 to 52px)
-and a muted label. Two columns under 1000px.
+`.stats`: one white card with a thin neutral border, five equal cells split by lines. Big number (34 to 52px)
+and a muted label. The home stats show world age, nations, cities, players, and buildings
+(from the address directory). Digits roll upward from zero together over 1.3s
+on page load when motion is enabled. Two columns under 1000px.
 
 ### Department marquee
-`.depts`: department logos and abbreviations scrolling sideways forever, grey and faded until hovered,
+`.depts`: the "Our departments" heading above logos and abbreviations scrolling sideways, grey and faded until hovered,
 with faded edges (CSS mask). Pauses on hover. With reduced motion it becomes a static wrapped list.
 
 ### Cards
-- `.card`: white, 1px line, 6px radius, soft shadow. Icon tile (`.ico`, 42px navy square with a white
-  icon), title, Thai line (`.th`), muted text, and a "go" link at the bottom. Linked cards turn their
+- `.card`: white, 1px line, 6px radius, light shadow. A simple monochrome icon (`.ico`) where helpful,
+  title, Thai line (`.th`), muted text, and a "go" link at the bottom. Linked cards turn their
   border navy on hover.
-- `.card.lg` spans two columns. `.card.photo-card` is a photo with a dark bottom gradient and white
-  text (the accent is used for its icon tile and link).
+- Use `--card-pad` (24px desktop, 20px on phones) for standard card insets on all four sides.
+  Smaller cards use `--card-pad-compact` (20px desktop, 16px on phones).
+- `.card.lg` spans two columns with the same padding. `.card.photo-card` uses actual FS2 photography
+  with a gradient fading upward from the bottom and white text with a shadow. Its icon and heading align at the top with the other service
+  cards, while the link stays at the bottom. The home map and wiki cards use photographs of Hanyang
+  and BLACKPINK City.
 - Grids: `.cards` (4 columns), `.quick` (5 columns on Government), `.vm` (2 columns), `.nations`,
-  `.branches` (3 columns).
+  `.branches` (full-width Executive panel, Legislative and Judicial side by side below).
 
 ### Labels (one style everywhere)
-`.tag`, `.dept`, `.status-chip`, `.branch .abbr`, `.chips span`: a sharp outlined box in the label's
-color `--c` with a solid 11px color block on the left. The color comes from a news type, a department,
-or a law status. In dark mode, uncolored labels fall back to `--muted`.
+News category tags (`.tag`), department and law type labels (`.dept`), law status indicators
+(`.status-chip`), and branch abbreviations (`.branch .abbr`) use square corners, a colored border,
+a solid strip at the left, and the theme surface behind the text. The color `--c` comes from the
+news category, department, law type or status. Announcements use the same label style for the
+issuing department. `.chips span` uses subdued neutral backgrounds for supplemental information.
 
 ### News
-- **Home:** `.entries` card with `.entry` rows: a 5px colored stripe on the left (news type), meta
-  column (date, FS2 date, tag), title, English line, excerpt. The newest entry has a soft tinted
-  background and a larger title.
+- **Home:** `.entries` card with alternating neutral row backgrounds, thin dividers and a meta column
+  (date, FS2 date, tag), followed by the title, English line and excerpt. Entry titles share the same
+  size. On phones the metadata sits above the content.
 - **News page:** sticky `.controls` bar under the navbar (type filters, search, count), year tabs, and
-  compact `.row-btn` rows (date, tag, title, chevron) that expand into `.row-body` details.
+  compact `.row-btn` rows (date, tag, title, chevron) with alternating backgrounds that expand into
+  `.row-body` details.
 - **Dates** are shown twice: the real date (`Jun 15, 2025`) and the FS2 calendar date (`Jun 15, 5`,
   stored as `DD.MM.YYYY`).
 
 ### Filters
-`.filters button`: small outlined buttons. Selected = `aria-pressed="true"`, navy fill (accent fill in
-dark mode). Type filters show their type color in the icon. Counts sit in a small `sup`.
+`.filters button`: square-edged buttons with a colored border and solid left strip, matching the
+indicator labels. Category, law type, law status and department filters reuse their indicator colors.
+Other filters use a neutral color. Selected = `aria-pressed="true"`, solid navy fill (accent fill
+in dark mode), with the left strip matching the contrasting text color.
+Counts sit in a small `sup`.
 
 ### Data tables
-`table.data` inside `.table-wrap` (white card): small-caps header on `--elev`, 16 to 20px cell padding,
-hover tint per row. Column classes set widths (`.c-date`, `.c-title`, `.c-by`, `.c-doc`, `.c-type`,
+`table.data` inside `.table-wrap`: sentence-case white header text on navy, 16 to 20px cell padding,
+alternating surface and pale blue-gray rows, and a distinct hover tint. Column classes set widths
+(`.c-date`, `.c-title`, `.c-by`, `.c-doc`, `.c-type`,
 `.c-status`, `.c-addr`, `.c-name`, `.c-owner`, `.c-loc`). Under 760px each row becomes a stacked block
 and the header hides.
 
 ### Facts list
-`.facts-card` with `.facts` rows: an icon tile and muted label on the left (180px), the value in bold on
-the right, optional small muted note under it.
+`.facts-card` with `.facts` rows: a muted label on the left, the value in bold on the right, and an
+optional small muted note under it. Thin horizontal lines divide the rows.
 
 ### Vision box
-`.vision`: navy panel with a 5px accent left edge, small accent label, the statement in 22px white,
+`.vision`: navy panel with a simple heading, the statement in 22px white,
 and a smaller translation under it.
 
 ### Government page parts
-- `.branch` cards (top border navy, accent in dark) listing departments with logos and abbreviations.
-- `.emblem`: the emblem on a navy tile beside its explanation. `.formula`: the emblem built from its
+- `.branch` cards list departments with logos and abbreviations, with thin neutral borders and standard
+  card padding. Executive spans both columns and lists departments in a two-column grid that grows with
+  the data. Legislative and Judicial have equal heights underneath. On phones all panels and department
+  lists stack in one column. The final department row has no extra bottom padding.
+- `.emblem`: the emblem directly on the section background beside its explanation. `.formula`: the emblem built from its
   parts, with `+` and `=` operators.
 - `.dept-emblems`: grid of department logos with names and meanings.
 - `.swatches`: color chips with name and hex, for the official color table.
@@ -326,12 +343,25 @@ a horizontal vote bar in the candidate's color, and votes with percent. The winn
 - `.tp` small outlined buttons ("Copy /tp", "Map").
 - `.mapdlg`: a `<dialog>` with the city map, pixel-sharp at zoom (`image-rendering: pixelated`), and a
   pulsing pink pin for the chosen address.
-- Map page: `.viewer` (drag and zoom tiles, 4px accent top edge), city boxes `.cbox` with an accent label,
+- Map page: `.viewer` (drag and zoom tiles), city boxes `.cbox` with an accent label,
   pins `.mpin`, zoom controls `.vcontrols`, coordinate readout `.vread`.
-- Address popup `.vpop`, in three parts: a navy header with a 3px accent edge (`.vp-head`: city
-  with flag as a small-caps line, the address as the title, white close button); the body (`.vp-body`:
-  building name, Thai name, then a small-caps "Owner" label with the owner); and a tinted footer
-  (`.vp-foot`: coordinates on the left, the "Copy /tp" button on the right).
+- At a mapped T-junction on the same level, the through road's fill covers the end of a higher-class branch.
+- A public station marker uses the station's main entrance. Its line panel lists the named entrances for directions.
+  In Land & Roads, stops can share a named door. Merging doors reassigns those stops and preserves their track points.
+  **Use existing address** makes a door follow an address pin, with one shared marker while transit is visible.
+- The public map and Land & Roads editor draw zebra crossings as closely spaced, flat stripes across the road.
+  Use pale paint on colored surfaces and muted blue-gray on white or light-gray streets in the light palette.
+- In the Land & Roads map toolbar, **Dim roads** sits beside the basemap selector. It saves locally and sets
+  road fills to 40% opacity while keeping road edges, nodes, and zebra crossings fully opaque.
+- In the Land & Roads editor, search leads the sidebar when nothing is selected. An address inspector starts
+  with the house number, city, and linked street or soi. Place details and plot fields follow, while the
+  approach road and entrance coordinates live under Routing and location. Road inspectors put type and name
+  above access settings and open Segments and nodes when a segment is selected on the map.
+- The place card uses the site surface behind the Font Awesome place icon, the place name, Thai name and linked address.
+  Directions, Start here and Copy /tp pair round icon backgrounds with labels. Directions uses the solid blue treatment.
+  Compact rows show ownership and coordinates. On narrow maps, the sheet opens with the header and actions
+  visible. Tap or swipe its handle to show the details and any linked articles or transit lines.
+- The road card shares the place card header and uses separate rows for road type, direction and status.
 - City flags (`.flag`): 24 by 16px with a hairline ring.
 
 ### Focus and states
@@ -349,16 +379,16 @@ shared with the admin preview, so both always look the same.
 
 - **No page head.** A slim white `.wbar` replaces the navy page head: the wiki logo ("Frozen Server 2
   Wiki" / สารานุกรมโลก), the search box with suggestions, and a Random button.
-- **Home:** `.welcome` panel (accent left edge, article count), featured article, category cards
-  (`.ccard`, accent left edge), article cards (`.acard` with thumbnail), "Did you know", "In the news",
+- **Home:** `.welcome` panel (article count), featured article, category cards
+  (`.ccard`), article cards (`.acard` with thumbnail), "Did you know", "In the news",
   "On this day", recently updated.
 - **Article:** title and English title, then tabs (Read, Cite, Tools menu with text size). Contents list
   (`.wtoc`) sticky in a 240px left column, numbered 1, 1.1, 2. The text (`.wbody`) with the infobox
   (`.winfo`, 320px) floated right into it. References, see also, outside links, the navbox of all
   categories, and the "last edited" line at the bottom.
-- **Infobox:** navy header with the Thai title and a 3px accent edge, pictures (side by side, or full
+- **Infobox:** navy header with the Thai title, pictures (side by side, or full
   width one under another with `layout: "stack"`), and label/value rows. A label starting with `#` is a
-  section header row tinted with the accent.
+  section header row on `--elev`.
 - **Text styles:** `h2` with a line under it, `h3`, `h4`; links underlined in `--link`; red links for
   missing articles; `.callout` boxes (note = accent edge, warning = amber, tip = green); `.hatnote`;
   footnote numbers; tables with lines on every cell (short code cells never wrap); figures with captions,
@@ -384,7 +414,7 @@ station names in Thai, dates as `3 พฤษภาคม 2023` and FS2 dates as 
 
 - Photos are screenshots of the world. Use WebP, about 1400px wide for content, smaller for cards.
 - Pixel art (flags, maps) is scaled up with nearest-neighbor so blocks stay sharp; never blur it.
-- Photo cards and hero images always get a dark gradient behind white text.
+- Photo cards and hero images always get a dark overlay behind white text.
 - Every image has `alt` text; decorative ones use `alt=""`.
 
 ---
@@ -535,12 +565,12 @@ Do:
   `#foot`, and `js/fs2.js` last.
 - Use the tokens. A new component should look right in both themes without extra rules.
 - Give department-related things the department color through `--c` or `--d-<key>`.
-- Keep the accent for edges, bars, and markers.
+- Keep the accent for active navigation, key actions, focus indicators, and meaningful markers.
 
 Don't:
 - Add a second accent color or gradients other than the dark photo overlays.
 - Put `--accent` text on white, or `--muted` text on navy.
-- Round the labels, or square the cards.
+- Add decorative stripes to cards or headings.
 - Follow the system dark mode automatically.
 - Hard-code lists in HTML that already exist in `_admin/*.json`.
 - Split "Frozen Server 2" across lines.

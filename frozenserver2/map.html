@@ -28,7 +28,7 @@
         if (t) document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
-    <link rel="stylesheet" href="css/fs2.css" />
+    <link rel="stylesheet" href="css/fs2.css?v=20261218-4" />
   </head>
   <body data-page="map">
     <a class="skip" href="#main">Skip to content</a>
@@ -42,7 +42,8 @@
         </div>
       </div>
 
-      <div class="mapstage">
+      <div class="mapstage" id="mapStage">
+        <button type="button" id="exitFullMap" aria-label="Exit full map" hidden><span aria-hidden="true">✕</span> Exit<span class="exit-full-label"> full map</span></button>
         <div class="wrap mapbar">
           <div class="mapsearch">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
@@ -51,12 +52,14 @@
           </div>
           <button id="directions" aria-expanded="false" aria-controls="trip" aria-label="Directions" title="Directions"><i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i><span>Directions</span></button>
           <select id="cities" aria-label="Go to a city"></select>
-          <div id="views" role="group" aria-label="Map style">
-            <button data-view="map" aria-pressed="false" aria-label="Map" title="Map"><i class="fa-regular fa-map" aria-hidden="true"></i><span>Map</span></button>
-            <button data-view="imagery" aria-pressed="false" aria-label="World imagery" title="World imagery"><i class="fa-solid fa-satellite" aria-hidden="true"></i><span>World imagery</span></button>
-            <button data-view="hybrid" aria-pressed="true" aria-label="Hybrid" title="Hybrid"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>Hybrid</span></button>
+          <div class="mapstyles">
+            <div id="views" role="group" aria-label="Map style">
+              <button data-view="map" aria-pressed="false" aria-label="Map" title="Map"><i class="fa-regular fa-map" aria-hidden="true"></i><span>Map</span></button>
+              <button data-view="imagery" aria-pressed="false" aria-label="World imagery" title="World imagery"><i class="fa-solid fa-satellite" aria-hidden="true"></i><span>World imagery</span></button>
+              <button data-view="hybrid" aria-pressed="true" aria-label="Hybrid" title="Hybrid"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>Hybrid</span></button>
+            </div>
+            <button id="layerToggle" popovertarget="layerPanel" aria-label="Layers and road colors" title="Layers and road colors"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>Layers</span></button>
           </div>
-          <button id="layerToggle" popovertarget="layerPanel" aria-label="Layers and road colors" title="Layers and road colors"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>Layers</span></button>
           <div id="layerPanel" popover="auto" role="region" aria-label="Layers and road colors">
             <div class="layer-heading"><strong>Map layers</strong>
               <button popovertarget="layerPanel" popovertargetaction="hide" aria-label="Close layers"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -97,8 +100,8 @@
             <div class="vcontrols">
               <button type="button" id="zin" aria-label="Zoom in">+</button>
               <button type="button" id="zout" aria-label="Zoom out">−</button>
-              <button type="button" id="zfit" aria-label="Show the whole world">⛶</button>
-
+              <button type="button" id="zfit" aria-label="Show the whole world" title="Show the whole world"><i class="fa-solid fa-earth-asia" aria-hidden="true"></i></button>
+              <button type="button" id="fullMap" aria-label="Full map" title="Full map" aria-controls="mapStage"><span aria-hidden="true">⛶</span></button>
             </div>
             <div id="scaleBar"></div>
             <div class="vread" id="read" aria-hidden="true"></div>
@@ -116,11 +119,11 @@
     <footer id="foot"></footer>
 
     <script src="data/news.js"></script>
-    <script src="data/addresses.js"></script>
-    <script src="data/maps.js"></script>
+    <script src="data/addresses.js?v=20261217-4"></script>
+    <script src="data/maps.js?v=20261218-2"></script>
     <script src="js/fs2.js"></script>
     <script src="js/map-time.js"></script>
     <script src="js/tiles.js"></script>
-    <script type="module" src="js/map.js"></script>
+    <script type="module" src="js/map.js?v=20261218-9"></script>
   </body>
 </html>
