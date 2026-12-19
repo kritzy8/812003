@@ -11,6 +11,8 @@
     box-shadow: 0 24px 60px rgba(10, 20, 40, 0.28), 0 2px 8px rgba(10, 20, 40, 0.12); font: 15px/1.5 Inter, "Noto Sans Thai", system-ui, sans-serif; }
   .ui-pop::backdrop { background: rgba(10, 20, 40, 0.42); backdrop-filter: blur(2px); }
   .ui-pop[open] { animation: ui-in 0.16s ease-out; }
+  .ui-pop { max-height: 90dvh; overflow: auto; }
+  .ui-pop .ui-head > div:last-child { min-width: 0; overflow-wrap: anywhere; }
   @keyframes ui-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
   .ui-pop form { display: grid; gap: 16px; padding: 22px 24px 20px; margin: 0; }
   .ui-pop .ui-head { display: flex; gap: 14px; align-items: flex-start; }
@@ -38,7 +40,7 @@
   .ui-toast.out { opacity: 0; transform: translateY(6px); transition: 0.2s; }
   .ui-toast i { margin-top: 3px; }
   .ui-toast.ok i { color: #4cc27f; } .ui-toast.error i { color: #f06b60; } .ui-toast.info i { color: #6c9cf0; }
-  .ui-toast span { flex: 1; white-space: pre-line; overflow-wrap: anywhere; }
+  .ui-toast span { flex: 1; white-space: pre-line; overflow-wrap: anywhere; max-height: 35vh; overflow: auto; }
   .ui-toast button { all: unset; cursor: pointer; opacity: 0.6; padding: 0 4px; font-size: 18px; line-height: 1; }
   .ui-toast button:hover { opacity: 1; }
   @keyframes ui-toast-in { from { opacity: 0; transform: translateY(10px); } }
@@ -68,6 +70,20 @@
         </div></form>`;
       document.body.appendChild(d);
       const input = d.querySelector("input");
+      d.setAttribute("aria-label", title);
+      if (input) {
+        const submit = d.querySelector(".ui-ok");
+        if (o.required) {
+          const validate = () => { submit.disabled = !input.value.trim(); };
+          input.addEventListener("input", validate);
+          validate();
+        }
+        input.addEventListener("keydown", e => {
+          if (e.key !== "Enter" || e.isComposing) return;
+          e.preventDefault();
+          submit.click();
+        });
+      }
       d.addEventListener("close", () => {
         const yes = d.returnValue === "ok";
         d.remove();
@@ -99,12 +115,14 @@
       t.addEventListener("mouseenter", () => clearTimeout(timer));
       t.addEventListener("mouseleave", () => (timer = setTimeout(close, 1500)));
     }
+    return close;
   }
 
   /* Leaving with unsaved changes. A reload, closing the tab or typing an address can only get the browser's own
      "Leave site?" box (pages are not allowed to style it), but links on the page get this popup instead.
      ui.guard(() => dirty) once per page; the page's own beforeunload should skip when ui.leaving is true. */
   function guard(isDirty) {
+    window.ui.hasUnsavedChanges = isDirty;
     document.addEventListener("click", async (e) => {
       const a = e.target.closest?.("a[href]");
       if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -127,7 +145,18 @@
     alert: (m, o) => pop("alert", m, o),
     prompt: (m, o) => pop("prompt", m, o),
     toast,
+    reload(message) {
+      try { sessionStorage.setItem("fs2-feedback", message); } catch {}
+      window.ui.leaving = true;
+      location.reload();
+    },
     guard,
+    hasUnsavedChanges: () => false,
     leaving: false,
   };
+  try {
+    const message = sessionStorage.getItem("fs2-feedback");
+    sessionStorage.removeItem("fs2-feedback");
+    if (message) toast(message, {kind:"ok"});
+  } catch {}
 })();

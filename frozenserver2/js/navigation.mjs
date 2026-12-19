@@ -11,9 +11,22 @@ export function stationLocations(lines,position,editing=false) {
     if (!groups.has(key)) groups.set(key,{id:stop.st,point,lines:[],tracks:[]});
     const group=groups.get(key);
     group.lines.push(line);
-    if (stop.track) group.tracks.push({line,point:stop.track});
+    if (stop.track) group.tracks.push({line,point:stop.track,entrance:point});
   }
   return [...groups.values()];
+}
+export function stationMarkers(lines,position,mainEntrance) {
+  const stations=new Map();
+  for (const entrance of stationLocations(lines,position)) {
+    let group=stations.get(entrance.id);
+    if (!group) {
+      group={id:entrance.id,point:mainEntrance(entrance.id) || entrance.point,lines:[],tracks:[]};
+      stations.set(entrance.id,group);
+    }
+    for (const line of entrance.lines) if (!group.lines.includes(line)) group.lines.push(line);
+    group.tracks.push(...entrance.tracks);
+  }
+  return [...stations.values()];
 }
 export function railNetwork(stations,lines,addresses) {
   const stops=new Map(stations.map(s=>[s.id,{...s,entrances:[],lines:[]}]));
@@ -74,7 +87,10 @@ export function directions(roads,rail,start,end,ride,drive=false) {
   if (ride) for (const station of rail.stops.values()) {
     const key="s:"+station.id;
     if (station.world) positions.set(key,station.world);
-    for (const a of station.entrances.filter(accessible)) {
+    const linkedAddresses=new Map(station.entrances.map(a=>[a.id,a]));
+    const doorAddresses=new Map((station.doors || []).filter(d=>linkedAddresses.has(d.address))
+      .map(d=>[d.point.join(),linkedAddresses.get(d.address)]));
+    for (const a of station.entrances.filter(a=>accessible(a) && doorAddresses.get(pin(a).join())!==a)) {
       entries.add(a);
       if (!positions.has(key)) positions.set(key,pin(a));
       const walk=distance(pin(a),positions.get(key));
@@ -82,25 +98,27 @@ export function directions(roads,rail,start,end,ride,drive=false) {
     }
     // Keep one interchange identity while routing each service through its own platform.
     const doors=new Map();
+    function addDoor(point) {
+      const coord=point.join();
+      if (!doors.has(coord)) {
+        const [x,z]=point;
+        const id="rail:"+station.id+":"+coord;
+        const entry=doorAddresses.get(coord) ||
+          [start,end].find(a=>a.id===id && distance(pin(a),point)===0) || {id,x:x-.5,z:z-.5};
+        if (accessible(entry)) entries.add(entry);
+        positions.set(entry,point);
+        if (!positions.has(key)) positions.set(key,point);
+        for (const other of [key,...doors.values()])
+          connect(entry,other,{walk:"Station transfer"},distance(point,positions.get(other)));
+        doors.set(coord,entry);
+      }
+      return doors.get(coord);
+    }
+    for (const door of station.doors || []) addDoor(door.point);
     for (const line of station.lines) {
       const stop=line.stops.find(s=>s.st===station.id);
       const platform=line.code+":"+station.id;
-      let door=key;
-      if (stop.entrance) {
-        const coord=stop.entrance.join();
-        if (!doors.has(coord)) {
-          const [x,z]=stop.entrance;
-          const entry={id:"rail:"+station.id+":"+coord,x:x-.5,z:z-.5};
-          entries.add(entry);
-          positions.set(entry,stop.entrance);
-          if (!positions.has(key)) positions.set(key,stop.entrance);
-          for (const other of [key,...doors.values()]) {
-            connect(entry,other,{walk:"Station transfer"},distance(stop.entrance,positions.get(other)));
-          }
-          doors.set(coord,entry);
-        }
-        door=doors.get(coord);
-      }
+      const door=stop.entrance ? addDoor(stop.entrance) : key;
       const entrance=positions.get(door),point=stop.track || entrance;
       platforms.set(platform,{door,point});
     }

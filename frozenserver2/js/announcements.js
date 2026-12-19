@@ -29,7 +29,7 @@
       <tr>
         <td class="c-date" data-label="Date"><b>${fmt(a.d)}</b>${a.fs2 ? `<span>FS2 ${esc(fmtFs(a.fs2))}</span>` : ""}</td>
         <td class="c-title" data-label="Announcement"><span class="t-th" lang="th">${esc(a.th)}</span><span class="t-en">${esc(a.en)}</span></td>
-        <td class="c-by" data-label="Issued by"><span class="dept" style="--c: var(--d-${esc(a.by)})">${esc(name(a.by))}</span></td>
+        <td class="c-by" data-label="Issued by"><span class="dept" style="--c: var(--d-${esc(a.by)}, var(--muted))">${esc(name(a.by))}</span></td>
         <td class="c-doc" data-label="Document"><a class="btn sm" href="https://drive.google.com/file/d/${esc(a.file)}/view" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Open PDF</a></td>
       </tr>`).join("");
     table.hidden = !rows.length;

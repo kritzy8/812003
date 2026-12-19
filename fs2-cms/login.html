@@ -77,19 +77,17 @@
         color: #001018;
         cursor: pointer;
       }
-      p {
-        margin: 12px 0 0;
-        color: #ff8795;
-        font-size: 14px;
-      }
+      .ui-toast.error i::before { content: "!"; font-style: normal; }
+      .ui-toast.ok i::before { content: "✓"; font-style: normal; }
     </style>
+    <script src="/frozenserver2/_admin/ui.js" defer></script>
     <script src="/login.js" defer></script>
   </head>
   <body>
     <main>
       <header>Frozen Server 2 &nbsp; / &nbsp; Admin</header>
       <h1>Frozen Server 2</h1>
-      <form method="post">
+      <form method="post" novalidate>
         <label for="password">Password</label>
         <input
           id="password"
@@ -99,7 +97,6 @@
           autofocus
         />
         <button>Sign in &nbsp; →</button>
-        <p role="alert"></p>
       </form>
     </main>
   </body>

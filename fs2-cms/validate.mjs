@@ -182,11 +182,10 @@ const SETS = {
   addresses: {
     file: "addresses.json",
     prepare(data) {
-      const used = new Set(data.entries.map((e) => e.id).filter(Boolean));
       data.entries.forEach((e) => {
         ["no", "street", "streetTh", "name", "nameTh", "owner", "ownerTh"].forEach((k) => (e[k] = String(e[k] ?? "").trim()));
         ["x", "y", "z"].forEach((k) => { if (e[k] === "" || e[k] === null || e[k] === undefined || Number.isNaN(Number(e[k]))) delete e[k]; else e[k] = Math.round(Number(e[k])); });
-        if (!e.id) { let n = 1, id; do { id = `${slug(e.city)}-n${n++}`; } while (used.has(id)); e.id = id; used.add(id); }
+        if (!e.id) e.id = crypto.randomUUID();
       });
       return data;
     },
@@ -194,6 +193,12 @@ const SETS = {
       const errors = [];
       if (!Array.isArray(data.entries) || !Array.isArray(data.cities)) return ["the address list is damaged"];
       const cities = new Set(data.cities.map((c) => c.name));
+      if (new Set(data.cities.map(c=>c.name.trim().toLowerCase())).size!==data.cities.length)
+        errors.push("City names must be unique.");
+      for (const c of data.cities) {
+        if (c.flag && (!/^img\/flag\/[\w.-]+\.webp$/.test(c.flag) || !exists(c.flag)))
+          errors.push("Choose a valid uploaded flag for "+c.name+".");
+      }
       data.cities.forEach((c) => { if (!text(c.name) || !text(c.th)) errors.push("Every city needs an English and a Thai name."); });
       const keys = new Set();
       data.entries.forEach((e, i) => {
@@ -267,7 +272,7 @@ const SETS = {
         a.infobox.images = (a.infobox.images || []).map((x) => ({ src: String(x.src || "").trim(), cap: String(x.cap || "").trim() })).filter((x) => x.src);
         a.infobox.rows = (a.infobox.rows || []).map((r) => ({ k: String(r.k || "").trim(), v: String(r.v || "").trim() })).filter((r) => r.k || r.v);
         if (!a.id) { const b = slug(a.en || a.th) || "article"; let id = b, n = 2; while (used.has(id)) id = `${b}-${n++}`; a.id = id; used.add(id); }
-        const key = (x) => JSON.stringify([x.th, x.en, x.cats, x.summary, x.hero, x.infobox, x.body, x.aliases, x.seealso, x.links, x.notice]);
+        const key = (x) => JSON.stringify([x.th, x.en, x.cats, x.summary, x.hero, x.infobox, x.body, x.aliases, x.seealso, x.links, x.notice, x.place]);
         const o = old[a.id];
         const oldKey = o ? key({ ...o, cats: o.cats || (o.cat ? [o.cat] : []), aliases: o.aliases || [], seealso: o.seealso || [], links: o.links || [], notice: o.notice || "" }) : "";
         a.updated = o && oldKey === key(a) ? (o.updated || today) : today;
@@ -325,6 +330,12 @@ const SETS = {
       data.stations = (data.stations || []).map((s) => {
         const o = { id: slug(s.id || s.en), en: String(s.en || "").trim(), th: String(s.th || "").trim() };
         if (s.mapLabel && String(s.mapLabel).trim()) o.mapLabel = String(s.mapLabel).trim();
+        if (s.world) o.world=s.world;
+        if (s.doors !== undefined) o.doors=Array.isArray(s.doors)
+          ? s.doors.map(d=>({id:d?.id,name:String(d?.name ?? "").trim(),point:d?.point,
+            ...(d?.address!==undefined && {address:d.address}),...(d?.lineCodes!==undefined && {lineCodes:d.lineCodes})}))
+          : s.doors;
+        if (s.mainDoor !== undefined) o.mainDoor=s.mainDoor;
         const walk = (s.walk || []).filter(Boolean);
         if (walk.length) o.walk = [...new Set(walk)];
         return o;
@@ -340,6 +351,14 @@ const SETS = {
         ...(Number(l.layer) ? { layer: Number(l.layer) } : {}),
         stops: (l.stops || []).map((p) => {
           const o = { st: p.st, n: String(p.n || "").trim(), status: p.status || "open" };
+          if (p.via?.length) o.via=p.via;
+          if (p.pendingTrack===true) o.pendingTrack=true;
+          for (const key of ["entrance","track"]) if (p[key]!==undefined) o[key]=p[key];
+          if (p.door!==undefined) {
+            o.door=p.door;
+            const door=data.stations.find(s=>s.id===p.st)?.doors;
+            if (Array.isArray(door)) o.entrance=door.find(d=>d.id===p.door)?.point;
+          }
           if (p.label && p.label.trim()) o.label = p.label.trim();
           if (p.bars && p.bars.trim()) o.bars = p.bars.trim().toUpperCase().split(/[\s,]+/).join(" ");
           if (p.ext && String(p.ext).trim()) o.ext = String(p.ext).trim();
@@ -349,6 +368,15 @@ const SETS = {
         ...(l.overview && typeof l.overview === "object" && Object.keys(l.overview).length ? { overview: l.overview } : {}),
         };
       });
+      // Stop and line removal also removes the corresponding exit assignments.
+      const stationLines=new Map(data.stations.map(s=>[s.id,new Set()]));
+      for (const line of data.lines) for (const stop of line.stops) stationLines.get(stop.st)?.add(line.code);
+      for (const station of data.stations) if (Array.isArray(station.doors)) for (const door of station.doors) {
+        if (Array.isArray(door.lineCodes) && door.lineCodes.every(code=>typeof code==="string")) {
+          door.lineCodes=[...new Set(door.lineCodes.map(code=>code.trim().toUpperCase()))]
+            .filter(code=>stationLines.get(station.id).has(code));
+        }
+      }
       data.signs = (data.signs || []).map((g) => ({ ...g, id: slug(g.id || g.name) || "sign", name: String(g.name || "").trim() }));
       if (data.map && typeof data.map === "object") {
         const ids = new Set(data.stations.map((s) => s.id));
@@ -359,7 +387,23 @@ const SETS = {
     validate(data) {
       const errors = [];
       const ids = new Set(), codes = new Set(), signIds = new Set();
+      const worldPoint=p=>Array.isArray(p) && p.length===2 && p.every(n=>Number.isSafeInteger(n) && Math.abs(n)<=30000000);
+      const entrancePoint=p=>Array.isArray(p) && p.length===2 && p.every(n=>Number.isFinite(n) && Number.isSafeInteger(n*2) && Math.abs(n)<=30000000.5);
+      const doorsByStation=new Map();
       data.stations.forEach((s) => {
+        if (s.world && !worldPoint(s.world)) errors.push("Invalid station position for "+s.en);
+        const doors=new Set();
+        doorsByStation.set(s.id,doors);
+        if (s.doors!==undefined && !Array.isArray(s.doors)) errors.push(s.en+": invalid entrances.");
+        if (Array.isArray(s.doors)) for (const door of s.doors) {
+          if (!door || typeof door.id!=="string" || !/^[a-z0-9-]{1,80}$/.test(door.id) || doors.has(door.id) ||
+              !text(door.name) || !entrancePoint(door.point) || (door.address!==undefined && !text(door.address)))
+            errors.push(s.en+": give each entrance a unique ID, name and position.");
+          else doors.add(door.id);
+          if (door?.lineCodes!==undefined && (!Array.isArray(door.lineCodes) || door.lineCodes.some(code=>typeof code!=="string")))
+            errors.push(s.en+": choose valid lines for each entrance.");
+        }
+        if (s.mainDoor!==undefined && !doors.has(s.mainDoor)) errors.push(s.en+": choose an existing main entrance.");
         if (!s.id || !s.en) errors.push(`A station has no English name.`);
         else if (ids.has(s.id)) errors.push(`Two stations share the id "${s.id}".`);
         ids.add(s.id);
@@ -373,6 +417,13 @@ const SETS = {
         if (!text(l.name)) errors.push(`${n}: the name is empty.`);
         if (!/^#[0-9a-f]{6}$/.test(l.color)) errors.push(`${n}: pick a color.`);
         l.stops.forEach((p, i) => {
+          const pointOK=p.door===undefined ? worldPoint : entrancePoint;
+          for (const key of ["entrance","track"]) if (p[key]!==undefined && !pointOK(p[key])) errors.push(n+" has an invalid "+key+" position.");
+          if (p.door!==undefined && !doorsByStation.get(p.st)?.has(p.door))
+            errors.push(n+", stop "+(i+1)+": choose an entrance belonging to this station.");
+          if (p.pendingTrack && p.status==="open")
+            errors.push(l.code+p.n+" · "+(data.stations.find(s=>s.id===p.st)?.en || p.st)+" has no connected track. Connect it in Land & Roads before opening.");
+          if (p.via && (!Array.isArray(p.via) || p.via.length>1000 || !p.via.every(worldPoint))) errors.push(n+" has invalid track points.");
           if (!ids.has(p.st)) errors.push(`${n}, stop ${i + 1}: pick a station.`);
           if (!/^[\w.-]{1,6}$/.test(p.n)) errors.push(`${n}, stop ${i + 1}: the number is missing.`);
           if (!["open", "construction", "planned", "closed"].includes(p.status)) errors.push(`${n}, stop ${i + 1}: pick a status.`);

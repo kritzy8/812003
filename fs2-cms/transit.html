@@ -136,12 +136,6 @@
       .stops tr[data-status="planned"] td.no { box-shadow: inset 3px 0 0 #9aa6ba; }
       .stops tr[data-status="closed"] td.no { box-shadow: inset 3px 0 0 #b3261e; }
 
-      .problems { display: grid; gap: 4px; list-style: none; padding: 0; margin: 0; }
-      .problems:empty { display: none; }
-      .problems li { font-size: 14px; color: #b3261e; }
-      .banner { padding: 8px 14px; border-radius: 6px; font-size: 14.5px; }
-      .banner[data-kind="ok"] { border: 1px solid #66c28a; background: #effaf3; color: #0d4d27; }
-      .banner[data-kind="error"] { border: 1px solid #e6b8b4; background: #fdecea; color: #7a1a14; }
       .btn.danger { color: #b3261e; border-color: #e6b8b4; }
       .btn.danger:hover:not(:disabled) { background: #fdecea; color: #b3261e; }
       .used { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -206,6 +200,7 @@
   <body>
     <div class="adm-top">
       <div id="workspace" data-revision="CURRENT_REVISION" data-site="PUBLIC_ORIGIN"></div>
+      <script src="/frozenserver2/_admin/ui.js"></script>
       <script src="/frozenserver2/_admin/workspace.js"></script>
       <div class="in">
         <h1><img src="/frozenserver2/img/dept/fed.png" alt="" />FS2 Admin</h1>
@@ -218,6 +213,7 @@
           <a href="/frozenserver2/_admin/data#addresses">Addresses</a>
           <a href="/frozenserver2/_admin/data#maps">Maps</a>
           <a href="/frozenserver2/_admin/data#wiki">Wiki</a>
+          <a href="/frozenserver2/_admin/land">Land &amp; Roads</a>
           <a href="/frozenserver2/_admin/transit" aria-current="true">Transit</a>
         </nav>
       </div>
@@ -245,8 +241,6 @@
       <div class="adm-pane">
         <div class="adm-scroll"><div class="pane" id="pane"></div></div>
         <div class="adm-bar">
-          <div id="msg"></div>
-          <ul class="problems" id="problems"></ul>
           <div class="bar-row">
             <span class="state" id="state">Loading…</span>
             <span class="grow"></span>
@@ -276,7 +270,6 @@
       </form>
     </dialog>
 
-    <script src="/frozenserver2/_admin/ui.js"></script>
     <script type="module" src="/frozenserver2/_admin/transit.js"></script>
   </body>
 </html>

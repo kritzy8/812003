@@ -137,14 +137,14 @@
         $("items").addEventListener("click", (ev) => {
           const b = ev.target.closest("button[data-id]");
           if (!b) return;
-          selected = b.dataset.id; banner(null); fill(); renderList();
+          selected = b.dataset.id; fill(); renderList();
         });
 
         $("new").addEventListener("click", () => {
           const e = { id: newId(), d: today(), tag: "gov", th: "", en: "" };
           entries.unshift(e); fresh.add(e.id); selected = e.id;
           $("q").value = ""; $("ftag").value = ""; $("fyear").value = "";
-          banner(null); renderFilters(); renderList(); fill(); touch();
+          renderFilters(); renderList(); fill(); touch();
           f.elements.th.focus();
           $("items").scrollTop = 0;
         });
@@ -152,39 +152,39 @@
           const e = current(); if (!e) return;
           const copy = Object.assign({}, e, { id: newId() });
           entries.splice(entries.indexOf(e) + 1, 0, copy); fresh.add(copy.id); selected = copy.id;
-          banner(null); renderList(); fill(); touch();
+          renderList(); fill(); touch();
         });
         $("del").addEventListener("click", async () => {
           const e = current(); if (!e) return;
           if (!(await ui.confirm(`“${e.th || e.en || "(empty)"}”\n\nIt is removed from the list when you press Save draft.`, { title: "Delete this post?", ok: "Delete", danger: true }))) return;
           entries = entries.filter((x) => x !== e); fresh.delete(e.id); selected = null;
-          banner(null); renderFilters(); renderList(); fill(); touch();
+          ui.toast("Post removed. Save the draft to keep this change.");
+          renderFilters(); renderList(); fill(); touch();
         });
         $("caption").addEventListener("click", async () => {
           const e = current(); if (!e) return;
           const text = [e.th, e.en, e.x ? "\n" + e.x : "", e.url ? "\n" + e.url : "", "\n#FrozenServer2"].filter((s) => s !== "").join("\n");
-          try { await navigator.clipboard.writeText(text); banner("ok", "Caption copied."); } catch (err) { banner("error", "Copying was blocked by the browser."); }
+          try { await navigator.clipboard.writeText(text); ui.toast("Caption copied.", {kind:"ok"}); } catch (err) { ui.toast("Copying was blocked by the browser.", {kind:"error"}); }
         });
-
-        function banner(kind, html) {
-          const b = $("banner");
-          b.hidden = !kind;
-          if (!kind) return;
-          b.dataset.kind = kind; b.innerHTML = html;
-        }
 
         $("save").addEventListener("click", async () => {
           const bad = badOnes();
-          if (bad.length || fsError) { banner("error", "<b>Fix these first:</b><ul>" + bad.map((e) => `<li>${esc(e.th || e.en || "(empty post)")}</li>`).join("") + "</ul>"); return; }
+          if (bad.length || fsError) {
+            const problems = [fsError, ...bad.map(e => e.th || e.en || "(empty post)")].filter(Boolean);
+            return ui.alert(problems.join("\n"), {title:"Check these posts", error:true});
+          }
           $("save").disabled = true;
           try {
             const r = await workspaceFetch("/frozenserver2/_admin/api/save", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin": "1" }, body: JSON.stringify({ entries }) });
             const j = await r.json();
-            if (!j.ok) { banner("error", "<b>Not saved.</b><ul>" + (j.errors || ["Unknown error"]).map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>"); updateState(); return; }
+            if (!j.ok) {
+              updateState();
+              return ui.alert(j.errors.join("\n"), {title:"Could not save news", error:true});
+            }
             dirty = false; fresh.clear(); updateState(); renderList();
-            banner("ok", "News draft saved. Preview before publishing.");
+            ui.toast("News draft saved. Preview before publishing.", {kind:"ok"});
           } catch (err) {
-            banner("error", "<b>Could not reach the admin.</b> Check your connection."); updateState();
+            ui.toast("Could not reach the admin. Check your connection.", {kind:"error"}); updateState();
           }
         });
 

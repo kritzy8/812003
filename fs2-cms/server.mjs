@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { Store, Problem, source } from "./store.mjs";
+import { atlasData } from "./land.mjs";
 import { limits, upload } from "./media.mjs";
 
 const port = Number(process.env.PORT || 4174);
@@ -37,6 +38,10 @@ const types = {".webp":"image/webp",".png":"image/png",".jpg":"image/jpeg",".jpe
   ".gif":"image/gif",".avif":"image/avif",".svg":"image/svg+xml",".ico":"image/x-icon"};
 const html = "text/html; charset=utf-8";
 const json = "application/json; charset=utf-8";
+function mapPage(html,version) {
+  const updated=store.state.mapTimes[version];
+  return html.replace('id="mapUpdated"',()=>`id="mapUpdated" datetime="${updated || ""}"`);
+}
 
 async function body(req, limit) {
   const chunks = [];
@@ -72,8 +77,9 @@ const server = http.createServer(async (req,res) => {
     for (const [key,expires] of sessions) if (expires <= now) sessions.delete(key);
     const signedIn = sessions.has(token);
     const page=route.replace(/\/$/,"");
-    if (get && !signedIn && ["",base,base+"/data",base+"/transit"].includes(page)) return send(200,file("login.html"),html);
+    if (get && !signedIn && ["",base,base+"/data",base+"/transit",base+"/land"].includes(page)) return send(200,file("login.html"),html);
     if (get && route === "/login.js") return send(200,file("login.js"),"text/javascript; charset=utf-8");
+    if (get && route === base+"/ui.js") return send(200,file("../webapp/transit/ui.js"),js);
     const setCookie = (value,seconds) => res.setHeader("Set-Cookie",
       cookie+"="+value+"; HttpOnly; SameSite=Strict; Path=/; Max-Age="+seconds+(secure ? "; Secure" : ""));
     if (!get && route === base+"/api/login") {
@@ -91,15 +97,17 @@ const server = http.createServer(async (req,res) => {
       return send(200,{ok:true});
     }
     if (!signedIn) throw new Problem("Sign in again in a new tab, then retry your changes.",401);
-    const pages=new Map([["","admin"],[base,"admin"],[base+"/data","data"],[base+"/transit","transit"]]);
+    const pages=new Map([["","admin"],[base,"admin"],[base+"/data","data"],[base+"/transit","transit"],[base+"/land","land"]]);
     if (get && pages.has(page)) {
-      return send(200,file(pages.get(page)+".html")
-        .replace("CURRENT_REVISION",String(store.id)).replace("PUBLIC_ORIGIN",site.origin),html);
+      const template=file(pages.get(page)+".html")
+        .replace("CURRENT_REVISION",String(store.id)).replace("PUBLIC_ORIGIN",site.origin);
+      return send(200,mapPage(template,"admin"),html);
     }
     const asset=route.slice(base.length+1);
     if (get && route.startsWith(base+"/")) {
-      if (/^(admin|data|transit|workspace)\.js$/.test(asset)) return send(200,file(asset),js);
-      if (/^(transit-(render|overview|editor|map)\.js|ui\.js|fa-icons\.json)$/.test(asset))
+      if (asset==="water.mjs" || asset==="geometry.mjs" || asset==="linked-plots.mjs") return send(200,file(asset),js);
+      if (/^(admin|data|transit|land|map-import|workspace)\.js$/.test(asset)) return send(200,file(asset),js);
+      if (/^(transit-(render|overview|editor|map)\.js|fa-icons\.json)$/.test(asset))
         return send(200,file("../webapp/transit/"+asset),asset.endsWith(".json")?"application/json":js);
     }
     if (!route.startsWith(base+"/api/")) {
@@ -109,6 +117,10 @@ const server = http.createServer(async (req,res) => {
     const key=route.slice((base+"/api/").length), params=url.searchParams;
     if (get) {
       switch(key) {
+        case "land": return send(200,store.land());
+        case "land-editor": return send(200,store.landEditor());
+        case "atlas": return send(200,atlasData(store.work,true));
+        case "places": return send(200,store.places());
         case "status": return send(200,store.info());
         case "history": return send(200,store.history());
         case "news": return send(200,store.get("news"));
@@ -143,13 +155,14 @@ const server = http.createServer(async (req,res) => {
 export {server, store};
 
 const js="text/javascript; charset=utf-8";
-Object.assign(types,{".html":html,".css":"text/css; charset=utf-8",".js":js,".woff2":"font/woff2"});
+Object.assign(types,{".html":html,".css":"text/css; charset=utf-8",".js":js,".mjs":js,".woff2":"font/woff2"});
 function serve(res,route,preview) {
   const reply=(type,value)=>{
     res.writeHead(200,{"Content-Type":type});
     res.end(value);
   };
   const content=preview?store.preview:store.live;
+  if (route==="/frozenserver2/data/atlas.json") return reply(json,JSON.stringify(atlasData(preview?store.work:store.state.live)));
   if (route==="/webapp/transit/fs2-network.json") return reply(json,content.get("network"));
   if (["/","/frozenserver2","/fs2","/fs2/"].includes(route)) {
     res.writeHead(302,{Location:"/frozenserver2/"});
@@ -168,6 +181,7 @@ function serve(res,route,preview) {
     throw new Problem("Not found",404);
   const target=path.join(source,rel);
   if (!fs.statSync(target,{throwIfNoEntry:false})?.isFile()) throw new Problem("Not found",404);
+  if (rel==="map.html") return reply(html,mapPage(fs.readFileSync(target,"utf8"),preview?"preview":"live"));
   reply(types[path.extname(rel)],fs.readFileSync(target));
 }
 

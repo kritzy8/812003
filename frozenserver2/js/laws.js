@@ -37,7 +37,7 @@
     body.innerHTML = rows.map((l) => `
       <tr>
         <td class="c-title" data-label="Law"><span class="t-th" lang="th">${esc(l.th)}</span><span class="t-en">${esc(l.en)}</span></td>
-        <td class="c-type" data-label="Type"><span class="dept">${esc(typeName(l.type))}</span></td>
+        <td class="c-type" data-label="Type"><span class="dept law-type" data-t="${esc(l.type)}">${esc(typeName(l.type))}</span></td>
         <td class="c-date" data-label="Promulgated"><b>${fmt(l.d)}</b>${l.fs2 ? `<span>FS2 ${esc(fmtFs(l.fs2))}</span>` : ""}</td>
         <td class="c-status" data-label="Status"><span class="status-chip" data-s="${esc(l.status)}">${STATUS[l.status] || esc(l.status)}</span></td>
         <td class="c-doc" data-label="Document">${l.wiki ? `<a class="btn sm" href="wiki.html?a=${esc(l.wiki)}"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Wiki</a> ` : ""}<a class="btn sm" href="https://drive.google.com/file/d/${esc(l.file)}/view" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Open</a></td>

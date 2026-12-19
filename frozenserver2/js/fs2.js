@@ -37,7 +37,6 @@
     top.innerHTML = `
       <div class="gov-strip"><div class="wrap">
         <span>${ic("flag")}An official website of the <b>Federal Government of Frozen Server 2</b></span>
-        <span>Run by players, for players</span>
       </div></div>
       <div class="masthead"><div class="wrap">
         <a class="brand" href="index.html">
@@ -144,8 +143,7 @@
 
     document.querySelectorAll("[data-branches]").forEach((box) => {
       box.innerHTML = (BRANCHES || []).map((b) => `
-        <div class="card branch">
-          <span class="mono">${esc(b.no)}</span>
+        <div class="card branch" data-branch="${esc(b.id)}">
           <h3>${esc(b.en)}</h3>
           <p class="th">${esc(b.th)}</p>
           <ul>${Object.entries(DEPTS).filter(([, d]) => d.branch === b.id).map(([k, d]) => `
@@ -175,6 +173,57 @@
   });
   document.querySelectorAll('[data-count="cities"]').forEach((el) => (el.textContent = document.querySelectorAll('.cities a[href*="#city="]').length));
   document.querySelectorAll('[data-count="nations"]').forEach((el) => (el.textContent = document.querySelectorAll(".nation").length));
+  if (Array.isArray(window.FS2_ADDR)) {
+    document.querySelectorAll('[data-count="buildings"]').forEach((el) => (el.textContent = window.FS2_ADDR.length));
+  }
+
+  /* Home stats: roll each digit upwards, carrying into the next place like an odometer. */
+  if (page === "home" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const counters = [...document.querySelectorAll(".stats-wrap .stat > b")].map((el) => {
+      const target = Number(el.textContent);
+      const digits = String(target).length;
+      const finalValue = document.createElement("span");
+      finalValue.className = "stat-count-final";
+      finalValue.textContent = target;
+
+      const reels = document.createElement("span");
+      reels.className = "stat-reels";
+      reels.setAttribute("aria-hidden", "true");
+      const tracks = Array.from({ length: digits }, (_, i) => {
+        const reel = document.createElement("span");
+        reel.className = "stat-reel";
+        const track = document.createElement("span");
+        track.className = "stat-reel-track";
+        track.innerHTML = Array.from({ length: 11 }, (_, digit) => `<span>${digit % 10}</span>`).join("");
+        reel.appendChild(track);
+        reels.appendChild(reel);
+        return { track, place: 10 ** (digits - i - 1) };
+      });
+      el.replaceChildren(finalValue, reels);
+      return { el, target, tracks };
+    });
+
+    let start;
+    function roll(now) {
+      start ??= now;
+      const progress = Math.min((now - start) / 1300, 1);
+      const eased = 1 - (1 - progress) ** 3;
+      counters.forEach(({ el, target, tracks }) => {
+        if (progress === 1) {
+          el.textContent = target;
+          return;
+        }
+        const value = target * eased;
+        tracks.forEach(({ track, place }) => {
+          const whole = Math.floor(value / place);
+          const carry = Math.max(0, value % place - place + 1);
+          track.style.transform = `translateY(-${(whole % 10) + carry}em)`;
+        });
+      });
+      if (progress < 1) requestAnimationFrame(roll);
+    }
+    requestAnimationFrame(roll);
+  }
 
   /* department strip: duplicate the logos once so the scroll loops seamlessly */
   const strip = document.querySelector(".marquee ul");

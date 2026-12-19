@@ -1,7 +1,10 @@
 import {placeIcon} from "./place-icons.mjs";
 import {glyphs} from "./place-glyphs.mjs";
-import {railNetwork, directions, pin, trackSegments, stationLocations} from "./navigation.mjs";
+import {railNetwork, directions, pin, trackSegments, stationMarkers} from "./navigation.mjs?v=20261217-5";
 import {roadStyle,roadLegend} from "./road-styles.mjs";
+import {roadCrossingColor,roadCrossingStripes} from "./road-crossings.mjs?v=2";
+import {exitServesLine} from "./station-entrances.mjs?v=20261217-6";
+import {areaLabelAnchors,areaLabelFits,boundaryLabels,boundaryStyle,districtBorderSpans,sharedBoundaries} from "./admin-boundaries.mjs?v=5";
 
 const {esc,ic}=window.FS2;
 const W=window.FS2_WORLD;
@@ -9,20 +12,22 @@ const CITIES=window.FS2_MAPS || {};
 const ALL=window.FS2_ADDR || [];
 const $=id=>document.getElementById(id);
 const viewer=$("viewer"),tilesEl=$("tiles"),overlay=$("overlay"),pop=$("pop"),read=$("read");
+const fullMapButton=$("fullMap"), exitFullMap=$("exitFullMap");
 const privateMap=new URLSearchParams(location.search).has("editor");
 const land=window.FS2_LAND || {features:[],articles:[],ids:[]};
 let atlas;
 try {
-  const response=await fetch(privateMap?"_admin/api/atlas":"data/atlas.json");
+  const response=await fetch(privateMap?"_admin/api/atlas":"data/atlas.json?v=20261218-1");
   if (!response.ok) throw Error("Map data unavailable");
   atlas=await response.json();
 } catch {
-  atlas=await fetch("/webapp/transit/fs2-network.json").then(r=>r.json()).catch(()=>({lines:[],stations:[]}));
+  atlas=await fetch("/webapp/transit/fs2-network.json?v=20261217-4").then(r=>r.json()).catch(()=>({lines:[],stations:[]}));
   $("mapStatus").textContent="Map links unavailable. Reload the page to retry.";
 }
 if (atlas.features) land.features=atlas.features;
 ALL.forEach((a,i)=>Object.assign(a,atlas.addresses?.[i] || {id:land.ids[i] || String(i)}));
 const ADDR=ALL.filter(a=>Number.isFinite(a.x) && Number.isFinite(a.z));
+const addressById=new Map(ADDR.map(a=>[a.id,a]));
 const rail=railNetwork(atlas.stations,atlas.lines,ADDR);
 const roads=land.features.filter(f=>f.type==="road");
 // Older published maps included a single city in the road description.
@@ -36,6 +41,8 @@ const roadGroups=new Map(roads.filter(r=>!r.unnamed && r.name?.trim()).map(r=>
 let mode=$("views").querySelector('[aria-pressed="true"]').dataset.view, chosen=null, route=null;
 const lineWiki={BL:"fmrt-blue",RD:"fmrt-red",LM:"fmrt-lime",PK:"fmrt-pink",PP:"fmrt-purple",IT1:"intercity-it1"};
 const cityEls=Object.entries(CITIES).map(([name,m])=>({name,m,bw:m.w/m.s,bh:m.h/m.s}));
+const normalizePlaceName=value=>(value || "").normalize("NFC").trim().replace(/\s+/g," ").toLowerCase();
+const cityNames=new Map(cityEls.map(c=>[normalizePlaceName(c.name),c.name]));
 const featureZoom={river:0,water:0,country:0,district:.2,zone:.5,plot:.5};
 const mapPalette=()=>mode==="map" && document.documentElement.dataset.theme==="dark"?"dark":mode;
 roadLegend($("roadLegend"),mapPalette());
@@ -43,7 +50,7 @@ const addressName=a=>[a.no,a.street,a.name].filter(Boolean).join(" · ");
 const stationFor=a=>rail.stops.get(a.station);
 const pointOf=f=>f.points[Math.floor(f.points.length/2)];
 // Label thresholds in pixels per block. Pin selection and search bypass these limits.
-const zoom={region:.2,city:.55,neighborhood:1.2,street:2,house:3.2};
+const zoom={region:.2,city:.55,countryLabelMax:.75,neighborhood:1.2,street:2,house:3.2};
 // Existing public exports identify land use by the CMS swatch (geometry.mjs).
 // Values are the display name, light fill, dark fill and minimum scale.
 const landUses={
@@ -72,7 +79,7 @@ const S0 = W.s;                        // pixels per block of the finest tile le
 const wB = W.w / S0, hB = W.h / S0;    // the world picture in blocks
 const view = { cx: W.x0 + wB / 2, cz: W.z0 + hB / 2, s: 0.1 };
 let vw = 0, vh = 0, sMin = 0.05;
-const sMax = 4;
+const sMax = 8;
 
 const toX = (x) => (x - view.cx) * view.s + vw / 2;
 const toY = (z) => (z - view.cz) * view.s + vh / 2;
@@ -143,10 +150,17 @@ updateLandUseMenu();
 function positionLayers(event) {
   if (event.type === "beforetoggle" ? event.newState !== "open" : !layerPanel.matches(":popover-open")) return;
   const anchor=$("layerToggle").getBoundingClientRect();
+  if (!exitFullMap.hidden) {
+    const bottom=innerHeight-anchor.top+8;
+    const left=$("views").getBoundingClientRect().left;
+    layerPanel.style.inset="auto auto "+bottom+"px "+left+"px";
+    layerPanel.style.maxHeight=Math.max(0,innerHeight-bottom-8)+"px";
+    return;
+  }
   const top=Math.max(8,Math.min(anchor.bottom+8,innerHeight-240));
-  layerPanel.style.top=top+"px";
+  const right=Math.max(8,document.documentElement.clientWidth-anchor.right);
+  layerPanel.style.inset=top+"px "+right+"px auto auto";
   layerPanel.style.maxHeight=Math.max(100,innerHeight-top-10)+"px";
-  layerPanel.style.right=Math.max(8,document.documentElement.clientWidth-anchor.right)+"px";
 }
 layerPanel.addEventListener("beforetoggle",positionLayers);
 window.addEventListener("resize",positionLayers);
@@ -220,6 +234,16 @@ for (const style of Object.values(landUses)) {
   $("landSwatches").append(item);
 }
 const arrowLayer=svg("g"),railLayer=svg("g"),routeLayer=svg("g");
+const borderNames=svg("g");
+borderNames.setAttribute("pointer-events","none");
+const adminBorders=sharedBoundaries(land.features.filter(f=>f.type==="country" || f.type==="district"));
+const areaAnchors=new Map(land.features.filter(f=>f.type==="country" || f.type==="district")
+  .map(f=>[f,areaLabelAnchors(f.points)]));
+const districtBorder=svg("path");
+districtBorder.setAttribute("d",districtBorderSpans(land.features.filter(f=>f.type==="district")).map(r=>"M"+r.join("L")).join(""));
+districtBorder.setAttribute("fill","none");
+districtBorder.setAttribute("pointer-events","none");
+districtBorder.setAttribute("vector-effect","non-scaling-stroke");
 const labelLayer=document.createElement("div");
 overlay.append(labelLayer);
 const riverNames=svg("g");
@@ -230,10 +254,12 @@ const roadLayers=["Tunnel","Ground","Bridge"].map(level=>{
   group.append(edges,fills);
   return {level,group,edges,fills};
 });
+const crossingLayer=svg("g");
+const roadLevel=(road,i)=>road.structures?.[i] || "Ground";
 function roadRuns(f) {
   const runs=[];
   for (let i=0;i<f.points.length-1;i++) {
-    const level=f.structures?.[i] || "Ground";
+    const level=roadLevel(f,i);
     if (runs.at(-1)?.level!==level) runs.push({level,points:[f.points[i]],surface:[]});
     runs.at(-1).points.push(f.points[i+1]);
   }
@@ -250,6 +276,40 @@ function roadRuns(f) {
   return runs;
 }
 const rank=f=>f.type==="water"?-2:f.type==="river"?-1:f.type==="road"?roadStyle(f).width:0;
+function terminalRoadJoins(roads) {
+  const nodes=new Map();
+  for (const road of roads) road.junctions?.forEach((id,index)=>{
+    if (!id) return;
+    const key=id+":"+road.points[index].join(",");
+    if (!nodes.has(key)) nodes.set(key,[]);
+    nodes.get(key).push({road,index,terminal:index===0 || index===road.points.length-1});
+  });
+  const joins=new Map();
+  for (const members of nodes.values()) {
+    if (members.length!==2) continue;
+    const end=members.find(node=>node.terminal),through=members.find(node=>!node.terminal);
+    if (!end || !through || end.road===through.road || rank(end.road)<=rank(through.road)) continue;
+    const level=roadLevel(end.road,Math.max(0,end.index-1));
+    if (level!==roadLevel(through.road,through.index-1) || level!==roadLevel(through.road,through.index)) continue;
+    const road=through.road;
+    const surface=[];
+    let piece=0;
+    for (let i=0;i<=through.index && road.surface?.[piece];i++) {
+      if (road.points[i].every((v,k)=>v===road.points[i+1][k])) continue;
+      const quad=road.surface[piece++];
+      if (i>=through.index-1) surface.push(quad);
+      if (road.surface[piece]?.length===3) {
+        if (i===through.index) surface.push(road.surface[piece]);
+        piece++;
+      }
+    }
+    if (!joins.has(end.road)) joins.set(end.road,[]);
+    joins.get(end.road).push({index:end.index,road,surface,points:road.points.slice(through.index-1,through.index+2)});
+  }
+  return joins;
+}
+const terminalJoins=terminalRoadJoins(roads),roadMasks=svg("defs");
+vectors.append(roadMasks);
 const isWater=f=>f.type==="water" || f.type==="river";
 const shapes=[...land.features].sort((a,b)=>rank(a)-rank(b)).flatMap(f=>{
   const runs=f.type==="road"?roadRuns(f):[null];
@@ -268,6 +328,30 @@ function makeShape(f,run,primary) {
     edge.setAttribute("stroke-linecap","round");
     path.setAttribute("stroke-linecap","round");
   }
+  const joins=edge && terminalJoins.get(f)?.filter(join=>
+    f.points[join.index]===(join.index===0?run.points[0]:run.points.at(-1)));
+  if (joins?.length) {
+    const mask=svg("mask"),background=svg("rect");
+    mask.id="road-join-mask-"+roadMasks.childElementCount;
+    mask.setAttribute("maskUnits","userSpaceOnUse");
+    mask.setAttribute("x","0");
+    mask.setAttribute("y","0");
+    mask.setAttribute("width","100%");
+    mask.setAttribute("height","100%");
+    background.setAttribute("width","100%");
+    background.setAttribute("height","100%");
+    background.setAttribute("fill","white");
+    mask.append(background);
+    for (const join of joins) {
+      join.cutout=svg("path");
+      join.cutout.setAttribute("stroke","black");
+      join.cutout.setAttribute("stroke-linecap","round");
+      join.cutout.setAttribute("stroke-linejoin","round");
+      mask.append(join.cutout);
+    }
+    roadMasks.append(mask);
+    path.setAttribute("mask","url(#"+mask.id+")");
+  }
   if (isWater(f)) {
     path.style.pointerEvents="none";
     path.setAttribute("d",[f.points,...(f.islands || [])].map(r=>"M"+r.join("L")+(f.type==="water"?"Z":"")).join(""));
@@ -279,24 +363,68 @@ function makeShape(f,run,primary) {
     path.style.pointerEvents="none";
   }
   if (!edge) vectors.append(path);
-  return {path,edge,f,run,primary};
+  return {path,edge,f,run,primary,joins};
 }
-vectors.append(...roadLayers.map(l=>l.group),arrowLayer,railLayer,routeLayer,riverNames);
+vectors.append(districtBorder,...roadLayers.map(l=>l.group),crossingLayer,arrowLayer,railLayer,routeLayer,riverNames,borderNames);
 function showFeature(f,x,z) {
   if (f.type==="plot") return;
   closePop();
   chosen=f;
   pop._a=null;
-  pop.innerHTML=`<div class="vp-head"><b>${esc(f.name)}</b><button class="pclose" aria-label="Close">×</button></div>
+  if (f.type==="road") openRoadCard(f);
+  else pop.innerHTML=`<div class="vp-head"><b>${esc(f.name)}</b><button class="pclose" aria-label="Close">×</button></div>
     <div class="vp-body">${esc([f.roadType,f.oneWay && "One-way",f.detail].filter(Boolean).join(" · "))}${wikiLinks(f.id)}</div>`;
   pop.hidden=false;
   render();
   if (x!==undefined && z!==undefined) revealBox({x:x-4,z:z-4,w:8,h:8});
 }
-let activeService=null,activeStation=null;
+let activeService=null,activeStation=null,serviceBackStation=null;
+let selectedExit=null,exitMarkers=[];
+const exitIcon="arrow-right-to-bracket";
+function clearExitSelection() {
+  for (const {marker} of exitMarkers) marker.remove();
+  exitMarkers=[];
+  selectedExit=null;
+  for (const button of pop.querySelectorAll('[data-door][aria-pressed="true"]')) button.setAttribute("aria-pressed","false");
+}
+function selectStationExit(station,door) {
+  if (selectedExit?.station!==station) {
+    clearExitSelection();
+    exitMarkers=stationExits(station,activeService).map(exit=>{
+      const marker=document.createElement("button");
+      marker.type="button";
+      marker.className="station-exit-marker";
+      marker.innerHTML=ic(exitIcon);
+      marker.onclick=e=>{
+        e.stopPropagation();
+        if (selectedExit.door!==exit) return selectStationExit(station,exit);
+        const rect=marker.getBoundingClientRect();
+        openPointMenu(rect.right+5,rect.top,{label:exit.name,destination:doorDestination(station,exit)});
+      };
+      overlay.append(marker);
+      return {exit,marker};
+    });
+  }
+  selectedExit={station,door};
+  const buttons=pop.querySelectorAll("[data-door]");
+  for (const button of buttons) {
+    button.setAttribute("aria-pressed",String(button.dataset.doorStation===station.id && button.dataset.door===door.id));
+  }
+  for (const {exit,marker} of exitMarkers) {
+    const selected=exit===door;
+    marker.classList.toggle("is-selected",selected);
+    marker.title=selected?`Directions for ${exit.name}`:`Show ${exit.name} on map`;
+    marker.setAttribute("aria-label",marker.title);
+  }
+  frameService([door.point],true);
+}
 function stationPosition(id) {
   const s=rail.stops.get(id);
-  return s?.world || (s?.entrances.length?pin(s.entrances[0]):null);
+  return s?.world || (s?.entrances.length?pin(s.entrances[0]):mainEntrance(id));
+}
+function mainEntrance(id) {
+  const station=rail.stops.get(id);
+  return station?.doors?.find(door=>door.id===station.mainDoor)?.point;
 }
 const stopPosition=stop=>stop.entrance || stationPosition(stop.st) || stop.track;
 function serviceStyle(line) {
@@ -306,6 +434,24 @@ function serviceStyle(line) {
 }
 function serviceBadge(line) {
   return `<span class="service-code" style="${serviceStyle(line)}">${esc(line.code)}</span>`;
+}
+function stationExits(station,line) {
+  return (station.doors || []).filter(door=>!line || exitServesLine(door,line.code));
+}
+function showOnlyExit(station,line) {
+  const exits=stationExits(station,line);
+  if (exits.length!==1) return false;
+  selectStationExit(station,exits[0]);
+  return true;
+}
+function exitList(station,line) {
+  const doors=stationExits(station,line);
+  if (doors.length<2) return "";
+  return `<details class="station-exits${line?"":" place-exits"}"><summary>Exits</summary>
+    ${doors.map(door=>`<button type="button" data-door="${esc(door.id)}" data-door-station="${esc(station.id)}" aria-pressed="false">
+      ${ic(exitIcon)} <span>${esc(door.name)}</span>
+      ${line?"":station.lines.filter(service=>exitServesLine(door,service.code)).map(serviceBadge).join("")}</button>`).join("")}
+    </details>`;
 }
 function transferButtons(stop,line) {
   const station=rail.stops.get(stop.st);
@@ -318,15 +464,18 @@ function transferButtons(stop,line) {
       if (next===line) continue;
       const other=next.stops.find(s=>s.st===id);
       const walk=id!==stop.st;
-      const hint=(walk?"Walk to "+target.en+" · ":"")+next.name+" · "+next.code+other.n;
-      buttons.push(`<button class="transfer" data-service="${esc(next.code)}" data-stop="${esc(id)}" title="${esc(hint)}" aria-label="${esc(hint)}" style="${serviceStyle(next)}">${walk?ic("person-walking")+" Walk · ":""}${esc(next.code)}${esc(other.n)}</button>`);
+      const stopCode=next.code+other.n;
+      const hint=(walk?"Walk to "+target.en+" · ":"")+next.name+" · "+stopCode;
+      const label=walk?`${ic("person-walking")} Walk · ${esc(stopCode)}`:
+        `<span class="service-code">${esc(stopCode)}</span> ${esc(next.name)}`;
+      buttons.push(`<button type="button" class="transfer${walk?"":" same-station"}" data-service="${esc(next.code)}" data-stop="${esc(id)}" title="${esc(hint)}" aria-label="${esc(hint)}" style="${serviceStyle(next)}">${label}</button>`);
     }
   }
   return buttons.length?'<div class="transfers">'+buttons.join("")+'</div>':"";
 }
 function panelInsets() {
   if (pop.hidden) return {x:0,y:0};
-  return viewer.clientWidth<760 ? {x:0,y:pop.offsetHeight+20} : {x:pop.offsetWidth+28,y:0};
+  return viewer.clientWidth<760 ? {x:0,y:vh-pop.offsetTop+12} : {x:pop.offsetLeft+pop.offsetWidth+14,y:0};
 }
 function frameRect(x,z,w,h,{pad=.78,usePanel=false,zoom=false}={}) {
   const ins=usePanel?panelInsets():{x:0,y:0};
@@ -373,13 +522,17 @@ function frameService(points,zoom=false) {
   if (!points.length) return render();
   framePoints(points,{usePanel:true,zoom});
 }
-function showService(line,id,{fitLine=true}={}) {
+function showService(line,id,{fitLine=true,backStation=null,focusExit=true}={}) {
   if (!line) return;
+  hidePreview();
+  clearExitSelection();
   if (!enabled("transit")) toggle("transit",true);
   chosen=null;
   pop._a=null;
   activeService=line;
   activeStation=id;
+  serviceBackStation=backStation;
+  resetPlaceCard();
   pinEls.forEach(({el})=>el.classList.remove("on"));
   const stops=line.stops.filter(s=>rail.stops.has(s.st));
   const open=stops.filter(s=>s.status==="open").length;
@@ -391,21 +544,27 @@ function showService(line,id,{fitLine=true}={}) {
       <button class="rail-stop" data-station="${esc(stop.st)}" aria-current="${stop.st===id}" ${mapped?"":"disabled"}>
         <span class="stop-no">${esc(stop.n)}</span>
         <span>${esc(station.en)}<small lang="th">${esc(station.th || "")}</small>${status?"<small>"+esc(status)+"</small>":""}</span>
-      </button>${transferButtons(stop,line)}</li>`;
+      </button>${transferButtons(stop,line)}
+      ${stop.status==="open"?exitList(station,line):""}</li>`;
   }).join("");
   pop.classList.add("service-card");
   pop.style.cssText=serviceStyle(line);
   pop.innerHTML=`<div class="service-head">
     <div>${ic("train")}${serviceBadge(line)}<strong>${esc(line.name)}</strong></div>
     <small>${line.kind==="intercity"?"Intercity":"FMRT"} · ${open} open stops${line.loop?" · Loop":""}</small>
-    <button class="pclose" aria-label="Close line overview">×</button>
+    ${backStation?`<button type="button" class="service-back" data-back-station>${ic("arrow-left")} Back to station</button>`:""}
+    <button type="button" class="pclose" aria-label="Close line overview">${ic("xmark")}</button>
     </div><ol class="service-stops">${rows}</ol>
     <div class="service-foot"><button data-fit-line>${ic("expand")} Whole line</button>
     <a href="wiki.html?a=${lineWiki[line.code] || "rail-transport"}">Line guide ${ic("arrow-up-right-from-square")}</a></div>`;
   pop.hidden=false;
-  const selectedRow=pop.querySelector('[aria-current="true"]');
+  const selectedRow=pop.querySelector('[aria-current="true"]')?.closest("li");
   const list=pop.querySelector(".service-stops");
-  if (selectedRow) list.scrollTop=selectedRow.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/2+selectedRow.offsetHeight/2;
+  if (selectedRow) {
+    const offset=selectedRow.getBoundingClientRect().top-list.getBoundingClientRect().top;
+    list.scrollTop+=offset-Math.max(0,(list.clientHeight-selectedRow.offsetHeight)/2);
+  }
+  if (focusExit && stops.some(stop=>stop.st===id && stop.status==="open") && showOnlyExit(rail.stops.get(id),line)) return;
   if (fitLine) frameService([...trackSegments(line,stationPosition).flatMap(t=>t.points),...stops.map(stopPosition).filter(Boolean)]);
   else render();
 }
@@ -459,7 +618,10 @@ function showPreview(el,{a,station,lines,point}) {
   card.innerHTML=`<button class="pin-go" aria-label="Directions here" title="Directions here">${ic("diamond-turn-right")}</button>
     <strong>${esc(title)}</strong>${thai?`<small lang="th">${esc(thai)}</small>`:""}
     <div>${esc(detail)}</div><div class="pin-lines"></div><small>X ${x} · Z ${z}</small>`;
-  card.querySelector(".pin-go").onclick=()=>chooseEndpoint("endPlace",station?x+", "+z:addressName(a)+" · "+a.city);
+  card.querySelector(".pin-go").onclick=()=>{
+    const main=station?.doors?.find(door=>door.id===station.mainDoor);
+    chooseEndpoint("endPlace",main?doorDestination(station,main):station?x+", "+z:addressName(a)+" · "+a.city);
+  };
   for (const line of lines || []) {
     const stop=line.stops.find(t=>t.st===station.id && t.status==="open");
     const button=document.createElement("button");
@@ -485,17 +647,13 @@ function drawStationLabels(stations,boxes,pinBoxes) {
     const {station,lines,service,open,x,y}=s;
     const group=document.createElement("div");
     group.className="atlas-label station-badges"+(view.s<1?" compact":"");
-    for (const intercity of [true,false]) {
-      const services=lines.filter(l=>(l.kind==="intercity")===intercity);
-      if (!services.length) continue;
-      const line=services.includes(service)?service:services[0];
-      const badge=document.createElement("button");
-      badge.className=intercity?"intercity":"fmrt";
-      badge.setAttribute("aria-label",station.en+" · "+(intercity?"Intercity train":"FMRT"));
-      badge.innerHTML=intercity?ic("train"):"F";
-      badge.onclick=()=>showService(line,station.id,{fitLine:false});
-      group.append(badge);
-    }
+    const intercity=service.kind==="intercity";
+    const badge=document.createElement("button");
+    badge.className=intercity?"intercity":"fmrt";
+    badge.setAttribute("aria-label",station.en+" · "+(intercity?"Intercity train":"FMRT"));
+    badge.innerHTML=intercity?ic("train"):"F";
+    badge.onclick=open;
+    group.append(badge);
     previewPin(group,s);
     previewPin(s.marker,s);
     if (service===activeService && station.id===activeStation) group.classList.add("current");
@@ -642,33 +800,47 @@ function roadLabel(road,boxes,major) {
 function drawFeatures() {
   const labels=[],stations=[];
   const scale=view.s, imagery=mode==="imagery",paper=mode==="map";
-  landLayer.style.display=paper && enabled("zone")?"":"none";
+  const worldOverview=scale<=Math.max(zoom.region,sMin*1.4);
+  const countryOverview=worldOverview && !imagery && enabled("country");
+  const districtOverview=worldOverview && !imagery && !countryOverview && enabled("district");
+  landLayer.style.display=!worldOverview && paper && enabled("zone")?"":"none";
   landLayer.classList.toggle("city-scale",scale>=zoom.city);
   landLayer.classList.toggle("neighborhood-scale",scale>=zoom.neighborhood);
   landLayer.setAttribute("transform","translate("+toX(0)+" "+toY(0)+") scale("+scale+")");
   const palette=mapPalette(), dark=palette==="dark";
+  const district=boundaryStyle("district",palette);
+  districtBorder.style.display=!imagery && !countryOverview && enabled("district") && (districtOverview || scale>=featureZoom.district)?"":"none";
+  districtBorder.setAttribute("transform",`translate(${toX(0)} ${toY(0)}) scale(${scale})`);
+  districtBorder.setAttribute("stroke",district.color);
+  districtBorder.setAttribute("stroke-width",district.width);
+  districtBorder.setAttribute("stroke-dasharray",district.dash.join(" "));
   const water=dark?"#103b60":"#aad3df";
-  const colors={river:water,water,country:paper?"#5f477d":"#fff",district:dark?"#cf8abf":"#b0549d",plot:dark?"#43546a":paper?"#8e998c":"#e6faf9"};
+  const colors={river:water,water,plot:dark?"#43546a":paper?"#8e998c":"#e6faf9"};
   function label(point,text,kind,priority,click,address) {
     if (text) labels.push({point,text,kind,priority,click,address});
   }
   arrowLayer.replaceChildren();
+  crossingLayer.replaceChildren();
   riverNames.replaceChildren();
+  borderNames.replaceChildren();
   for (const {group} of roadLayers) group.setAttribute("opacity",paper?"1":".82");
+  crossingLayer.setAttribute("opacity",paper?"1":".82");
   const selectedGroup=roadGroups.get(chosen);
-  for (const {path,edge,f,run,primary} of shapes) {
+  for (const {path,edge,f,run,primary,joins} of shapes) {
     const focus=chosen===f || chosen?.plot===f.id || (selectedGroup!==undefined && roadGroups.get(f)===selectedGroup);
     const road=f.type==="road";
+    const border=f.type==="country" || f.type==="district"?boundaryStyle(f.type,palette):null;
     const style=road && roadStyle(f,palette);
     const min=road ? style.min : featureZoom[f.type];
-    const visible=focus || f.type!=="zone" && enabled(f.type) && scale>=min && !imagery &&
+    const overviewFeature=border || isWater(f);
+    const visible=focus || (!worldOverview || overviewFeature) && f.type!=="zone" && enabled(f.type) && (scale>=min || districtOverview && f.type==="district") && !imagery &&
       (f.type!=="plot" || paper || scale>=1.5);
     // Hybrid uses the water geometry only to position names over the imagery.
     const drawShape=visible && !(mode==="hybrid" && isWater(f));
     path.style.display=drawShape?"":"none";
     if (edge) edge.style.display=path.style.display;
     const center=pointOf(f);
-    if (primary && (focus || visible && f.type!=="plot" || imagery && enabled(f.type) && (scale>=.5 && road && min<=.2 || f.type==="district" && scale>=.2))) {
+    if (primary && (!worldOverview || border || focus) && (focus || visible && f.type!=="plot" || imagery && enabled(f.type) && (scale>=.5 && road && min<=.2 || f.type==="district" && scale>=.2))) {
       if (road) {
         const major=min===0;
         const threshold=major?zoom.region:min<=.2?zoom.neighborhood:zoom.street;
@@ -676,7 +848,14 @@ function drawFeatures() {
           labels.push({road:f,text:f.name,major,priority:focus?0:major?3:6});
       } else if (f.type==="river") {
         if (!f.unnamed && f.name && (focus || scale>=(f.width>=8?zoom.region:zoom.city))) labels.push({river:f,priority:4});
-      } else if (focus || f.type==="country" || scale>=(f.type==="district"?zoom.region:zoom.city)) {
+      } else if (border) {
+        const city=f.type==="district" && cityNames.get(normalizePlaceName(f.name));
+        const anchors=areaAnchors.get(f);
+        const labelVisible=f.type==="country"?scale<zoom.countryLabelMax:!countryOverview && (districtOverview || !city);
+        if (labelVisible && !f.unnamed && f.name && anchors?.length) {
+          labels.push({anchors,area:f.points,text:city || f.name,kind:city?"city":f.type,priority:f.type==="country"?1:2,click:()=>showFeature(f,...anchors[0].point)});
+        }
+      } else if (focus || scale>=zoom.city) {
         label(center,f.unnamed?"":f.name,focus?"selected":f.type,focus?0:2,isWater(f)||f.type==="plot"?null:()=>showFeature(f,...center));
       }
     }
@@ -704,19 +883,31 @@ function drawFeatures() {
         }
       }
     }
-    const color=focus?(dark?"#54caff":"#da2161"):road?style.color:f.color || colors[f.type];
+    const customColor=f.color?.toLowerCase()==="#ffffff" && border?null:f.color;
+    const color=focus?(dark?"#54caff":"#da2161"):road?style.color:customColor || border?.color || colors[f.type];
     const surface=road && scale>=1.5 && run.surface?.length ? run.surface : null;
     const polygons=surface || [run?.points || f.points,...(f.islands || [])];
     if (isWater(f))
       path.setAttribute("transform","translate("+toX(0)+" "+toY(0)+") scale("+scale+")");
     else path.setAttribute("d",polygons.map(r=>linePath(r)+(road && !surface?"":"Z")).join(""));
-    path.setAttribute("stroke",color);
-    const weight=f.type==="river"?Math.max(1.5,f.width*scale):surface ? 1 : road ? style.width*(scale<.2 ? .55 : 1) : 1.5;
+    path.setAttribute("stroke",f.type==="district" && !focus?"none":color);
+    const weight=border?.width ?? (f.type==="river"?Math.max(1.5,f.width*scale):surface ? 1 : road ? style.width*(scale<.2 ? .55 : 1) : 1.5);
     path.setAttribute("stroke-width",focus?Math.max(3,weight):weight);
     if (edge) {
       edge.setAttribute("d",path.getAttribute("d"));
       edge.setAttribute("stroke",focus?(dark?"#06547d":"#902040"):style.edge);
       edge.setAttribute("stroke-width",weight+(scale<.2?1:2));
+    }
+    // Let the through road cover the branch's end cap while retaining the open casing at the junction.
+    for (const join of joins || []) {
+      const throughStyle=roadStyle(join.road,palette);
+      const throughFocused=chosen===join.road || (selectedGroup!==undefined && roadGroups.get(join.road)===selectedGroup);
+      const throughVisible=throughFocused || (!imagery && enabled("road") && scale>=throughStyle.min);
+      join.cutout.style.display=!focus && throughVisible?"":"none";
+      const footprint=scale>=1.5 && join.surface.length;
+      join.cutout.setAttribute("d",footprint?join.surface.map(r=>linePath(r)+"Z").join(""):linePath(join.points));
+      join.cutout.setAttribute("fill",footprint?"black":"none");
+      join.cutout.setAttribute("stroke-width",footprint?1:throughStyle.width*(scale<.2 ? .55 : 1));
     }
     // Keep public plots selectable independently of the background shading.
     if (f.type==="plot" && !focus) path.setAttribute("stroke","none");
@@ -724,14 +915,30 @@ function drawFeatures() {
     if (f.type==="water") path.setAttribute("fill-rule","evenodd");
     path.setAttribute("fill",surface || ["water","plot","zone"].includes(f.type)?color:"none");
     path.setAttribute("fill-opacity",opacity);
-    path.setAttribute("stroke-dasharray",["district","country"].includes(f.type)?"7 4":"none");
+    path.setAttribute("stroke-dasharray",border?.dash.join(" ") || "none");
+  }
+  if (!worldOverview && !imagery && enabled("road")) {
+    for (const road of roads) {
+      if (!road.crossings?.some(Boolean)) continue;
+      const focus=chosen===road || (selectedGroup!==undefined && roadGroups.get(road)===selectedGroup);
+      const style=roadStyle(road,palette);
+      const visible=focus || scale>=style.min;
+      if (!visible || !focus && scale<1.5) continue;
+      const stripes=roadCrossingStripes(road,segment=>road.widths?.[segment]?.sides);
+      if (!stripes.length) continue;
+      const path=svg("path");
+      path.setAttribute("d",stripes.map(poly=>"M"+poly.map(([x,z])=>toX(x)+","+toY(z)).join("L")+"Z").join(""));
+      path.setAttribute("fill",roadCrossingColor(road,palette));
+      path.style.pointerEvents="none";
+      crossingLayer.append(path);
+    }
   }
   railLayer.replaceChildren();
-  if (enabled("transit")) {
+  if (enabled("transit") && (!worldOverview || activeService)) {
     const services=[...atlas.lines].sort((a,b)=>Number(a===activeService)-Number(b===activeService));
     for (const line of services) {
       const selected=line===activeService;
-      if (!selected && scale<.2 && line.kind!=="intercity") continue;
+      if (!selected && (worldOverview || scale<.2 && line.kind!=="intercity")) continue;
       for (const track of trackSegments(line,stationPosition)) {
         if (selected) stroke(railLayer,track.points,"white",8);
         else if (dark && !activeService && line.kind==="intercity")
@@ -744,10 +951,10 @@ function drawFeatures() {
         hit.onclick=()=>showService(line);
       }
     }
-    for (const {id,point,lines,tracks} of stationLocations(atlas.lines,stationPosition)) {
+    for (const {id,point,lines,tracks} of stationMarkers(atlas.lines,stationPosition,mainEntrance)) {
       const station=rail.stops.get(id);
-      if (!station || scale<zoom.region && !lines.includes(activeService) && !lines.some(l=>l.kind==="intercity")) continue;
-      if (scale>=.5) for (const track of tracks) stroke(railLayer,[point,track.point],"#425276",1.5,"2 4");
+      if (!station || worldOverview && !lines.includes(activeService) || scale<zoom.region && !lines.includes(activeService) && !lines.some(l=>l.kind==="intercity")) continue;
+      if (scale>=.5) for (const track of tracks) stroke(railLayer,[track.entrance,track.point],"#425276",1.5,"2 4");
       const marker=svg("circle");
       marker.setAttribute("cx",toX(point[0]));marker.setAttribute("cy",toY(point[1]));
       marker.setAttribute("r",scale<.55?2.5:4);marker.setAttribute("fill","white");
@@ -757,7 +964,7 @@ function drawFeatures() {
         marker.setAttribute("stroke",service.color);
         if (id===activeStation) {marker.setAttribute("r",8);marker.setAttribute("fill",service.color);}
       }
-      const open=()=>showService(service,id,{fitLine:false});
+      const open=()=>lines.length>1?openStationCard(station):showService(service,id,{fitLine:false});
       marker.style.cssText="pointer-events:all;cursor:pointer";
       marker.onclick=open;
       railLayer.append(marker);
@@ -774,8 +981,8 @@ function drawFeatures() {
   if (route?.gap) stroke(routeLayer,route.gap,"#ce3857",3,"2 7");
   for (const c of cityEls) {
     const center=[c.m.x0+c.bw/2,c.m.z0+c.bh/2];
-    if (scale<.55) label(center,c.name,"city",1,()=>goCity(c.name));
-    if (paper && scale<.5) {
+    if (!countryOverview && !districtOverview && scale<.55) label(center,c.name,"city",1,()=>goCity(c.name));
+    if (!worldOverview && paper && scale<.5) {
       const rect=svg("rect");
       rect.setAttribute("x",toX(c.m.x0));rect.setAttribute("y",toY(c.m.z0));
       rect.setAttribute("width",c.bw*scale);rect.setAttribute("height",c.bh*scale);
@@ -784,7 +991,7 @@ function drawFeatures() {
     }
   }
   for (const {field,marker} of endpoints) {
-    const point=parsePoint($(field).value);
+    const point=stationDestinations.get($(field).value) || parsePoint($(field).value);
     marker.hidden=!point;
     if (point) {
       const [x,z]=pin(point);
@@ -793,12 +1000,18 @@ function drawFeatures() {
     }
   }
   const places=[],pinBoxes=[];
+  const linkedAddressPins=new Set(stations.flatMap(({station})=>(station.doors || []).map(door=>door.address).filter(Boolean)));
+  const stationDoors=new Map(stations.filter(({station})=>!station.doors?.some(door=>door.address)).map(({station,point,lines})=>[station.id,[
+    point,...(station.doors || []).map(door=>door.point),
+    ...lines.flatMap(line=>line.stops.filter(stop=>stop.st===station.id && stop.entrance).map(stop=>stop.entrance))
+  ]]));
   for (const {a,el,symbol,minZoom} of pinEls) {
     const endpoint=route?.start===a?"Start":route?.end===a?"Destination":"";
     if (endpoint) label(pin(a),endpoint,"selected",0,()=>openPop(a),a);
     const focus=chosen===a || a.plot===chosen?.id && chosen?.type==="plot";
     const x=toX(a.x+.5),y=toY(a.z+.5);
-    const visible=focus || endpoint || enabled("pins") && scale>=Math.min(minZoom,zoom.street);
+    const sharedDoor=stationDoors.get(a.station)?.some(([dx,dz])=>Math.hypot(dx-a.x-.5,dz-a.z-.5)<=Math.SQRT1_2);
+    const visible=!linkedAddressPins.has(a.id) && (focus || endpoint || !worldOverview && !sharedDoor && enabled("pins") && scale>=Math.min(minZoom,zoom.street));
     el.style.display=visible?"":"none";
     el.classList.toggle("place-icon",!!symbol && !!visible && (focus || scale>=minZoom));
     if (visible) { el.style.left=x+"px";el.style.top=y+"px"; }
@@ -835,6 +1048,12 @@ function drawFeatures() {
   for (const item of labels) if (item.el) {
     item.half=item.el.offsetWidth/2;
     item.h=item.el.offsetHeight/2;
+    if (worldOverview && item.anchors) for (const font of [15,12]) {
+      if (item.anchors.some(a=>areaLabelFits(item.area,a,(item.half+2)/scale,(item.h+2)/scale))) break;
+      item.el.style.fontSize=font+"px";
+      item.half=item.el.offsetWidth/2;
+      item.h=item.el.offsetHeight/2;
+    }
   }
   for (const item of labels.sort((a,b)=>a.priority-b.priority)) {
     if (item.river) {
@@ -854,18 +1073,45 @@ function drawFeatures() {
       labelLayer.append(el);
       continue;
     }
-    const {el,half,h,radius}=item;
-    const x=radius?item.x:toX(item.point[0]);
-    const y=radius?item.y:toY(item.point[1]);
+    const {el,half,h,radius,anchors}=item;
+    const x=radius?item.x:item.point && toX(item.point[0]);
+    const y=radius?item.y:item.point && toY(item.point[1]);
     const dx=radius+half+4;
-    const positions=radius?[[x+dx,y],[x-dx,y]]:[[x,y-h-12],[x,y+h+12]];
-    if (item.kind==="city") positions.push([x+half+14,y],[x-half-14,y],[x,y]);
+    const fitting=anchors?.filter(a=>areaLabelFits(item.area,a,(half+2)/scale,(h+2)/scale));
+    if (anchors && worldOverview && !fitting.length) fitting.push(item.kind==="country"?anchors[0]:anchors.at(-1));
+    const positions=anchors?fitting.map(a=>[toX(a.point[0]),toY(a.point[1])]):
+      radius?[[x+dx,y],[x-dx,y]]:[[x,y-h-12],[x,y+h+12]];
+    if (item.kind==="city" && !anchors) positions.push([x+half+14,y],[x-half-14,y],[x,y]);
     const pos=positions.find(([cx,cy])=>cx>=half && cx+half<=vw && cy>=h && cy+h<=vh &&
       !boxes.some(b=>Math.abs(cx-b.x)<half+b.half+2 && Math.abs(cy-b.y)<h+b.h+2));
     if (!pos) {el.remove();continue;}
     el.style.left=pos[0]+"px";el.style.top=pos[1]+"px";
     if (radius) el.style.textAlign=pos[0]>x?"left":"right";
     boxes.push({x:pos[0],y:pos[1],half:half+2,h:h+2});
+  }
+  if (!worldOverview && !imagery) drawBorderLabels(boxes,paper && !dark);
+}
+function drawBorderLabels(boxes,lightMap) {
+  const borders=adminBorders.filter(({positive})=>enabled(positive.type) && view.s>=featureZoom[positive.type]);
+  for (const {x,y,angle,font,names,offset:[dx,dy]} of boundaryLabels(borders,p=>[toX(p[0]),toY(p[1])],vw,vh,boxes)) {
+    names.forEach((name,i)=>{
+      const side=i?-1:1;
+      const text=svg("text");
+      text.textContent=name;
+      text.setAttribute("transform",`translate(${x+side*dx} ${y+side*dy}) rotate(${angle*180/Math.PI})`);
+      text.setAttribute("font-family","Roboto, system-ui, sans-serif");
+      text.setAttribute("font-size",font);
+      text.setAttribute("font-weight","650");
+      text.setAttribute("letter-spacing",".55");
+      text.setAttribute("text-anchor","middle");
+      text.setAttribute("dominant-baseline","central");
+      text.setAttribute("paint-order","stroke fill");
+      text.setAttribute("stroke-linejoin","round");
+      text.setAttribute("stroke-width","3");
+      text.setAttribute("fill",lightMap?"#263044":"#fff");
+      text.setAttribute("stroke",lightMap?"#fafaf5":"#263044");
+      borderNames.append(text);
+    });
   }
 }
 function render() {
@@ -879,16 +1125,22 @@ function render() {
   viewer.classList.toggle("paper",tilesEl.hidden);
   if (!tilesEl.hidden) drawTiles(vw,vh);
   drawFeatures();
+  for (const {exit,marker} of exitMarkers) {
+    const [x,z]=exit.point;
+    const px=toX(x),py=toY(z);
+    marker.hidden=px<0 || px>vw || py<0 || py>vh || exit!==selectedExit.door && view.s<zoom.street;
+    marker.style.left=px+"px";
+    marker.style.top=py+"px";
+  }
   pushHash();
 }
 function resize() {
   const r = viewer.getBoundingClientRect(); vw = r.width; vh = r.height;
   sMin = Math.min(vw / wB, vh / hB) * 0.98;
-  view.s = Math.max(sMin, Math.min(sMax, view.s));
+  // Keep the current camera when the viewport or the directions panel changes size.
   render();
 }
 function clampView() {
-  view.s = Math.max(sMin, Math.min(sMax, view.s));
   const mx = Math.max(0, wB - vw / view.s) / 2 + 200, mz = Math.max(0, hB - vh / view.s) / 2 + 200;
   const cx0 = W.x0 + wB / 2, cz0 = W.z0 + hB / 2;
   view.cx = Math.max(cx0 - mx - (vw / view.s) / 2 + 200, Math.min(cx0 + mx + (vw / view.s) / 2 - 200, view.cx));
@@ -896,7 +1148,7 @@ function clampView() {
 }
 function zoomAt(px, py, factor) {
   const bx = fromX(px), bz = fromZ(py);
-  view.s = Math.max(sMin, Math.min(sMax, view.s * factor));
+  view.s = Math.max(Math.min(sMin, view.s), Math.min(sMax, view.s * factor));
   view.cx = bx - (px - vw / 2) / view.s; view.cz = bz - (py - vh / 2) / view.s;
   clampView(); render();
 }
@@ -914,63 +1166,197 @@ function goWorld() { closePop(); view.cx = W.x0 + wB / 2; view.cz = W.z0 + hB / 
 
 /* ---------- docked info panel ---------- */
 function clearService() {
-  activeService=activeStation=null;
+  clearExitSelection();
+  activeService=activeStation=serviceBackStation=null;
   pop.classList.remove("service-card");
   pop.style.removeProperty("--rail");
   pop.style.removeProperty("--ink");
 }
-function openPop(a,{frame=true}={}) {
-  clearService();
-  chosen=a;
-  pop._a = a;
-  const station=stationFor(a);
-  pop.innerHTML = `<div class="vp-head">
-      <span class="vp-city">${FS2.flag(a.city)}${esc(a.city)}</span>
-      <b class="vp-addr">${esc(a.no)} ${esc(a.street)}</b>
-      <button type="button" class="pclose" aria-label="Close">&times;</button>
+function resetPlaceCard() {
+  pop.classList.remove("place-card","road-card","is-expanded");
+  pop.removeAttribute("aria-labelledby");
+  pop.removeAttribute("role");
+}
+function cardIdentity(title,translation,icon,closeLabel) {
+  return `<div class="place-identity">
+    <span class="place-symbol">${ic(icon)}</span>
+    <div><h2 id="placeTitle">${esc(title)}</h2>
+      ${translation && translation!==title?`<p lang="th">${esc(translation)}</p>`:""}
     </div>
-    <div class="vp-body">
-      <p class="vp-name">${esc(a.name)}${a.nameTh ? `<small lang="th">${esc(a.nameTh)}</small>` : ""}</p>
-      ${wikiLinks(a.id)}
-      ${byId.has(a.road)?`<button data-road="${esc(a.road)}">View ${esc(byId.get(a.road).name)}</button>`:""}
-      ${station ? `<strong>${esc(station.en)} station</strong>`+station.lines.map(line=>`<button data-service="${esc(line.code)}" data-stop="${esc(station.id)}">${serviceBadge(line)} ${esc(line.name)} · View line</button>`).join("") : ""}
-      <div><button data-trip="originPlace">Start here</button> · <button data-trip="endPlace">Directions here</button></div>
-      ${a.owner ? `<dl class="vp-own"><dt>Owner</dt><dd>${esc(a.owner)}</dd></dl>` : ""}
-    </div>
-    <div class="vp-foot">
-      <span class="vp-xyz">X ${a.x} · Z ${a.z}</span>
-      <button type="button" class="tp" data-tp="/tp @s ${a.x} ${a.y} ${a.z}"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy /tp</button>
+  </div>
+  <button type="button" class="pclose" aria-label="${esc(closeLabel)}">${ic("xmark")}</button>`;
+}
+function labelCard(...classes) {
+  pop.classList.add("place-card",...classes);
+  pop.setAttribute("role","region");
+  pop.setAttribute("aria-labelledby","placeTitle");
+}
+function openRoadCard(road) {
+  const details=(road.detail || "").split(" · ");
+  const thai=details.find(text=>/\p{Script=Thai}/u.test(text));
+  const status=road.status || details.find(text=>["Open","Closed","Planned","Under construction"].includes(text));
+  const wiki=wikiLinks(road.id);
+  labelCard("road-card");
+  pop.innerHTML=`<div class="place-card-head">${cardIdentity(road.name,thai,"road","Close road")}</div>
+    <div class="place-details">
+      <dl class="place-facts">
+        ${road.roadType?`<div><dt>${ic("road")} <span>Road type</span></dt><dd>${esc(road.roadType)}</dd></div>`:""}
+        <div><dt>${ic(road.oneWay?"arrow-right":"arrows-left-right")} <span>Direction</span></dt><dd>${road.oneWay?"One-way":"Two-way"}</dd></div>
+        ${status?`<div><dt>${ic(status==="Open"?"circle-check":"circle-info")} <span>Status</span></dt><dd>${esc(status)}</dd></div>`:""}
+      </dl>
+      ${wiki?`<div class="place-links">${wiki}</div>`:""}
     </div>`;
+}
+function expandPlaceCard(expand) {
+  const handle=pop.querySelector("[data-place-handle]");
+  if (!handle) return;
+  pop.classList.toggle("is-expanded",expand);
+  handle.setAttribute("aria-expanded",String(expand));
+  handle.setAttribute("aria-label",expand?"Hide place details":"Show place details");
+  if (expand && pop._a) revealBox(addressBounds(pop._a));
+}
+function openStationCard(station) {
+  const doors=station.doors || [];
+  const main=doors.find(door=>door.id===station.mainDoor);
+  const address=addressById.get(main?.address) || doors.map(door=>addressById.get(door.address)).find(Boolean) || station.entrances[0];
+  openPop(address,{frame:false,stationCard:station});
+  showOnlyExit(station);
+}
+function openPop(a,{frame=true,stationCard=null}={}) {
+  hidePreview();
+  clearService();
+  resetPlaceCard();
+  chosen=a || null;
+  pop._a = a;
+  const station=stationCard || stationFor(a);
+  const address=[[a?.no,a?.street || a?.streetTh].filter(Boolean).join(" "),a?.city].filter(Boolean).join(", ");
+  const title=stationCard?.en || a?.name || a?.nameTh || address;
+  const road=byId.get(a?.road);
+  const coords=a?[["X",a.x],["Y",a.y],["Z",a.z]].filter(([,value])=>Number.isFinite(value)):[];
+  const owner=a?.owner || a?.ownerTh;
+  const wiki=a?wikiLinks(a.id):"";
+  const lineHeading=[...new Set(stationCard?.lines.map(line=>line.kind==="intercity"?"Intercity":"FMRT"))].sort().join(" & ");
+  const lines=stationCard?`<section class="place-lines" aria-labelledby="stationLines">
+    <h3 id="stationLines">${ic("train")} ${esc(lineHeading)}</h3>
+    ${stationCard.lines.map(line=>{
+      const stop=line.stops.find(s=>s.st===stationCard.id && s.status==="open");
+      return `<button type="button" data-service="${esc(line.code)}" data-stop="${esc(stationCard.id)}" data-station-line style="${serviceStyle(line)}"><span>${esc(line.name)}</span><span>${esc(line.code+stop.n)}</span></button>`;
+    }).join("")}
+  </section>`:"";
+  labelCard();
+  pop.innerHTML = `<div class="place-card-head">
+      ${a?`<button type="button" class="place-sheet-handle" data-place-handle aria-controls="placeDetails" aria-expanded="false" aria-label="Show place details"><span></span></button>`:""}
+      ${cardIdentity(title,stationCard?.th || a?.nameTh,stationCard?"train":placeIcon(a)?.icon || "location-dot",stationCard?"Close station":"Close place")}
+      ${address?`<div class="place-address" ${road?`data-road="${esc(road.id)}"`:""}>${ic("location-dot")} <span>${esc(address)}</span>
+        ${road?`<button type="button" aria-label="View ${esc(road.name)}" title="View linked street">${ic("chevron-right")}</button>`:""}
+      </div>`:""}
+    </div>
+    ${lines}
+    ${stationCard?exitList(stationCard):""}
+    ${a?`<div class="place-actions">
+      <button type="button" class="primary" data-trip="endPlace">${ic("diamond-turn-right")} <span>Directions</span></button>
+      <button type="button" data-trip="originPlace">${ic("location-arrow")} <span>Start here</span></button>
+      ${coords.length===3?`<button type="button" class="tp" data-tp="/tp @s ${a.x} ${a.y} ${a.z}">${ic("copy")} <span aria-live="polite">Copy /tp</span></button>`:""}
+    </div>
+    <div id="placeDetails" class="place-details">
+      <dl class="place-facts">
+        ${owner?`<div><dt>${ic("building")} <span>Owner</span></dt><dd>${esc(owner)}</dd></div>`:""}
+        <div><dt>${ic("crosshairs")} <span>Coordinates</span></dt><dd>${coords.map(([axis,value])=>axis+" "+value).join(" · ")}</dd></div>
+      </dl>
+      ${wiki || !stationCard && station?.lines.length ? `<div class="place-links">
+        ${wiki}
+        ${stationCard?"":station?.lines.map(line=>`<button type="button" data-service="${esc(line.code)}" data-stop="${esc(station.id)}">${serviceBadge(line)} ${esc(line.name)}</button>`).join("") || ""}
+      </div>`:""}
+    </div>`:""}`;
   pop.hidden = false;
+  pop.scrollTop=0;
   pinEls.forEach(({ a: o, el }) => el.classList.toggle("on", o === a));
   render();
   if (frame) revealBox(addressBounds(a));
 }
-function closePop() { clearService(); chosen=null; pop.hidden = true; pop._a = null; pinEls.forEach(({ el }) => el.classList.remove("on")); render(); }
+function closePop() { clearService(); resetPlaceCard(); chosen=null; pop.hidden = true; pop._a = null; pinEls.forEach(({ el }) => el.classList.remove("on")); render(); }
+let sheetDrag, roadPress, sheetSwiped=false;
+pop.addEventListener("pointerdown",e=>{
+  roadPress=e.button===0 && e.target.closest("[data-road]") ? [e.clientX,e.clientY] : null;
+  const handle=e.target.closest("[data-place-handle]");
+  if (!handle || e.button!==0) return;
+  sheetSwiped=false;
+  sheetDrag={id:e.pointerId,y:e.clientY};
+  handle.setPointerCapture(e.pointerId);
+});
+pop.addEventListener("pointerup",e=>{
+  if (sheetDrag?.id!==e.pointerId) return;
+  const distance=e.clientY-sheetDrag.y;
+  sheetDrag=null;
+  if (Math.abs(distance)<20) return;
+  sheetSwiped=true;
+  expandPlaceCard(distance<0);
+});
+pop.addEventListener("pointercancel",()=>{sheetDrag=null;});
 pop.addEventListener("click", async (e) => {
   e.stopPropagation();
   if (e.target.closest(".pclose")) return closePop();
+  if (e.target.closest("[data-place-handle]")) {
+    if (!sheetSwiped || e.detail===0) expandPlaceCard(!pop.classList.contains("is-expanded"));
+    sheetSwiped=false;
+    return;
+  }
   const service=e.target.closest("[data-service]");
-  if (service) return showService(atlas.lines.find(l=>l.code===service.dataset.service),service.dataset.stop);
-  if (e.target.closest("[data-fit-line]")) return showService(activeService,activeStation);
+  if (service) {
+    const {service:code,stop}=service.dataset;
+    const fromPlace=service.hasAttribute("data-station-line");
+    showService(atlas.lines.find(l=>l.code===code),stop,{
+      fitLine:!fromPlace && !service.classList.contains("same-station"),
+      backStation:fromPlace?rail.stops.get(stop):serviceBackStation
+    });
+    if (fromPlace) pop.querySelector("[data-back-station]").focus({preventScroll:true});
+    return;
+  }
+  if (e.target.closest("[data-back-station]") && serviceBackStation) {
+    const code=activeService.code;
+    openStationCard(serviceBackStation);
+    pop.querySelector(`[data-station-line][data-service="${CSS.escape(code)}"]`)?.focus({preventScroll:true});
+    return;
+  }
+  if (e.target.closest("[data-fit-line]")) return showService(activeService,activeStation,{backStation:serviceBackStation,focusExit:false});
+  const doorButton=e.target.closest("[data-door]");
+  if (doorButton) {
+    const station=rail.stops.get(doorButton.dataset.doorStation);
+    const door=station?.doors?.find(door=>door.id===doorButton.dataset.door);
+    if (door) selectStationExit(station,door);
+    return;
+  }
   const row=e.target.closest("[data-station]");
   if (row && activeService) {
+    clearExitSelection();
     activeStation=row.dataset.station;
     for (const button of pop.querySelectorAll("[data-station]")) button.setAttribute("aria-current",String(button===row));
-    return frameService([stopPosition(activeService.stops.find(s=>s.st===activeStation))],true);
+    const stop=activeService.stops.find(s=>s.st===activeStation);
+    if (stop.status==="open" && showOnlyExit(rail.stops.get(activeStation),activeService)) return;
+    return frameService([stopPosition(stop)],true);
   }
-  const {trip:field,road,address}=e.target.dataset;
+  const action=e.target.closest("[data-trip],[data-road],[data-address]");
+  const {trip:field,road,address}=action?.dataset || {};
   if (field) {
     const a=pop._a;
     chooseEndpoint(field,addressName(a)+" · "+a.city);
     return;
   }
-  if (road) return locate(byId.get(road));
+  if (road) {
+    if (e.detail && roadPress && Math.hypot(e.clientX-roadPress[0],e.clientY-roadPress[1])>5) return;
+    return locate(byId.get(road));
+  }
   if (address!==undefined) return locate(ADDR[address]);
   const b = e.target.closest(".tp"); if (!b) return;
-  try { await navigator.clipboard.writeText(b.dataset.tp); } catch (err) { return; }
-  const old = b.innerHTML; b.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Copied';
-  setTimeout(() => (b.innerHTML = old), 1600);
+  const status=b.querySelector("[aria-live]");
+  try {
+    await navigator.clipboard.writeText(b.dataset.tp);
+    status.textContent="Copied";
+  } catch {
+    status.textContent="Copy failed";
+  }
+  clearTimeout(b.copyTimer);
+  b.copyTimer=setTimeout(()=>{status.textContent="Copy /tp";},1600);
 });
 
 /* ---------- pan, zoom, keyboard ---------- */
@@ -983,6 +1369,7 @@ document.addEventListener("pointerdown",e=>{
 },true);
 document.addEventListener("keydown",e=>{
   if (e.key==="Escape" && pointMenu.matches(":popover-open")) {
+    e.preventDefault();
     pointMenu.hidePopover();
     viewer.focus({preventScroll:true});
   }
@@ -1001,18 +1388,20 @@ function cancelHold() {
   clearTimeout(holdTimer);
   holdStart=null;
 }
-function openPointMenu(x,y) {
+let pointMenuDestination;
+function openPointMenu(x,y,exit) {
   cancelHold();
   const rect=viewer.getBoundingClientRect();
   const blockX=Math.floor(fromX(x-rect.left)),blockZ=Math.floor(fromZ(y-rect.top));
-  $("pointCoords").textContent="X "+blockX+", Z "+blockZ;
+  $("pointCoords").textContent=exit?.label || "X "+blockX+", Z "+blockZ;
+  pointMenuDestination=exit?.destination || $("pointCoords").textContent;
   pointMenu.showPopover();
   pointMenu.style.left=Math.max(4,Math.min(x,innerWidth-pointMenu.offsetWidth-5))+"px";
   pointMenu.style.top=Math.max(4,Math.min(y,innerHeight-pointMenu.offsetHeight-5))+"px";
   pointMenu.querySelector("button").focus({preventScroll:true});
 }
 viewer.addEventListener("contextmenu",e=>{
-  if (e.target.closest(".vcontrols,.vpop")) return;
+  if (e.target.closest(".vcontrols,.vpop,.station-exit-marker")) return;
   e.preventDefault();
   if (holdStart) held=true;
   openPointMenu(e.clientX,e.clientY);
@@ -1021,10 +1410,10 @@ pointMenu.onclick=e=>{
   const button=e.target.closest("button");
   if (!button) return;
   pointMenu.hidePopover();
-  chooseEndpoint(button.dataset.field,$("pointCoords").textContent);
+  chooseEndpoint(button.dataset.field,pointMenuDestination);
 };
 viewer.addEventListener("pointerdown", (e) => {
-  if (e.button!==0 || e.target.closest(".vcontrols,.vpop")) return;
+  if (e.button!==0 || e.target.closest(".vcontrols,.vpop,.station-exit-marker")) return;
   cancelHold();
   suppressClick=false;
   if (e.pointerType==="touch" && e.isPrimary && !ptr.size) {
@@ -1068,8 +1457,8 @@ viewer.addEventListener("pointermove", (e) => {
   }
 });
 const endPtr = (e) => {
+  if (!ptr.delete(e.pointerId)) return false;
   cancelHold();
-  ptr.delete(e.pointerId);
   if (ptr.size < 2) pinch = null;
   if (!ptr.size) {
     if (moved >= DRAG_THRESHOLD) {
@@ -1081,8 +1470,12 @@ const endPtr = (e) => {
     const [p] = [...ptr.values()];
     drag = { x: p.x, y: p.y, cx: view.cx, cz: view.cz };
   }
+  return true;
 };
-viewer.addEventListener("pointerup", (e) => { endPtr(e); if (e.button===0 && moved < DRAG_THRESHOLD && !e.target.closest(".vcontrols, .vpop, .mpin, .atlas-label, path, circle")) closePop(); });
+viewer.addEventListener("pointerup", (e) => {
+  if (!endPtr(e)) return;
+  if (e.button===0 && moved < DRAG_THRESHOLD && !e.target.closest(".vcontrols, .vpop, .mpin, .atlas-label, path, circle")) closePop();
+});
 viewer.addEventListener("pointercancel", endPtr);
 viewer.addEventListener("wheel", (e) => {
   pointMenu.hidePopover();
@@ -1105,12 +1498,24 @@ viewer.addEventListener("keydown", (e) => {
   else if (e.key === "ArrowRight") { view.cx += step; clampView(); render(); }
   else if (e.key === "ArrowUp") { view.cz -= step; clampView(); render(); }
   else if (e.key === "ArrowDown") { view.cz += step; clampView(); render(); }
-  else if (e.key === "Escape") closePop(); else return;
+  else if (e.key === "Escape" && !pop.hidden && !document.querySelector(":popover-open")) closePop(); else return;
   e.preventDefault();
 });
 $("zin").addEventListener("click", () => zoomAt(vw / 2, vh / 2, 1.6));
 $("zout").addEventListener("click", () => zoomAt(vw / 2, vh / 2, 1 / 1.6));
 $("zfit").addEventListener("click", goWorld);
+let mapPageScroll=0;
+function setFullMap(on) {
+  if (on) mapPageScroll=scrollY;
+  layerPanel.hidePopover();
+  pointMenu.hidePopover();
+  document.body.classList.toggle("map-full",on);
+  exitFullMap.hidden=!on;
+  if (!on) window.scrollTo({top:mapPageScroll,behavior:"instant"});
+  (on?exitFullMap:fullMapButton).focus({preventScroll:true});
+}
+fullMapButton.addEventListener("click",()=>setFullMap(true));
+exitFullMap.addEventListener("click",()=>setFullMap(false));
 /* district outlines on or off (remembered on this device) */
 try { toggle("district",localStorage.getItem("fs2-outlines")!=="off"); } catch {}
 
@@ -1154,7 +1559,15 @@ results.onclick=e=>{
 document.addEventListener("click",e=>{if (!e.target.closest(".mapsearch")) results.hidden=true;});
 const trip=$("trip");
 const destinations=new Map(ADDR.map(a=>[addressName(a)+" · "+a.city,a]));
-$("destinations").innerHTML=[...destinations.keys()].map(name=>`<option value="${esc(name)}"></option>`).join("");
+function doorDestination(station,door) {
+  return station.en+" · "+door.name+" ("+door.point.join(", ")+")";
+}
+const stationDestinations=new Map([...rail.stops.values()].filter(s=>s.lines.length).flatMap(station=>
+  (station.doors || []).map(door=>[doorDestination(station,door),addressById.get(door.address) || {
+    id:"rail:"+station.id+":"+door.point.join(),x:door.point[0]-.5,z:door.point[1]-.5,name:door.name
+  }])
+));
+$("destinations").innerHTML=[...destinations.keys(),...stationDestinations.keys()].map(name=>`<option value="${esc(name)}"></option>`).join("");
 function parsePoint(value) {
   const match=/^\s*(?:x\s*)?(-?\d+)\s*,\s*(?:z\s*)?(-?\d+)\s*$/i.exec(value);
   if (!match) return;
@@ -1181,7 +1594,7 @@ function showTrip(on) {
   if (trip.hidden===!on) return;
   trip.hidden=!on;
   resize();
-  if (on && matchMedia("(max-width:700px)").matches) trip.parentElement.scrollIntoView({block:"nearest"});
+  if (on && exitFullMap.hidden && matchMedia("(max-width:700px)").matches) trip.parentElement.scrollIntoView({block:"nearest"});
   $("directions").setAttribute("aria-expanded",String(on));
 }
 $("directions").onclick=()=>{
@@ -1192,7 +1605,21 @@ $("closeTrip").onclick=()=>{
   showTrip(false);
   $("directions").focus({preventScroll:true});
 };
-trip.onkeydown=e=>{if (e.key==="Escape") $("closeTrip").click();};
+trip.onkeydown=e=>{
+  if (e.key!=="Escape" || document.querySelector(":popover-open")) return;
+  e.preventDefault();
+  $("closeTrip").click();
+};
+document.addEventListener("keydown",e=>{
+  if (e.key!=="Escape" || e.defaultPrevented || exitFullMap.hidden || layerPanel.matches(":popover-open")) return;
+  if (!results.hidden) {
+    q.focus({preventScroll:true});
+    results.hidden=true;
+  } else {
+    setFullMap(false);
+  }
+  e.preventDefault();
+});
 function describeTravel() {
   $("modeNote").textContent=$("travel").value==="drive"
     ?"Driving follows one-way arrows. Purple dots show estimated walks to and from the road."
@@ -1210,6 +1637,7 @@ trip.onsubmit=e=>{
   const resolve=id=>{
     const name=$(id).value.trim();
     if (destinations.has(name)) return destinations.get(name);
+    if (stationDestinations.has(name)) return stationDestinations.get(name);
     const point=parsePoint(name);
     if (point) return point;
     const matches=[...destinations].filter(([text])=>text.toLowerCase().includes(name.toLowerCase()));

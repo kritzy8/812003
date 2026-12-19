@@ -78,15 +78,8 @@
       .field .opt { font-weight: 500; color: var(--muted); font-size: 12.5px; margin-left: 6px; }
       .hint { font-size: 13.5px; color: var(--muted); }
       code, .hint code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; background: var(--elev); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; color: var(--text); }
-      .problems { display: grid; gap: 6px; list-style: none; padding: 0; margin: 0; }
-      .problems:empty { display: none; }
-      .problems li { font-size: 14.5px; color: #b3261e; }
       .btn.danger { color: #b3261e; border-color: #e6b8b4; }
       .btn.danger:hover:not(:disabled) { background: #fdecea; }
-      .banner { padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); font-size: 15px; display: grid; gap: 6px; }
-      .banner[data-kind="ok"] { border-color: #66c28a; background: #effaf3; color: #0d4d27; }
-      .banner[data-kind="error"] { border-color: #e6b8b4; background: #fdecea; color: #7a1a14; }
-      .banner ul { margin: 0; padding-left: 18px; }
       .none { padding: 60px 32px; color: var(--muted); font-size: 16px; }
       .rrow { display: grid; grid-template-columns: 1fr 120px 54px 44px; gap: 8px; align-items: center; }
       .rrow .rm { height: 38px; }
@@ -101,6 +94,7 @@
       table.mt th { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
       table.mt td.num { font-variant-numeric: tabular-nums; }
       table.mt img { width: 56px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line-2); display: block; }
+      table.mt img.flag { width: 24px; height: 16px; display: inline-block; vertical-align: middle; object-fit: contain; }
       .how ol { list-style: decimal; margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: 15px; line-height: 1.55; }
       .how li b { font-weight: 700; }
       .how details { border-top: 1px solid var(--line); padding-top: 10px; }
@@ -133,6 +127,7 @@
   <body>
     <div class="adm-top">
       <div id="workspace" data-revision="CURRENT_REVISION" data-site="PUBLIC_ORIGIN"></div>
+      <script src="/frozenserver2/_admin/ui.js"></script>
       <script src="/frozenserver2/_admin/workspace.js"></script>
       <div class="in">
         <h1><img src="/frozenserver2/img/dept/fed.png" alt="" />FS2 Admin</h1>
@@ -145,6 +140,7 @@
           <button type="button" data-tab="addresses">Addresses</button>
           <button type="button" data-tab="maps">Maps</button>
           <button type="button" data-tab="wiki">Wiki</button>
+          <a href="/frozenserver2/_admin/land">Land &amp; Roads</a>
           <a href="/frozenserver2/_admin/transit">Transit</a>
         </nav>
         <span class="grow"></span>
@@ -165,7 +161,6 @@
       <section class="adm-pane">
         <div class="adm-scroll"><main class="adm-edit" id="edit"></main></div>
         <div class="adm-bar">
-          <div id="msg"></div>
           <div class="bar-row">
             <span class="state" id="state"></span>
             <span class="grow"></span>
@@ -179,7 +174,6 @@
 
     <div id="mapsview" hidden style="flex:1;min-height:0;overflow-y:auto">
       <main class="maps">
-        <div id="mapmsg"></div>
 
         <section class="card2 how">
           <h2>How to update the map</h2>
@@ -187,9 +181,9 @@
           <ol>
             <li><b>Render the area with uNmINeD.</b> Open the newest backup of the world, choose the <b>Zoom 2:1</b> level (2 pixels per block), and draw the area box with <b>Rendered area</b>. For a city, add a few blocks around the buildings. Export it as an image (<code>.png</code> or <code>.webp</code>).</li>
             <li><b>Copy the "Rendered:" line</b> that uNmINeD shows after exporting. It looks like <code>b(-16; -464) to b(527; 63)</code>. The two corners tell the website where the picture sits in the world, so nothing else needs to be measured.</li>
-            <li><b>City map:</b> in the box below, choose the city, pick the picture, paste the line, and press <b>Save city draft</b>. The admin copies the picture into <code>img/map/</code> and updates <code>data/maps.js</code>. If the picture size does not match the corners, it tells you before saving (usually a different zoom, or a crop).</li>
+            <li><b>Resize a city.</b> Choose <b>Edit / resize</b> and adjust the four edges. The editor can crop the saved world tiles or use a new city export with matching corners.</li>
             <li><b>World map:</b> export the whole world the same way (a big picture is fine, 10,000 pixels or more). In the second box, choose the picture and paste the "Rendered:" line, then press <b>Cut tiles</b>. This takes a few minutes. It slices the picture into small tiles so the map page loads quickly.</li>
-            <li><b>Add a new city to the map page:</b> type its name in the city box (it is also created as a city for the Addresses page if it has none). A city that has a map but no addresses yet is fine.</li>
+            <li><b>Add a city.</b> Choose <b>New city</b>, enter its English and Thai names, and optionally add a flag. Enter its coverage to show it on the map. Save the city draft to make it available in Addresses and Land &amp; Roads.</li>
             <li><b>Check the preview.</b> Press <b>Preview map</b> at the top, find the city, and look for edges or missing parts. If something is off, render again and repeat step 3.</li>
 
           </ol>
@@ -198,7 +192,7 @@
             <ul class="hint" style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px">
               <li>The picture must be exactly (right − left + 1) × (bottom − top + 1) blocks times the zoom. The box below shows this check for you.</li>
               <li>Use <b>WebP</b> or <b>PNG</b>. WebP is much smaller. Keep a city picture under about 4 MB.</li>
-              <li>The world map is cut at the sharpest level only if the whole tile set stays under about 25 MB, otherwise the sharpest level is skipped to keep the site light (people can still zoom in, the picture just gets softer).</li>
+              <li>A 2:1 export with 1:1 world tiles keeps the city maps at 2:1. The address directory and both map viewers share those images.</li>
 
               <li>Map pins come from the X, Y, and Z of each address. Use the Addresses tab to add or fix them. The F3 screen in Minecraft shows the coordinates.</li>
             </ul>
@@ -206,40 +200,50 @@
         </section>
 
         <section class="card2">
-          <h2>City maps</h2>
-          <table class="mt" id="maptable"></table>
-          <h3 id="cityform-title">Add or replace a city map</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between"><h2>Cities and maps</h2><button class="btn primary sm" type="button" id="m-new">+ New city</button></div>
+          <div style="overflow-x:auto"><table class="mt" id="maptable"></table></div>
+          <h3 id="cityform-title">New city</h3>
           <div class="grid2">
-            <div class="field"><label for="m-city">City</label><input type="text" id="m-city" list="m-cities" placeholder="Type a name, or pick one" /><datalist id="m-cities"></datalist></div>
-            <div class="field"><label for="m-file">Picture <span class="opt">.webp, .png, or .jpg</span></label><input type="file" id="m-file" accept=".webp,.png,.jpg,.jpeg,image/*" /></div>
+            <div class="field"><label for="m-city">City name (English)</label><input type="text" id="m-city" maxlength="120" /></div>
+            <div class="field"><label for="m-th">City name (Thai)</label><input type="text" id="m-th" lang="th" maxlength="120" /></div>
           </div>
+          <div class="field"><label for="m-flag">City flag <span class="opt">Optional · PNG, JPEG or WebP up to 5 MB</span></label>
+            <div><img id="m-flag-preview" hidden alt="City flag preview" style="max-width:112px;max-height:68px;vertical-align:middle;margin-right:12px" />
+            <input type="file" id="m-flag" accept="image/webp,image/png,image/jpeg" /></div>
+          </div>
+          <div class="resize-box" id="m-resize"></div>
+          <p class="hint">Set both corners or paste a Rendered line. Without a picture, changed bounds use the saved world tiles. Leave the bounds empty to register a city without a map.</p>
+          <div class="field"><label for="m-file">City image <span class="opt">Optional · PNG, JPEG or WebP</span></label><input type="file" id="m-file" accept="image/webp,image/png,image/jpeg" /></div>
           <div class="grid2">
             <div class="field"><label for="m-line">The "Rendered:" line from uNmINeD</label><input type="text" id="m-line" placeholder="b(-16; -464) to b(527; 63)" autocomplete="off" /></div>
             <div class="field"><label for="m-zoom">Zoom of the picture</label><select id="m-zoom"><option value="1">1:1 (1 pixel per block)</option><option value="2" selected>2:1 (2 pixels per block)</option><option value="4">4:1 (4 pixels per block)</option></select></div>
           </div>
           <div class="check" id="m-check" data-ok="">Choose a picture and paste the line to check them.</div>
-          <div><button class="btn primary" id="m-save" type="button"><i class="fa-solid fa-map" aria-hidden="true"></i> Save city map</button> <a class="btn" href="/frozenserver2/map.html" target="_blank" rel="noopener">Open map page</a></div>
+          <div><button class="btn primary" id="m-save" type="button">Save city draft</button> <a class="btn" href="/frozenserver2/map.html" target="_blank" rel="noopener">Open map page</a></div>
         </section>
 
         <section class="card2">
           <h2>World map</h2>
-          <p class="hint" id="worldnow"></p>
+          <time class="hint" id="mapUpdated" hidden></time>
+          <div class="current-map" id="worldnow"></div>
           <div class="field"><label for="w-src">World image (up to 200 MB)</label><input type="file" id="w-src" accept=".png,.jpg,.jpeg,.webp"></div>
           <div class="grid2">
-            <div class="field"><label for="w-line">The "Rendered:" line</label><input type="text" id="w-line" placeholder="b(-3280; -4912) to b(3695; 2655)" autocomplete="off" /></div>
+            <div class="field"><label for="w-line">Rendered line from uNmINeD</label><input type="text" id="w-line" placeholder="b(-3280; -4912) to b(3695; 2655)" autocomplete="off" /></div>
             <div class="field"><label for="w-zoom">Zoom of the picture</label><select id="w-zoom"><option value="1">1:1</option><option value="2" selected>2:1</option><option value="4">4:1</option></select></div>
           </div>
-          <label style="display:flex;gap:10px;align-items:center;font-size:14.5px"><input type="checkbox" id="w-sharp" /> Keep the sharpest zoom level even if the files get large</label>
-          <div class="check" id="w-check" data-ok="">The picture size is compared with the corners before any tiles are cut. If they do not match, nothing is changed.</div>
+          <div class="field"><label for="w-detail">Saved resolution</label><select id="w-detail"></select></div>
+          <p class="hint">Each import refreshes city maps inside the export using their saved corners. Cities outside the export or only partly covered keep their previous images.</p>
+          <div class="check" id="w-check" role="status"></div>
           <div><button class="btn primary" id="w-save" type="button"><i class="fa-solid fa-scissors" aria-hidden="true"></i> Cut tiles and save draft</button></div>
         </section>
       </main>
     </div>
 
-    <script src="/frozenserver2/_admin/ui.js"></script>
     <script src="/frozenserver2/data/departments.js"></script>
     <script src="/frozenserver2/js/fs2.js"></script>
     <script src="/frozenserver2/js/wiki-render.js"></script>
-    <script src="/frozenserver2/_admin/data.js"></script>
+    <script src="/frozenserver2/_admin/map-import.js"></script>
+    <script src="/frozenserver2/js/map-time.js"></script>
+    <script type="module" src="/frozenserver2/_admin/data.js"></script>
   </body>
 </html>

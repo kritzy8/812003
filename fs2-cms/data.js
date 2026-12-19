@@ -1,10 +1,20 @@
+      import {zones} from "./geometry.mjs";
       const $ = (id) => document.getElementById(id);
       const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
       let DEPTS = {}, DEPT_SHORT = {}, BRANCH_NAME = {};
       const loadDepts = async () => { const d = await api("departments"); DEPTS = Object.fromEntries(d.entries.map((e) => [e.key, e.name || e.en])); DEPT_SHORT = Object.fromEntries(d.entries.map((e) => [e.key, e.short || e.abbr])); BRANCH_NAME = Object.fromEntries(d.branches.map((x) => [x.id, x.en])); return d; };
       const LAW_TYPES = { constitution: "Constitution", organic: "Organic law", act: "Act", code: "Code", decree: "Decree", other: "Other" };
       const STATUS = { current: "In force", replaced: "Replaced", decree: "Decree" };
-      const flagImg = (city) => `<img class="flag" src="/frozenserver2/img/flag/${String(city).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.webp" alt="" width="24" height="16">`;
+      function flagSource(city,cities) {
+        const saved=cities.find(c=>c.name===city)?.flag;
+        if (saved==="") return "";
+        const slug=String(city).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+        return "/frozenserver2/"+(saved || "img/flag/"+slug+".webp");
+      }
+      function flagImg(city,cities=state.data.cities) {
+        const src=flagSource(city,cities);
+        return src ? `<img class="flag" src="${esc(src)}" alt="" width="24" height="16">` : "";
+      }
       const cityTh = (c) => ((state.data.cities || []).find((x) => x.name === c) || {}).th || c;
       const chip = (cls, attrs, text) => `<span class="${cls}" ${attrs}>${esc(text)}</span>`;
 
@@ -48,6 +58,8 @@
             { k: "name", label: "Name (English)", type: "text", half: true },
             { k: "ownerTh", label: "Owner (Thai)", type: "text", lang: "th", half: true },
             { k: "owner", label: "Owner (English)", type: "text", half: true },
+            { k: "zoning", label: "Zoning", type: "select", opt: true,
+              options: { "": "Not set", ...Object.fromEntries(Object.keys(zones).map(name=>[name,name])) } },
             { k: "xyz", type: "xyz" },
           ],
           blank: () => ({ city: (state.data.cities[0] || {}).name || "", no: "", street: "", streetTh: "", name: "", nameTh: "", owner: "", ownerTh: "" }),
@@ -83,6 +95,7 @@
       };
 
       const state = { tab: "announcements", data: null, sel: -1, dirty: false, fresh: new Set(), q: "", city: "" };
+      let places = [];
       let uid = 1;
       function today() { return new Date().toISOString().slice(0, 10); }
       function fmt(d) { return window.FS2 ? window.FS2.fmt(d) : d; }
@@ -93,10 +106,9 @@
         let j; try { j = await r.json(); } catch { j = { ok: false, errors: ["The admin did not answer. Is it still running?"] }; }
         return j;
       }
-      function banner(el, kind, html) { el.innerHTML = html ? `<div class="banner" data-kind="${kind}">${html}</div>` : ""; }
-      function savedMsg(r, where) {
-        if (!r.ok) return banner(where, "error", `<b>Not saved.</b><ul>${(r.errors || ["Unknown error"]).map((e) => `<li>${esc(e)}</li>`).join("")}</ul>`);
-        banner(where, "ok", "Draft saved. Preview before publishing.");
+      function savedMsg(result, success = "Draft saved. Preview before publishing.") {
+        if (!result.ok) return ui.alert(result.errors.join("\n"), {title:"Could not save changes", error:true});
+        ui.toast(success, {kind:"ok"});
       }
 
       /* ---------- tabs ---------- */
@@ -107,11 +119,11 @@
         $("q").value = "";
         document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === tab)));
         location.hash = tab;
-        banner($("msg"), "", "");
         if (tab === "maps") { $("editor").hidden = true; $("mapsview").hidden = false; $("openpage").href = "/frozenserver2/map.html"; return loadMaps(); }
         $("mapsview").hidden = true; $("editor").hidden = false;
         $("openpage").href = SETS[tab].page;
         if (tab === "announcements" || tab === "departments") await loadDepts();
+        if (tab === "wiki") places = await (await workspaceFetch("/frozenserver2/_admin/api/places")).json();
         state.data = await loadSet(tab);
         $("newlabel").textContent = "New " + SETS[tab].label;
         $("fcity").hidden = !SETS[tab].filterCity;
@@ -177,6 +189,7 @@
           if (f.half) { half.push(html); if (half.length === 2) flush(); } else { flush(); parts.push(html); }
         });
         flush();
+        if (state.tab === "addresses" && e.id) parts.push(`<p>${e.plot?"City and zoning are shared across this plot. ":""}<a href="/frozenserver2/_admin/land?id=${encodeURIComponent(e.id)}">Edit on map</a></p>`);
         if (state.tab === "addresses") parts.push(`<details><summary style="cursor:pointer;font-weight:700">Cities</summary><div class="card2" style="margin-top:10px">${cityEditor()}</div></details>`);
         if (state.tab === "laws" && e.status) parts.push(`<p class="hint">Status now: <span class="status">${esc(e.status === "current" ? "In force" : e.status === "decree" ? "Decree" : "Replaced")}</span> (updates after saving)</p>`);
         $("edit").innerHTML = parts.join("");
@@ -186,11 +199,11 @@
         if (lf) lf.addEventListener("change", async () => {
           const f = lf.files[0]; if (!f) return;
           const key = e.key || e.abbr || e.en;
-          if (!key) { lf.value = ""; return banner($("msg"), "error", "Fill in the key first, then choose the logo."); }
+          if (!key) { lf.value = ""; return ui.toast("Fill in the key first, then choose the logo.", {kind:"error"}); }
           const ext = (f.name.split(".").pop() || "").toLowerCase();
           const r = await post(`/frozenserver2/_admin/api/dept-logo?name=${encodeURIComponent(String(key).toLowerCase().replace(/[^a-z0-9]/g, ""))}&ext=${ext}`, null, f);
-          if (!r.ok) return savedMsg(r, $("msg"));
-          e.logo = r.img; dirty(); banner($("msg"), "ok", `Logo copied to <code>${esc(r.img)}</code>. Save the draft to include it.`); renderEdit();
+          if (!r.ok) return savedMsg(r);
+          e.logo = r.img; dirty(); ui.toast("Logo uploaded. Save the draft to include it.", {kind:"ok"}); renderEdit();
         });
         bindCities();
       }
@@ -217,7 +230,11 @@
       function onField(ev) {
         const e = cur(), k = ev.target.dataset.k;
         let v = ev.target.value;
+        if (state.tab === "addresses" && ["street","streetTh"].includes(k)) delete e.road;
         if (["x", "y", "z"].includes(k)) { if (v === "") delete e[k]; else e[k] = Number(v); } else e[k] = v;
+        if (state.tab==="addresses" && e.plot && ["city","zoning"].includes(k)) {
+          for (const a of state.data.entries) if (a.plot===e.plot) a[k]=v;
+        }
         if (state.tab === "announcements" || state.tab === "laws") if (k === "file") { const m = /\/d\/([\w-]{20,})/.exec(v); if (m) { e.file = m[1]; ev.target.value = m[1]; } }
         dirty();
         const b = $("items").querySelector(`[aria-current="true"] .ttl`);
@@ -235,11 +252,11 @@
         const b = $("nc-add"); if (!b) return;
         b.addEventListener("click", () => {
           const en = $("nc-en").value.trim(), th = $("nc-th").value.trim();
-          if (!en || !th) return banner($("msg"), "error", "Give the city an English and a Thai name.");
-          if (state.data.cities.some((c) => c.name === en)) return banner($("msg"), "error", "That city already exists.");
-          state.data.cities.push({ name: en, th });
+          if (!en || !th) return ui.toast("Give the city an English and a Thai name.", {kind:"error"});
+          if (state.data.cities.some((c) => c.name === en)) return ui.toast("That city already exists.", {kind:"error"});
+          state.data.cities.push({ name: en, th, flag:"" });
           $("fcity").innerHTML = `<option value="">All cities</option>` + state.data.cities.map((c) => `<option>${esc(c.name)}</option>`).join("");
-          banner($("msg"), "ok", `City added. Choose it in the City list, then <b>Save draft</b>.`);
+          ui.toast("City added. Choose it in the City list, then save the draft.", {kind:"ok"});
           dirty(); renderEdit();
         });
       }
@@ -307,6 +324,7 @@
         const e = cur(); if (!e) return;
         if (!(await ui.confirm("It leaves the website after you publish. A backup is kept.", { title: "Delete this " + SETS[state.tab].label + "?", ok: "Delete", danger: true }))) return;
         state.data.entries.splice(state.sel, 1); state.sel = -1; dirty(); renderList(); renderEdit();
+        ui.toast("Removed from the list. Save the draft to keep this change.");
       });
       $("save").addEventListener("click", async () => {
         const btn = $("save"); btn.disabled = true;
@@ -314,7 +332,7 @@
         if (state.tab === "wiki") { data.articles = data.entries; delete data.entries; data.articles.forEach((e) => delete e._k); } else data.entries.forEach((e) => delete e._k);
         const r = await post("/frozenserver2/_admin/api/set", { name: state.tab, data });
         btn.disabled = false;
-        savedMsg(r, $("msg"));
+        savedMsg(r);
         if (r.ok) { state.dirty = false; state.fresh = new Set(); const keep = state.sel; const n = state.tab; state.data = await loadSet(n); state.sel = Math.min(keep, state.data.entries.length - 1); if (n === "elections" || SETS[n].sort) state.sel = -1; renderList(); renderEdit(); updateState(); }
       });
       window.addEventListener("keydown", (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === "s" && state.tab !== "maps") { ev.preventDefault(); $("save").click(); } });
@@ -327,8 +345,8 @@
         const ext = (file.name.split(".").pop() || "").toLowerCase();
         const base = (hint || file.name.replace(/\.[^.]+$/, "")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "picture";
         const r = await post(`/frozenserver2/_admin/api/wiki-image?name=${encodeURIComponent(base)}&ext=${ext}`, null, file);
-        if (!r.ok) { savedMsg(r, $("msg")); return null; }
-        banner($("msg"), "ok", `Picture copied to <code>${esc(r.img)}</code>${r.note ? " " + esc(r.note) : ""}. Save the draft to include it.`);
+        if (!r.ok) { savedMsg(r); return null; }
+        ui.toast("Picture uploaded. Save the draft to include it." + (r.note ? " " + r.note : ""), {kind:"ok"});
         return r.img;
       }
       const pickFile = (accept) => new Promise((resolve) => { const i = document.createElement("input"); i.type = "file"; i.accept = accept || "image/*"; i.onchange = () => resolve(i.files[0] || null); i.click(); });
@@ -494,6 +512,10 @@
             </div>
           </div>
 
+          <div class="field"><label for="w-place">Map card</label>
+            <select id="w-place" data-w="place"><option value="">No card</option>${places.map(p => `<option value="${esc(p.id)}"${p.id === e.place ? " selected" : ""}>${esc(p.type)} · ${esc(p.name)}${p.type !== "address" && !p.visible ? " (private)" : ""}</option>`).join("")}</select>
+            <span class="hint">Cards update with the directory and map. Private features stay hidden on the published wiki.</span>
+          </div>
           <details ${(e.seealso || []).length || (e.links || []).length ? "open" : ""}><summary style="cursor:pointer;font-weight:700">See also and outside links</summary>
             <div class="card2" style="margin-top:10px">
               <div class="field"><label>See also <span class="opt">related wiki articles</span></label><div class="wk-checks">${others.map((x) => `<label class="wk-check"><input type="checkbox" data-wsee="${esc(x.id)}"${(e.seealso || []).includes(x.id) ? " checked" : ""} /> ${esc(x.th || x.en)}</label>`).join("") || '<span class="hint">There are no other articles yet.</span>'}</div></div>
@@ -601,90 +623,210 @@
             if (p) { const cap = (await ui.prompt("It can be left empty.", { title: "Caption for this picture", ok: "Add picture" })) || ""; insertBlock(ta, `![${cap.replace(/[\[\]]/g, "")}](${p})`); }
           } else if (k === "help") {
             const how = $("w-how"); if (how) { how.open = true; how.scrollIntoView({ behavior: "smooth", block: "start" }); }
-            banner($("msg"), "ok", `<b>Writing an article.</b> <code>## Title</code> a section, <code>### Title</code> a smaller one, <code>**bold**</code>, <code>*italic*</code>, <code>- item</code> a list, <code>&gt; quote</code>. Link to another article with <code>[[web-name|words]]</code> (use the dropdown). A picture is <code>![caption](img/wiki/file.webp)</code>; add <code>{right}</code> after it to float it small on the right. Several pictures on lines right after each other become a gallery. <code>:::note</code> … <code>:::</code> makes a highlighted box. <code>:::hat Main article: [[web-name]]</code> is a small italic note under a heading. <code>text^[a source]</code> adds a numbered footnote that is listed under References at the bottom. Red links point to articles that do not exist yet.`);
+            ui.alert(`<code>## Title</code> a section, <code>### Title</code> a smaller one, <code>**bold**</code>, <code>*italic*</code>, <code>- item</code> a list, <code>&gt; quote</code>. Link to another article with <code>[[web-name|words]]</code> (use the dropdown). A picture is <code>![caption](img/wiki/file.webp)</code>; add <code>{right}</code> after it to float it small on the right. Several pictures on lines right after each other become a gallery. <code>:::note</code> … <code>:::</code> makes a highlighted box. <code>:::hat Main article: [[web-name]]</code> is a small italic note under a heading. <code>text^[a source]</code> adds a numbered footnote that is listed under References at the bottom. Red links point to articles that do not exist yet.`, {title:"Writing an article", html:true});
           }
         }));
       }
 
       /* ---------- maps ---------- */
       let maps = null;
-      const RENDER_RE = /b\(\s*(-?\d+)\s*;\s*(-?\d+)\s*\)\s*to\s*b\(\s*(-?\d+)\s*;\s*(-?\d+)\s*\)/i;
-      function parseLine(t) {
-        const m = RENDER_RE.exec(t || ""); if (!m) return null;
-        const [x0, z0, x1, z1] = m.slice(1).map(Number);
-        if (x1 < x0 || z1 < z0) return null;
-        return { x0, z0, bw: x1 - x0 + 1, bh: z1 - z0 + 1 };
-      }
+      const worldImport = mapImport.bind({
+        source:$("w-zoom"), terrain:$("w-detail"), line:$("w-line"), file:$("w-src"),
+        current:$("worldnow"), check:$("w-check")
+      });
+      const parseLine = mapImport.parseLine;
+      const syncCity = mapImport.resizeBox($("m-resize"),$("m-line"),"City coverage");
+      let directory = [], editing = "", flagURL = "", picture = null;
+      const cityMap = name => maps.maps.find(m=>m.city===name);
+      const cityRecord = name => directory.find(c=>c.name===name);
       async function loadMaps() {
-        maps = await api("maps");
-        $("m-cities").innerHTML = maps.maps.map((m) => `<option value="${esc(m.city)}"></option>`).join("");
-        $("maptable").innerHTML = `<thead><tr><th></th><th>City</th><th>Top-left (X, Z)</th><th>Size</th><th>Zoom</th><th></th></tr></thead><tbody>${maps.maps.map((m, i) => `<tr><td><img src="/frozenserver2/${esc(m.img)}?v=${Date.now()}" alt="" /></td><td>${esc(m.city)}</td><td class="num">${m.x0}, ${m.z0}</td><td class="num">${m.w} × ${m.h} px<br /><span class="hint">${m.blocksW} × ${m.blocksH} blocks</span></td><td class="num">${m.scale}:1</td><td><button class="btn sm" data-edit="${i}" type="button">Replace</button> <button class="btn sm danger" data-rmmap="${i}" type="button">Remove</button></td></tr>`).join("")}</tbody>`;
-        const w = maps.world;
-        $("worldnow").innerHTML = w ? `Now: ${w.w} × ${w.h} px, top-left at X ${w.x0}, Z ${w.z0}, zoom ${w.scale}:1, ${w.levels + 1} levels (sharpest shown: level ${w.minLevel}).` : "No world map yet.";
+        const [mapData,addresses] = await Promise.all([api("maps"),api("addresses")]);
+        maps = mapData;
+        directory = addresses.cities;
+        const names = new Set([...maps.maps.map(m=>m.city),...directory.map(c=>c.name)]);
+        const rows = [...names].map(name=>{
+          const m = cityMap(name);
+          const box = m && mapImport.bounds(m);
+          return `<tr><td>${flagImg(name,directory)} ${esc(name)}</td>
+            <td>${m ? `<img src="/frozenserver2/${esc(m.img)}" alt="" />` : "No map"}</td>
+            <td class="num">${box ? box.x0+", "+box.z0+"<br>→ "+box.x1+", "+box.z1 : "—"}</td>
+            <td class="num">${box ? box.bw+" × "+box.bh+" blocks<br>"+m.w+" × "+m.h+" px · "+m.scale+":1" : "—"}</td>
+            <td><button class="btn sm" data-city="${esc(name)}" type="button">Edit / resize</button>
+            ${m ? `<button class="btn sm danger" data-remove="${esc(name)}" type="button">Remove map</button>` : ""}</td></tr>`;
+        });
+        $("maptable").innerHTML = `<thead><tr><th>City</th><th>Map</th><th>Top left → bottom right</th><th>Size</th><th></th></tr></thead><tbody>${rows.join("")}</tbody>`;
+        worldImport.showCurrent(maps.world, maps.maps);
+        editCity(editing);
+      }
+      function showFlag() {
+        if (flagURL) URL.revokeObjectURL(flagURL);
+        const file = $("m-flag").files[0];
+        flagURL = file ? URL.createObjectURL(file) : "";
+        const img = $("m-flag-preview");
+        const src = flagURL || (editing && flagSource(editing,directory));
+        img.hidden = !src;
+        img.onerror = ()=>{img.hidden=true;};
+        if (src) img.src=src;
+        else img.removeAttribute("src");
+      }
+      $("m-flag").onchange=showFlag;
+      function editCity(name) {
+        editing=name;
+        const m=cityMap(name);
+        $("cityform-title").textContent=name ? "Edit "+name : "New city";
+        $("m-city").readOnly=!!name;
+        $("m-city").value=name;
+        $("m-th").value=cityRecord(name)?.th || "";
+        $("m-file").value=$("m-flag").value="";
+        picture=null;
+        $("m-line").value=m ? mapImport.bounds(m).line : "";
+        $("m-zoom").value=String(m?.scale || 2);
+        showFlag();
+        syncCity();
         checkCity();
       }
-      $("maptable").addEventListener("click", async (ev) => {
-        const ed = ev.target.closest("[data-edit]"), rm = ev.target.closest("[data-rmmap]");
-        if (ed) { const m = maps.maps[ed.dataset.edit]; $("m-city").value = m.city; $("m-zoom").value = String(m.scale); $("m-line").value = `b(${m.x0}; ${m.z0}) to b(${m.x0 + m.blocksW - 1}; ${m.z0 + m.blocksH - 1})`; $("m-file").value = ""; $("cityform-title").scrollIntoView({ behavior: "smooth" }); checkCity(); }
-        if (rm) {
-          const m = maps.maps[rm.dataset.rmmap];
-          if (!(await ui.confirm("The picture file stays in img/map/.", { title: `Remove the map of ${m.city} from the website?`, ok: "Remove", danger: true }))) return;
-          maps.maps.splice(rm.dataset.rmmap, 1);
-          const r = await post("/frozenserver2/_admin/api/set", { name: "maps", data: maps });
-          savedMsg(r, $("mapmsg")); loadMaps();
-        }
-      });
-      let pic = null;   // { w, h } of the chosen picture
-      $("m-file").addEventListener("change", () => {
-        pic = null; const f = $("m-file").files[0]; if (!f) return checkCity();
-        const url = URL.createObjectURL(f), im = new Image();
-        im.onload = () => { pic = { w: im.naturalWidth, h: im.naturalHeight }; URL.revokeObjectURL(url); checkCity(); };
-        im.onerror = () => { pic = null; URL.revokeObjectURL(url); checkCity(); };
-        im.src = url;
-        if (!$("m-city").value) $("m-city").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-      });
-      ["m-line", "m-zoom", "m-city"].forEach((id) => $(id).addEventListener("input", checkCity));
-      function checkCity() {
-        const el = $("m-check"), line = parseLine($("m-line").value), z = Number($("m-zoom").value);
-        if (!line) { el.dataset.ok = ""; el.textContent = "Paste the Rendered line, like b(-16; -464) to b(527; 63)."; return false; }
-        const need = `${line.bw * z} × ${line.bh * z} px`;
-        if (!pic) { el.dataset.ok = ""; el.textContent = `The corners cover ${line.bw} × ${line.bh} blocks, so the picture should be ${need}. Choose the picture to check it.`; return false; }
-        const ok = pic.w === line.bw * z && pic.h === line.bh * z;
-        el.dataset.ok = String(ok);
-        el.textContent = ok ? `Good: the picture is ${pic.w} × ${pic.h} px, exactly ${line.bw} × ${line.bh} blocks at ${z}:1.` : `The picture is ${pic.w} × ${pic.h} px but those corners at ${z}:1 need ${need}. Check the zoom and the line, or render again.`;
-        return ok;
+      function openCity(name) {
+        editCity(name);
+        $("cityform-title").scrollIntoView({behavior:"smooth"});
+        if (!name) $("m-city").focus({preventScroll:true});
       }
-      $("m-save").addEventListener("click", async () => {
-        const city = $("m-city").value.trim(), line = parseLine($("m-line").value), z = Number($("m-zoom").value), f = $("m-file").files[0];
-        const existing = maps.maps.find((m) => m.city.toLowerCase() === city.toLowerCase());
-        if (!city || !line) return banner($("mapmsg"), "error", "<b>Not saved.</b> Fill in the city and paste the Rendered line.");
-        if (!f && !existing) return banner($("mapmsg"), "error", "<b>Not saved.</b> Choose the picture.");
-        if (f && !checkCity() && !(await ui.confirm("The picture size does not match the corners, so the map would be misaligned.", { title: "Save anyway?", ok: "Save anyway", danger: true }))) return;
-        const btn = $("m-save"); btn.disabled = true;
-        let img = existing && existing.img, w = existing && existing.w, h = existing && existing.h;
-        if (f) {
-          const ext = (f.name.split(".").pop() || "").toLowerCase();
-          const r = await post(`/frozenserver2/_admin/api/map-picture?name=${encodeURIComponent(city)}&ext=${ext}`, null, f);
-          if (!r.ok) { btn.disabled = false; return savedMsg(r, $("mapmsg")); }
-          img = r.img; w = r.w; h = r.h;
-        } else if (existing && (w !== line.bw * z || h !== line.bh * z)) {
-          if (!(await ui.confirm("The picture already on the site is not the size of these corners.", { title: "Keep going?", ok: "Keep going", danger: true }))) { btn.disabled = false; return; }
+      $("m-new").onclick=()=>openCity("");
+      $("maptable").onclick=async event=>{
+        const button=event.target.closest("button");
+        if (!button) return;
+        if (button.dataset.city) return openCity(button.dataset.city);
+        const name=button.dataset.remove;
+        if (!await ui.confirm("The city and its addresses stay in the directory.", {title:"Remove the map of "+name+"?",ok:"Remove map",danger:true})) return;
+        const data={...maps,maps:maps.maps.filter(m=>m.city!==name)};
+        const result=await post("/frozenserver2/_admin/api/set",{name:"maps",data});
+        savedMsg(result);
+        if (result.ok) await loadMaps();
+      };
+
+      function cityInput() {
+        const line=parseLine($("m-line").value);
+        const file=$("m-file").files[0];
+        const existing=cityMap(editing);
+        if (!line) {
+          const partial=[...$("m-resize").querySelectorAll("input")].some(input=>input.value || input.validity.badInput);
+          if (file || partial || existing || $("m-line").value.trim()) return {error:"Enter valid top-left and bottom-right corners."};
+          return {hint:"This city will be available in Addresses and Land & Roads. Add coverage to show it on the map."};
         }
-        const entry = { city: existing ? existing.city : city, img, x0: line.x0, z0: line.z0, scale: z, w, h, blocksW: line.bw, blocksH: line.bh };
-        if (existing) maps.maps[maps.maps.indexOf(existing)] = entry; else maps.maps.push(entry);
-        const r = await post("/frozenserver2/_admin/api/set", { name: "maps", data: maps });
-        btn.disabled = false; savedMsg(r, $("mapmsg"));
-        if (r.ok) { $("m-file").value = ""; pic = null; loadMaps(); }
-      });
+        if (!file && existing && existing.x0===line.x0 && existing.z0===line.z0 &&
+            existing.blocksW===line.bw && existing.blocksH===line.bh)
+          return {hint:"Keeping the current city image. Change the corners to crop a new one."};
+        const world=maps.world;
+        const scale=file ? Number($("m-zoom").value) : world && world.scale/2**(world.minLevel || 0);
+        const {x0,z0,bw,bh}=line;
+        if (!file && (!world || x0<world.x0 || z0<world.z0 || x0+bw>world.x0+world.w/world.scale || z0+bh>world.z0+world.h/world.scale))
+          return {error:"This area extends beyond the saved world. Expand the world first or upload a city image."};
+        const w=bw*scale,h=bh*scale;
+        if (w*h>80e6 || w>16383 || h>16383) return {error:"Choose a smaller area or a lower-resolution city export."};
+        if (file && !picture) return {error:"Reading the city image…"};
+        if (file && !picture.w) return {error:"Could not read the city image."};
+        if (file && (picture.w!==w || picture.h!==h))
+          return {error:"Expected "+w+" × "+h+" px. Your image is "+picture.w+" × "+picture.h+" px. Check the corners and zoom."};
+        const hint=file ? "Size matches. "+w+" × "+h+" px at "+scale+":1." :
+          "Crop from saved world tiles at "+scale+":1 ("+w+" × "+h+" px). The next full world import refreshes this area at source resolution.";
+        return {hint,file,map:{x0,z0,blocksW:bw,blocksH:bh,scale}};
+      }
+      function checkCity() {
+        const result=cityInput();
+        $("m-check").textContent=result.error || result.hint;
+        $("m-check").dataset.ok=result.error ? "false" : result.map ? "true" : "";
+        $("m-zoom").disabled=!$("m-file").files.length;
+        if (!result.file && result.map) $("m-zoom").value=String(result.map.scale);
+      }
+      $("m-line").addEventListener("input",checkCity);
+      $("m-line").addEventListener("change",checkCity);
+      $("m-zoom").onchange=checkCity;
+      $("m-file").onchange=()=>{
+        const file=$("m-file").files[0];
+        picture=null;
+        if (file) {
+          const image=new Image();
+          const url=URL.createObjectURL(file);
+          image.onload=image.onerror=()=>{
+            URL.revokeObjectURL(url);
+            if ($("m-file").files[0]!==file) return;
+            picture={w:image.naturalWidth,h:image.naturalHeight};
+            checkCity();
+          };
+          image.src=url;
+        }
+        if (file && !$("m-city").value) $("m-city").value=file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+        checkCity();
+      };
+      async function cropWorld(map) {
+        const world=maps.world, level=world.minLevel || 0, tile=world.tile;
+        const left=(map.x0-world.x0)*map.scale, top=(map.z0-world.z0)*map.scale;
+        const canvas=document.createElement("canvas");
+        canvas.width=map.blocksW*map.scale;
+        canvas.height=map.blocksH*map.scale;
+        const ctx=canvas.getContext("2d");
+        for (let y=Math.floor(top/tile);y*tile<top+canvas.height;y++) {
+          for (let x=Math.floor(left/tile);x*tile<left+canvas.width;x++) {
+            const image=new Image();
+            image.src="/frozenserver2/"+world.tiles+"/"+level+"/"+x+"_"+y+".webp";
+            await image.decode();
+            ctx.drawImage(image,x*tile-left,y*tile-top);
+          }
+        }
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.9));
+        if (!blob) throw Error("Could not create the crop. Try a smaller area.");
+        return blob;
+      }
+      $("m-save").onclick=async()=>{
+        const name=$("m-city").value.trim(), th=$("m-th").value.trim();
+        const flag=$("m-flag").files[0];
+        const input=cityInput();
+        if (!name || (!th && (!editing || cityRecord(editing) || flag))) return ui.toast("Enter English and Thai city names.",{kind:"error"});
+        if (flag?.size>5e6) return ui.toast("Choose a flag up to 5 MB.",{kind:"error"});
+        if (!editing && [...directory.map(c=>c.name),...maps.maps.map(m=>m.city)].some(n=>n.toLowerCase()===name.toLowerCase()))
+          return ui.toast("This city exists. Choose Edit / resize in the list.",{kind:"error"});
+        if (input.error) return ui.toast(input.error,{kind:"error"});
+        const payload={name,th,create:!editing,map:input.map};
+        const dismiss=ui.toast("Saving city draft…",{ms:0});
+        $("mapsview").inert=true;
+        $("workspace").inert=true;
+        try {
+          if (input.map) {
+            const image=input.file || await cropWorld(input.map);
+            const upload=await post("/frozenserver2/_admin/api/map-picture",null,image);
+            if (!upload.ok) return savedMsg(upload);
+            input.map.img=upload.img;
+          }
+          if (flag) {
+            const upload=await post("/frozenserver2/_admin/api/city-flag",null,flag);
+            if (!upload.ok) return savedMsg(upload);
+            payload.flag=upload.img;
+          }
+          const result=await post("/frozenserver2/_admin/api/city",payload);
+          if (!result.ok) return savedMsg(result);
+          editing=name;
+          await loadMaps();
+          savedMsg(result,name+" saved as a draft.");
+        } catch (error) {
+          ui.alert(error.message,{title:"Check city map and connection",error:true});
+        } finally {
+          dismiss();
+          $("mapsview").inert=false;
+          $("workspace").inert=false;
+        }
+      };
       $("w-save").addEventListener("click", async () => {
         const line = parseLine($("w-line").value), src = $("w-src").files[0];
-        if (!src || !line) return banner($("mapmsg"), "error", "<b>Not done.</b> Choose a picture and paste the Rendered line.");
+        if (!src || !line) return ui.toast("Choose a picture and paste the Rendered line.", {kind:"error"});
+        if (!worldImport.validate()) return ui.toast($("w-check").textContent, {kind:"error"});
         const btn = $("w-save"); btn.disabled = true; const old = btn.innerHTML; btn.textContent = "Cutting tiles, please wait…";
-        banner($("mapmsg"), "", `<div class="banner">Cutting the tiles. This can take several minutes. Keep this page open.</div>`);
-        const r = await post("/frozenserver2/_admin/api/world-tiles?options=" + encodeURIComponent(JSON.stringify({ x0: line.x0, z0: line.z0, bw: line.bw, bh: line.bh, scale: Number($("w-zoom").value), keepSharpest: $("w-sharp").checked })), null, src);
+        const dismiss = ui.toast("Generating world tiles. Keep this page open.", {ms:0});
+        const r = await post("/frozenserver2/_admin/api/world-tiles?options=" + encodeURIComponent(JSON.stringify({ x0: line.x0, z0: line.z0, bw: line.bw, bh: line.bh, scale: Number($("w-zoom").value), worldScale: Number($("w-detail").value) })), null, src);
         btn.disabled = false; btn.innerHTML = old;
-        if (r.ok) banner($("mapmsg"), "ok", `<b>World draft saved.</b> ${r.tiles} tiles.`), loadMaps();
-        else savedMsg(r, $("mapmsg"));
+        dismiss();
+        if (!r.ok) return savedMsg(r);
+        if (r.skipped.length) ui.alert(mapImport.summary(r), {title:"Check skipped city maps"});
+        else savedMsg(r, mapImport.summary(r));
+        loadMaps();
       });
 
       switchTab((location.hash || "#announcements").slice(1) in { ...SETS, maps: 1 } ? location.hash.slice(1) : "announcements");

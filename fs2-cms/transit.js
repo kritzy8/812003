@@ -43,7 +43,13 @@
         const v = e.target.value;
         e.target.value = plan; // stays as it is until the switch goes through
         if (dirty() && !(await ui.confirm("The changes you have not saved will be lost.", { title: "Throw away the unsaved changes?", ok: "Throw away", danger: true }))) return;
-        if (v === "__new") { $("#npname").value = ""; $("#newplan").showModal(); return; }
+        if (v === "__new") {
+          $("#newplan").returnValue = "";
+          $("#npname").value = "";
+          $("#newplan button[value=ok]").disabled = true;
+          $("#newplan").showModal();
+          return;
+        }
         await openPlan(v);
       });
       $("#plandel").addEventListener("click", async () => {
@@ -69,6 +75,9 @@
         const map = Object.fromEntries(Object.entries(src.map || {}).filter(([k]) => !["nodes", "segs", "shapes", "texts", "icons"].includes(k)));
         return { stations: [], lines: [], signs: [], map };
       }
+      $("#npname").addEventListener("input", event => {
+        $("#newplan button[value=ok]").disabled = !event.target.value.trim();
+      });
       $("#newplan").addEventListener("close", async () => {
         if ($("#newplan").returnValue !== "ok") return;
         const name = $("#npname").value.trim();
@@ -109,10 +118,13 @@
         $("#save").disabled = true;
         const r = await workspaceFetch("/frozenserver2/_admin/api/set", { method: "POST", headers: { "X-Admin": "1", "Content-Type": "application/json" }, body: JSON.stringify({ name: setName(), data }) });
         const body = await r.json().catch(() => ({ ok: false, errors: ["The admin did not answer."] }));
-        $("#problems").innerHTML = (body.errors || []).map((e) => `<li>${esc(e)}</li>`).join("");
-        $("#msg").innerHTML = body.ok ? `<div class="banner" data-kind="ok">Saved${plan ? " to this plan" : ""}. ${plan ? "This plan is private." : "Network draft ready to preview."}</div>` : "";
-        if (body.ok) { await load(); render(); } else dirty();
-        setTimeout(() => ($("#msg").innerHTML = ""), 5000);
+        if (!body.ok) {
+          dirty();
+          return ui.alert(body.errors.join("\n"), {title:"Could not save transit changes", error:true});
+        }
+        ui.toast(plan ? "Private plan saved." : "Network draft saved. Preview before publishing.", {kind:"ok"});
+        await load();
+        render();
       });
       $("#undo").addEventListener("click", async () => { if (!(await ui.confirm("Everything goes back to how it was when you last saved.", { title: "Throw away the unsaved changes?", ok: "Throw away", danger: true }))) return; data = JSON.parse(saved); render(); ui.toast("Changes thrown away."); });
       window.addEventListener("beforeunload", (e) => { if (dirty() && !ui.leaving) e.preventDefault(); });
@@ -397,8 +409,7 @@
         setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       }
       function flash(text, bad) {
-        $("#msg").innerHTML = `<div class="banner" data-kind="${bad ? "error" : "ok"}">${esc(text)}</div>`;
-        setTimeout(() => ($("#msg").innerHTML = ""), 3000);
+        ui.toast(text, {kind:bad ? "error" : "ok"});
       }
 
       /* ---------- lines ---------- */

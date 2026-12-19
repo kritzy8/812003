@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { imageDims, slug } from "./validate.mjs";
 import { Problem } from "./store.mjs";
 
-export const limits=new Map([["map-picture",60e6],["dept-logo",5e6],["wiki-image",40e6],["world-tiles",200e6]]);
+export const limits=new Map([["map-picture",60e6],["city-flag",5e6],["dept-logo",5e6],["wiki-image",40e6],["world-tiles",200e6]]);
 let processing=false;
 export async function upload(store,key,params,bytes,check) {
   const dims=imageDims(bytes);
@@ -33,28 +33,49 @@ export async function upload(store,key,params,bytes,check) {
       } catch { throw new Problem("Conversion failed. Check the image, available memory and Pillow installation."); }
     };
     if (world) {
-      const {x0,z0,bw,bh,scale,keepSharpest}=JSON.parse(params.get("options"));
-      if (![x0,z0,bw,bh].every(Number.isInteger) || !(scale>0) ||
+      const {x0,z0,bw,bh,scale,keepSharpest,worldScale=keepSharpest?scale:1}=JSON.parse(params.get("options"));
+      if (![x0,z0,bw,bh].every(Number.isSafeInteger) || ![1,2,4].includes(scale) ||
           bw*scale!==dims.w || bh*scale!==dims.h) throw new Problem("Picture dimensions do not match the rendered area and zoom.");
-      const info=JSON.parse(await run("maptiles.py",keepSharpest?"0":"1"));
+      if (![1,2,4].includes(worldScale) || worldScale>scale)
+        throw new Problem("Choose a world resolution within the source image's zoom.");
+      const data=structuredClone(store.work.maps);
+      const crops=[], skipped=[], files=new Map();
+      for (const city of data.maps) {
+        const left=(city.x0-x0)*scale, top=(city.z0-z0)*scale;
+        const w=(city.blocksW ?? city.w/city.scale)*scale;
+        const h=(city.blocksH ?? city.h/city.scale)*scale;
+        delete city.detail;
+        if (![w,h].every(Number.isInteger) || w<1 || h<1 || w>16383 || h>16383 ||
+            left<0 || top<0 || left+w>dims.w || top+h>dims.h) {
+          skipped.push(city.city);
+          continue;
+        }
+        const filename="city-"+crops.length+".webp";
+        const img="img/map/"+id+"-"+filename;
+        files.set(img,path.join(dir,filename));
+        crops.push([left,top,left+w,top+h]);
+        Object.assign(city,{img,scale,w,h,blocksW:w/scale,blocksH:h/scale,detail:scale>worldScale});
+      }
+      const config=path.join(dir,"settings.json");
+      fs.writeFileSync(config,JSON.stringify({crops,minLevel:Math.log2(scale/worldScale)}));
+      const info=JSON.parse(await run("maptiles.py",config));
       const tiles="img/map/"+id;
-      function* files() {
-        for (const f of fs.readdirSync(out,{recursive:true}))
-          if (f.endsWith(".webp")) yield [tiles+"/"+f.replaceAll("\\","/"),fs.readFileSync(path.join(out,f))];
+      for (const f of fs.readdirSync(out,{recursive:true})) {
+        if (f.endsWith(".webp")) files.set(tiles+"/"+f.replaceAll("\\","/"),path.join(out,f));
       }
       check();
-      const data=structuredClone(store.work.maps);
       const {w,h,tile,levels,minLevel}=info;
       data.world={...data.world,x0,z0,scale,w,h,tile,levels,minLevel,tiles};
-      return {...store.change("set",{name:"maps",data},files()),tiles:info.count,megabytes:info.megabytes};
+      return {...store.change("set",{name:"maps",data},files),tiles:info.count,megabytes:info.megabytes,
+        cities:crops.length,skipped};
     }
-    if (key==="wiki-image") {
-      await run("imgconv.py","1600","82");
+    if (key==="wiki-image" || key==="city-flag") {
+      await run("imgconv.py",...(key==="city-flag"?["384","92"]:["1600","82"]));
       bytes=fs.readFileSync(out);
       ext="webp";
     }
     check();
-    const folder=key==="wiki-image"?"wiki":key==="dept-logo"?"dept":"map";
+    const folder={"wiki-image":"wiki","dept-logo":"dept","city-flag":"flag","map-picture":"map"}[key];
     const img="img/"+folder+"/"+id+"."+ext;
     store.db.prepare("INSERT INTO media VALUES(?,?,0)").run(img,bytes);
     return {ok:true,img,...dims};

@@ -106,10 +106,11 @@ ${rows}
 `;
 }
 
-export function renderWiki(data) {
+export function renderWiki(data,places=[]) {
+  const cards = new Map(places.map(p => [p.id,p]));
   const NL = String.fromCharCode(10);
   const cats = data.categories.map((c) => `  { id: ${q(c.id)}, en: ${q(c.en)}, th: ${q(c.th)} }`).join("," + NL);
-  const arts = data.articles.map((a) => "  " + JSON.stringify({ id: a.id, th: a.th, en: a.en || "", cats: a.cats || [], aliases: a.aliases || [], summary: a.summary || "", notice: a.notice || "", updated: a.updated || "", hero: a.hero || "", infobox: a.infobox || { images: [], rows: [] }, seealso: a.seealso || [], links: a.links || [], body: a.body || "" })).join("," + NL);
+  const arts = data.articles.map((a) => "  " + JSON.stringify({ id: a.id, th: a.th, en: a.en || "", cats: a.cats || [], aliases: a.aliases || [], summary: a.summary || "", notice: a.notice || "", updated: a.updated || "", hero: a.hero || "", infobox: a.infobox || { images: [], rows: [] }, seealso: a.seealso || [], links: a.links || [], body: a.body || "", place: cards.get(a.place) })).join("," + NL);
   const main = JSON.stringify({ featured: (data.main && data.main.featured) || "", dyk: (data.main && data.main.dyk) || [] });
   return `/*
   Frozen Server 2 - the wiki.
@@ -197,9 +198,19 @@ ${rows}
 `;
 }
 
+export function mapMetadata(data) {
+  const cityMaps=Object.fromEntries(data.maps.map(m=>[m.city,{
+    img:m.img,x0:m.x0,z0:m.z0,s:m.scale,w:m.w,h:m.h,detail:m.detail || undefined
+  }]));
+  const w=data.world;
+  return {cityMaps,world:w && {img:w.img,x0:w.x0,z0:w.z0,s:w.scale,w:w.w,h:w.h,
+    tile:w.tile,levels:w.levels,minLevel:w.minLevel,tiles:w.tiles}};
+}
+
 export function renderMaps(data) {
+  const {cityMaps,world}=mapMetadata(data);
   const NL = String.fromCharCode(10);
-  const rows = data.maps.map((m) => "  " + JSON.stringify(m.city) + ": " + JSON.stringify({ img: m.img, x0: m.x0, z0: m.z0, s: m.scale, w: m.w, h: m.h })).join("," + NL);
+  const rows = data.maps.map(m=>"  "+JSON.stringify(m.city)+": "+JSON.stringify(cityMaps[m.city])).join(","+NL);
   return `/*
   Frozen Server 2 - where each city map picture sits in the world.
   THIS FILE IS GENERATED from _admin/maps.json by _admin/build.mjs.
@@ -213,7 +224,7 @@ window.FS2_MAPS = {
 ${rows}
 };
 ${data.world ? `
-window.FS2_WORLD = ${JSON.stringify({ img: data.world.img, x0: data.world.x0, z0: data.world.z0, s: data.world.scale, w: data.world.w, h: data.world.h, tile: data.world.tile, levels: data.world.levels, minLevel: data.world.minLevel, tiles: data.world.tiles })};
+window.FS2_WORLD = ${JSON.stringify(world)};
 ` : ""}`;
 }
 
