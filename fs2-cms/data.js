@@ -26,7 +26,7 @@
             { k: "by", label: "Issued by", type: "select", get options() { return DEPTS; } },
             { k: "th", label: "Title (Thai)", type: "textarea", lang: "th" },
             { k: "en", label: "Title (English)", type: "textarea" },
-            { k: "file", label: "Google Drive file", type: "text", ph: "Paste the share link or the file id", hint: "Open the PDF in Google Drive, press Share, and copy the link. Anyone with the link must be able to view it." },
+            { k: "file", label: "Google Drive file", type: "text", ph: "Paste the share link or the file ID", hint: "Open the PDF in Google Drive, press Share, and copy the link. Anyone with the link must be able to view it." },
           ],
           blank: () => ({ d: today(), fs2: "", by: "fed", th: "", en: "", file: "" }),
           title: (e) => e.th || e.en || "Untitled", sub: (e) => [esc(fmt(e.d)), chip("dept", `style="--c: var(--d-${esc(e.by)})" title="${esc(DEPTS[e.by] || "")}"`, DEPT_SHORT[e.by] || e.by)],
@@ -41,15 +41,15 @@
             { k: "ver", label: "Version", type: "text", ph: "am3", half: true, hint: "orig for the first version, then am1, am2, and so on." },
             { k: "th", label: "Name (Thai)", type: "textarea", lang: "th" },
             { k: "en", label: "Name (English)", type: "textarea" },
-            { k: "file", label: "Google Drive file", type: "text", ph: "Paste the share link or the file id" },
+            { k: "file", label: "Google Drive file", type: "text", ph: "Paste the share link or the file ID" },
           ],
           blank: () => ({ d: today(), fs2: "", type: "act", family: "", ver: "orig", th: "", en: "", file: "" }),
           title: (e) => e.th || e.en || "Untitled", sub: (e) => [esc(fmt(e.d)), chip("dept", "", LAW_TYPES[e.type] || e.type), e.status ? chip("status-chip", `data-s="${esc(e.status)}"`, STATUS[e.status] || e.status) : ""],
           sort: (a, b) => (a.d < b.d ? 1 : -1),
-          note: "The status (in force or replaced) is worked out by itself: the newest version of each law is in force.",
+          note: "The status (in force or replaced) is set automatically. The newest version of each law is in force.",
         },
         addresses: {
-          label: "address", page: "/frozenserver2/addresses.html", fields: [
+          label: "address", plural: "addresses", page: "/frozenserver2/addresses.html", fields: [
             { k: "city", label: "City", type: "select", dynamic: "cities", half: true },
             { k: "no", label: "Number", type: "text", ph: "12", half: true },
             { k: "streetTh", label: "Street (Thai)", type: "text", lang: "th", half: true },
@@ -63,7 +63,7 @@
             { k: "xyz", type: "xyz" },
           ],
           blank: () => ({ city: (state.data.cities[0] || {}).name || "", no: "", street: "", streetTh: "", name: "", nameTh: "", owner: "", ownerTh: "" }),
-          title: (e) => `${e.no}, ${e.streetTh || e.street} · ${e.nameTh || e.name}`, flag: true, sub: (e) => [flagImg(e.city) + esc(cityTh(e.city)), `<i class="fa-solid fa-location-dot loc ${e.x !== undefined ? "loc-yes" : "loc-no"}" title="${e.x !== undefined ? "Has a location" : "No location yet"}" aria-label="${e.x !== undefined ? "Has a location" : "No location yet"}"></i>`],
+          title: (e) => `${e.no} ${e.streetTh || e.street} · ${e.nameTh || e.name}`, flag: true, sub: (e) => [flagImg(e.city) + esc(cityTh(e.city)), `<i class="fa-solid fa-location-dot loc ${e.x !== undefined ? "loc-yes" : "loc-no"}" title="${e.x !== undefined ? "Has a location" : "No location yet"}" aria-label="${e.x !== undefined ? "Has a location" : "No location yet"}"></i>`],
           sort: null, filterCity: true,
         },
         departments: {
@@ -73,7 +73,7 @@
             { k: "name", label: "Name used on Announcements", type: "text", opt: true, hint: "Leave empty to use the English name. Use it when the name differs, like Federal Government for the President." },
             { k: "abbr", label: "Abbreviation", type: "text", ph: "FS2DoD", half: true },
             { k: "short", label: "Short form", type: "text", opt: true, ph: "DoD", half: true, hint: "Shown on the small tags in the admin lists." },
-            { k: "key", label: "Key", type: "text", ph: "dod", half: true, hint: "Short id that announcements use. Keep it lowercase, and do not change it after announcements use it." },
+            { k: "key", label: "Key", type: "text", ph: "dod", half: true, hint: "Short ID that announcements use. Keep it lowercase, and do not change it after announcements use it." },
             { k: "branch", label: "Branch", type: "select", get options() { return BRANCH_NAME; }, half: true },
             { k: "color", label: "Color", type: "color", half: true },
             { k: "colorDark", label: "Color in dark mode", type: "color", opt: true, half: true, hint: "Only if the normal color is too dark on the dark theme." },
@@ -128,7 +128,9 @@
         $("newlabel").textContent = "New " + SETS[tab].label;
         $("fcity").hidden = !SETS[tab].filterCity;
         if (SETS[tab].filterCity) $("fcity").innerHTML = `<option value="">All cities</option>` + state.data.cities.map((c) => `<option>${esc(c.name)}</option>`).join("");
-        $("q").placeholder = "Search " + SETS[tab].label + "s";
+        const searchLabel = "Search " + (SETS[tab].plural || SETS[tab].label + "s");
+        $("q").placeholder = searchLabel;
+        $("q").setAttribute("aria-label", searchLabel);
         renderList(); renderEdit(); updateState();
       }
 
@@ -159,7 +161,7 @@
         $("items").innerHTML = rows.length
           ? rows.map(({ e, i }) => {
               const title = state.tab === "elections" ? `Election ${e.no}` : s.title(e);
-              const sub = state.tab === "elections" ? [esc(fmt(e.d)), esc(`${(e.results || []).length} candidates`)] : s.sub(e);
+              const sub = state.tab === "elections" ? [esc(fmt(e.d)), esc(`${(e.results || []).length} candidate${e.results?.length === 1 ? "" : "s"}`)] : s.sub(e);
               return `<li><button type="button" data-i="${i}" aria-current="${i === state.sel}"><span class="sub">${sub.filter(Boolean).map((x) => `<span>${x}</span>`).join("")}${state.fresh.has(e._k) ? '<span class="new">NEW</span>' : ""}</span><span class="ttl">${esc(title)}</span></button></li>`;
             }).join("")
           : `<li class="empty">Nothing matches.</li>`;
@@ -374,9 +376,9 @@
             <li><b>Other names</b> (optional). Spellings and short names, separated by commas. Searching for or linking to any of them opens this article, like a Wikipedia redirect.</li>
             <li><b>Info box</b> (optional): the card on the right. Add pictures (flag, emblem, logo, photo) and rows of facts. A label that starts with <code>#</code> and has no value is a section header, like <code># ภาพรวม</code>. Values can hold links: <code>[[city-hanyang|ฮันยาง]]</code>. Tick <b>Full-width pictures</b> for photos so each one is shown large, one under another.</li>
             <li><b>Text.</b> Write in the big box, or start from a template below. The preview on the right shows exactly how the page will look. Use the buttons above the box for headings, lists, notes, footnotes, links and pictures.</li>
-            <li><b>Pictures.</b> Press <b>Picture</b>, choose a file, type a caption. It is made smaller (WebP) and copied into <code>img/wiki/</code>. Pictures on lines right after each other become a gallery. Add <code>{right}</code> after a picture to float it small on the right.</li>
+            <li><b>Pictures.</b> Press <b>Picture</b>, choose a file, and type a caption. It is made smaller (WebP) and copied into <code>img/wiki/</code>. Pictures on consecutive lines become a gallery. Add <code>{right}</code> after a picture to display it as a small image on the right.</li>
             <li><b>See also and outside links</b> (optional). Tick related articles. Outside links are pages outside the wiki, like a Facebook post.</li>
-            <li><b>Save draft.</b> The admin checks the article (see the warnings below). If something is wrong it says what, and nothing is saved. Review the saved draft in Preview, then publish when ready.</li>
+            <li><b>Save draft.</b> The admin checks the article (see the warnings below). If something is wrong, the admin explains the problem and leaves the draft unsaved. Review the saved draft in Preview, then publish when ready.</li>
             <li><b>Check the page.</b> Press <b>Preview page</b> at the top. Look for red links, pictures that do not load, and tables that are too wide.</li>
 
           </ol>
@@ -390,7 +392,7 @@
                 ${row("**bold**   *italic*", "<b>bold</b> and <i>italic</i>. Bold the article's name in the first sentence.")}
                 ${row("`code`", "Text shown exactly as typed. Nothing inside it is formatted.")}
                 ${row("[[city-hanyang]]", "A link to another article, showing its Thai title.")}
-                ${row("[[city-hanyang|ฮันยาง]]", "A link to another article with your own words. Readers see a preview when they hover it.")}
+                ${row("[[city-hanyang|ฮันยาง]]", "A link to another article with your own words. Readers see a preview when they hover over the link.")}
                 ${row("[ข่าว](news.html)  [Facebook](https://…)", "A link to another page of the site, or to anywhere on the web (opens in a new tab).")}
                 ${row("- item", "A bullet list. Every line that starts with - is one item.")}
                 ${row("1. item", "A numbered list.")}
@@ -398,8 +400,8 @@
                 ${row("text^[where it comes from]", "A footnote: a small [1] in the text, and the note listed under References. The note can hold links.")}
                 ${row(":::note  …  :::", "A highlighted box. Also :::warning (amber edge) and :::tip (green edge). Put ::: alone on the closing line.")}
                 ${row(":::hat Main article: [[web-name]]", "A small italic line under a heading, like Wikipedia's hatnotes.")}
-                ${row("![caption](img/wiki/file.webp)", "A picture with a caption. Add {right} or {left} after it to float it small.")}
-                ${row("| A | B |  then  | --- | --- |", "A table. The first line is the header, the second line must be dashes, then one line per row.")}
+                ${row("![caption](img/wiki/file.webp)", "A picture with a caption. Add {right} or {left} after it to display a small image on either side.")}
+                ${row("| A | B |  then  | --- | --- |", "A table. Use the first line for the header, the second line for dashes, and one line for each row that follows.")}
                 ${row("---", "A divider line.")}
               </tbody>
             </table>
@@ -434,10 +436,10 @@
 
           <details><summary>House style: how FS2 wiki pages are written</summary>
             <ul class="hint" style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px">
-              <li>Articles are in <b>Thai</b>. Put the English name in brackets after the first mention: <code>**ศาลกลาง** (Central Court, ตัวย่อ **CC**)</code>.</li>
+              <li>Articles are in <b>Thai</b>. Put the English name in parentheses after the first mention: <code>**ศาลกลาง** (Central Court, ตัวย่อ **CC**)</code>.</li>
               <li>The first sentence says what the subject is. The first paragraph should make sense alone.</li>
               <li><b>Only write what is known.</b> If a date or fact is unknown, leave it out instead of guessing. Mark opinions and analysis with a note box.</li>
-              <li><b>Dates</b>: <code>3 พฤษภาคม 2023</code> (Christian Era year). FS2 calendar dates are <code>DD.MM.YYYY</code>, like <code>06.11.0004</code>, and are labelled "ตามปฏิทิน FS2".</li>
+              <li><b>Dates</b>: <code>3 พฤษภาคม 2023</code> (Christian Era year). FS2 calendar dates are <code>DD.MM.YYYY</code>, like <code>06.11.0004</code>, and are labeled "ตามปฏิทิน FS2".</li>
               <li><b>Laws</b>: give the full name at the first mention, like <i>รัฐธรรมนูญแห่ง Frozen Server 2 ฉบับที่ 1 แก้ไขครั้งที่ 13</i>, and link it. Later mentions can be short.</li>
               <li><b>Names</b>: stations in Thai everywhere. The government is <i>รัฐบาลกลางแห่ง Frozen Server 2</i> (FS2Fed), which means the whole government, not the president. Use "line diagram" (แผนผังเส้นทาง) for rail diagrams.</li>
               <li><b>Link</b> other articles the first time they are mentioned in a page. Do not link the same article again and again.</li>
@@ -477,7 +479,7 @@
           </div>
           <div class="field"><label for="w-sum">Short summary <span class="opt">shown on cards and in search</span></label><textarea id="w-sum" rows="2" data-w="summary" lang="th">${esc(e.summary)}</textarea></div>
           <div class="grid2">
-            <div class="field"><label for="w-alias">Other names <span class="opt">optional, separated by commas</span></label><input id="w-alias" type="text" data-wlist="aliases" lang="th" value="${esc((e.aliases || []).join(", "))}" placeholder="FS2, โลกโฟรเซน" /><span class="hint">Searching or linking to any of these goes to this article (like a Wikipedia redirect).</span></div>
+            <div class="field"><label for="w-alias">Other names <span class="opt">optional, separated by commas</span></label><input id="w-alias" type="text" data-wlist="aliases" lang="th" value="${esc((e.aliases || []).join(", "))}" placeholder="FS2, โลกโฟรเซน" /><span class="hint">Searching for or linking to any of these names opens this article (like a Wikipedia redirect).</span></div>
             <div class="field"><label for="w-notice">Notice at the top <span class="opt">optional</span></label><input id="w-notice" type="text" data-w="notice" lang="th" value="${esc(e.notice)}" placeholder="This article is still being written." /><span class="hint">A yellow message box above the article, like Wikipedia's.</span></div>
           </div>
 
@@ -623,7 +625,7 @@
             if (p) { const cap = (await ui.prompt("It can be left empty.", { title: "Caption for this picture", ok: "Add picture" })) || ""; insertBlock(ta, `![${cap.replace(/[\[\]]/g, "")}](${p})`); }
           } else if (k === "help") {
             const how = $("w-how"); if (how) { how.open = true; how.scrollIntoView({ behavior: "smooth", block: "start" }); }
-            ui.alert(`<code>## Title</code> a section, <code>### Title</code> a smaller one, <code>**bold**</code>, <code>*italic*</code>, <code>- item</code> a list, <code>&gt; quote</code>. Link to another article with <code>[[web-name|words]]</code> (use the dropdown). A picture is <code>![caption](img/wiki/file.webp)</code>; add <code>{right}</code> after it to float it small on the right. Several pictures on lines right after each other become a gallery. <code>:::note</code> … <code>:::</code> makes a highlighted box. <code>:::hat Main article: [[web-name]]</code> is a small italic note under a heading. <code>text^[a source]</code> adds a numbered footnote that is listed under References at the bottom. Red links point to articles that do not exist yet.`, {title:"Writing an article", html:true});
+            ui.alert(`<code>## Title</code> a section, <code>### Title</code> a smaller one, <code>**bold**</code>, <code>*italic*</code>, <code>- item</code> a list, <code>&gt; quote</code>. Link to another article with <code>[[web-name|words]]</code> (use the dropdown). A picture is <code>![caption](img/wiki/file.webp)</code>; add <code>{right}</code> after it to display a small image on the right. Pictures on consecutive lines become a gallery. <code>:::note</code> … <code>:::</code> makes a highlighted box. <code>:::hat Main article: [[web-name]]</code> is a small italic note under a heading. <code>text^[a source]</code> adds a numbered footnote that is listed under References at the bottom. Red links point to articles that do not exist yet.`, {title:"Writing an article", html:true});
           }
         }));
       }
@@ -818,7 +820,7 @@
         const line = parseLine($("w-line").value), src = $("w-src").files[0];
         if (!src || !line) return ui.toast("Choose a picture and paste the Rendered line.", {kind:"error"});
         if (!worldImport.validate()) return ui.toast($("w-check").textContent, {kind:"error"});
-        const btn = $("w-save"); btn.disabled = true; const old = btn.innerHTML; btn.textContent = "Cutting tiles, please wait…";
+        const btn = $("w-save"); btn.disabled = true; const old = btn.innerHTML; btn.textContent = "Cutting tiles… Please wait.";
         const dismiss = ui.toast("Generating world tiles. Keep this page open.", {ms:0});
         const r = await post("/frozenserver2/_admin/api/world-tiles?options=" + encodeURIComponent(JSON.stringify({ x0: line.x0, z0: line.z0, bw: line.bw, bh: line.bh, scale: Number($("w-zoom").value), worldScale: Number($("w-detail").value) })), null, src);
         btn.disabled = false; btn.innerHTML = old;

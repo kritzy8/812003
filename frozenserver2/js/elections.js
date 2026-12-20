@@ -10,8 +10,8 @@
 
   const total = E.reduce((s, e) => s + e.results.reduce((x, r) => x + r.votes, 0), 0);
   document.getElementById("stats").innerHTML = [
-    [E.length, "Elections held"],
-    [total, "Votes cast"],
+    [E.length, E.length === 1 ? "Election held" : "Elections held"],
+    [total, total === 1 ? "Vote cast" : "Votes cast"],
     ...(new Set(E.map((e) => winnerOf(e).name)).size === 1
       ? [[esc(winnerOf(E[0]).name), "Won every election"]]
       : [[new Set(E.map((e) => winnerOf(e).name)).size, "Different winners"]]),
@@ -36,7 +36,7 @@
         <header>
           <div>
             <span class="mono">${ord(e.no)} presidential election</span>
-            <h3>${esc(win.name)} <span>wins with ${votesWord(win.votes)}</span></h3>
+            <h3>${esc(win.name)} <span>won with ${votesWord(win.votes)}</span></h3>
           </div>
           <div class="el-meta"><b>${when}</b><span>${votesWord(sum)} cast</span></div>
         </header>

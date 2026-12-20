@@ -77,7 +77,7 @@
     const hits = search(q).slice(0, 6);
     results.innerHTML = hits.length
       ? hits.map(({ x }) => `<li><a href="${url.a(x.a.id)}">${thumb(x.a) ? `<span class="rth">${img(thumb(x.a))}</span>` : '<span class="rth"></span>'}<span class="rtx"><b lang="th">${esc(x.a.th)}</b><span>${esc(x.a.summary || (x.a.en && x.a.en !== x.a.th ? x.a.en : ""))}</span></span></a></li>`).join("") + `<li class="all"><a href="${url.q(q)}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search for pages containing “${esc(q)}”</a></li>`
-      : `<li class="all"><a href="${url.q(q)}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search for pages containing “${esc(q)}”</a></li><li class="none">No article has this title.</li>`;
+      : `<li class="all"><a href="${url.q(q)}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search for pages containing “${esc(q)}”</a></li><li class="none">No matching articles found.</li>`;
     results.hidden = false;
   }
   input.addEventListener("input", liveResults);
@@ -122,8 +122,8 @@
       <div class="wrap">
         <section class="welcome">
           <div>
-            <h1>Welcome to the <a href="wiki.html">Frozen Server 2 wiki</a>,</h1>
-            <p class="w-sub">the encyclopedia of the world, written by the players who lived it.</p>
+            <h1>Welcome to the <a href="wiki.html">Frozen Server 2 Wiki</a></h1>
+            <p class="w-sub">The world's encyclopedia, written by its players.</p>
             <p class="w-th" lang="th">สารานุกรมของโลก Frozen Server 2 รวมข้อมูลทั้งหมดของโลก</p>
           </div>
           <div class="w-count"><b>${A.length}</b><span>${A.length === 1 ? "article" : "articles"}</span></div>
@@ -158,7 +158,7 @@
     const groups = {};
     [...A].sort((a, b) => a.th.localeCompare(b.th, "th")).forEach((a) => (groups[letter(a)] = groups[letter(a)] || []).push(a));
     const keys = Object.keys(groups);
-    root.innerHTML = `<div class="wrap">${headHTML()}<section class="wsec"><p class="mono">${A.length} articles</p>
+    root.innerHTML = `<div class="wrap">${headHTML()}<section class="wsec"><p class="mono">${A.length} article${A.length === 1 ? "" : "s"}</p>
       <p class="azbar">${keys.map((k) => `<a href="#az-${esc(k)}">${esc(k)}</a>`).join("")}</p>
       ${keys.map((k) => `<h2 class="sub azh" id="az-${esc(k)}">${esc(k)}</h2><ul class="alist">${groups[k].map((a) => `<li><a href="${url.a(a.id)}"><span lang="th">${esc(a.th)}</span>${a.en && a.en !== a.th ? `<small>${esc(a.en)}</small>` : ""}</a></li>`).join("")}</ul>`).join("")}
     </section></div>`;
@@ -190,7 +190,7 @@
     const exact = find(q);
     root.innerHTML = `<div class="wrap">${headHTML()}<section class="wsec">
       ${exact ? `<p class="didyou">There is an article named <a href="${url.a(exact.id)}" lang="th">${esc(exact.th)}</a>.</p>` : ""}
-      <p class="mono">${hits.length} ${hits.length === 1 ? "result" : "results"} for “${esc(q)}”</p>${hits.length ? `<div class="agrid">${hits.map(({ x }) => card(x.a, q)).join("")}</div>` : '<p class="empty">No article contains these words. Try fewer words, or check the spelling.</p>'}</section></div>`;
+      <p class="mono">${hits.length} ${hits.length === 1 ? "result" : "results"} for “${esc(q)}”</p>${hits.length ? `<div class="agrid">${hits.map(({ x }) => card(x.a, q)).join("")}</div>` : '<p class="empty">No articles match your search. Try fewer words or check the spelling.</p>'}</section></div>`;
   }
   function missingView(id) {
     head({ title: "No such article", sub: "", th: "ยังไม่มีบทความนี้", here: "Not found" });
@@ -264,7 +264,7 @@
           </div>
           <h1 class="wtitle" lang="th">${esc(a.th)}</h1>
           ${a.en && a.en !== a.th ? `<p class="wen">${esc(a.en)}</p>` : ""}
-          <p class="tagline">From the Frozen Server 2 wiki, the encyclopedia of the world${from ? ` <em class="redir">(Redirected from ${esc(from)})</em>` : ""}</p>
+          <p class="tagline">From the Frozen Server 2 Wiki, the world's encyclopedia${from ? ` <em class="redir">(Redirected from ${esc(from)})</em>` : ""}</p>
           ${a.notice ? `<div class="ambox"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>${R.inline(a.notice, ctx)}</div></div>` : ""}
           ${a.place ? `<div class="ambox"><div><b>${esc(a.place.name)}</b><br>${esc(a.place.detail)}
             ${a.place.x !== undefined ? `<br>X ${esc(String(a.place.x))} · Y ${esc(String(a.place.y))} · Z ${esc(String(a.place.z))}` : ""}
@@ -333,12 +333,12 @@
       else if (t === "copy") { try { await navigator.clipboard.writeText(full); } catch {} b.blur(); toast("Link copied"); }
       else if (t === "cite") {
         const d = new Date(), stamp = fmt(d.toISOString().slice(0, 10));
-        const plain = `Frozen Server 2 wiki contributors. “${a.th}${a.en && a.en !== a.th ? " (" + a.en + ")" : ""}.” Frozen Server 2 wiki. Last edited ${fmt(a.updated || "2017-11-25")}. ${full}. Accessed ${stamp}.`;
+        const plain = `Frozen Server 2 Wiki contributors. “${a.th}${a.en && a.en !== a.th ? " (" + a.en + ")" : ""}.” Frozen Server 2 Wiki. Last edited ${fmt(a.updated || "2017-11-25")}. ${full}. Accessed ${stamp}.`;
         const dl = dialog(`<h2>Cite this page</h2><p class="hint">Copy this text into your document.</p><textarea readonly rows="5" id="citetext">${esc(plain)}</textarea><p><button type="button" class="btn primary" id="citecopy"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy citation</button></p>`, "Cite this page");
         dl.querySelector("#citecopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(plain); } catch { dl.querySelector("#citetext").select(); } toast("Citation copied"); });
       } else if (t === "info") {
         const n = words(a), pics = bodyImages(a).length + ((a.infobox || {}).images || []).length;
-        dialog(`<h2>Page information</h2><dl class="pinfo"><div><dt>Title</dt><dd lang="th">${esc(a.th)}</dd></div>${a.en ? `<div><dt>English title</dt><dd>${esc(a.en)}</dd></div>` : ""}<div><dt>Web name</dt><dd><code>${esc(a.id)}</code></dd></div><div><dt>Categories</dt><dd>${esc(catsOf(a).map((c) => c.en).join(", ")) || "—"}</dd></div>${(a.aliases || []).length ? `<div><dt>Also known as</dt><dd>${esc(a.aliases.join(", "))}</dd></div>` : ""}<div><dt>Last edited</dt><dd>${esc(fmt(a.updated || "2017-11-25"))}</dd></div><div><dt>Length</dt><dd>${n.toLocaleString("en-US")} characters</dd></div><div><dt>Pictures</dt><dd>${pics}</dd></div><div><dt>Pages that link here</dt><dd><a href="${url.links(a.id)}">${(linksTo[a.id] || new Set()).size}</a></dd></div></dl>`, "Page information");
+        dialog(`<h2>Page information</h2><dl class="pinfo"><div><dt>Title</dt><dd lang="th">${esc(a.th)}</dd></div>${a.en ? `<div><dt>English title</dt><dd>${esc(a.en)}</dd></div>` : ""}<div><dt>Web name</dt><dd><code>${esc(a.id)}</code></dd></div><div><dt>Categories</dt><dd>${esc(catsOf(a).map((c) => c.en).join(", ")) || "—"}</dd></div>${(a.aliases || []).length ? `<div><dt>Also known as</dt><dd>${esc(a.aliases.join(", "))}</dd></div>` : ""}<div><dt>Last edited</dt><dd>${esc(fmt(a.updated || "2017-11-25"))}</dd></div><div><dt>Length</dt><dd>${n.toLocaleString("en-US")} character${n === 1 ? "" : "s"}</dd></div><div><dt>Pictures</dt><dd>${pics}</dd></div><div><dt>Pages that link here</dt><dd><a href="${url.links(a.id)}">${(linksTo[a.id] || new Set()).size}</a></dd></div></dl>`, "Page information");
       }
     }));
   }

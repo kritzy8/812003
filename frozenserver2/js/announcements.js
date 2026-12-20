@@ -34,7 +34,7 @@
       </tr>`).join("");
     table.hidden = !rows.length;
     empty.style.display = rows.length ? "none" : "block";
-    count.textContent = `${rows.length} / ${A.length} announcements`;
+    count.textContent = `${rows.length} / ${A.length} announcement${A.length === 1 ? "" : "s"}`;
   }
 
   filters.addEventListener("click", (e) => {

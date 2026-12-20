@@ -182,7 +182,7 @@
             <li><b>Render the area with uNmINeD.</b> Open the newest backup of the world, choose the <b>Zoom 2:1</b> level (2 pixels per block), and draw the area box with <b>Rendered area</b>. For a city, add a few blocks around the buildings. Export it as an image (<code>.png</code> or <code>.webp</code>).</li>
             <li><b>Copy the "Rendered:" line</b> that uNmINeD shows after exporting. It looks like <code>b(-16; -464) to b(527; 63)</code>. The two corners tell the website where the picture sits in the world, so nothing else needs to be measured.</li>
             <li><b>Resize a city.</b> Choose <b>Edit / resize</b> and adjust the four edges. The editor can crop the saved world tiles or use a new city export with matching corners.</li>
-            <li><b>World map:</b> export the whole world the same way (a big picture is fine, 10,000 pixels or more). In the second box, choose the picture and paste the "Rendered:" line, then press <b>Cut tiles</b>. This takes a few minutes. It slices the picture into small tiles so the map page loads quickly.</li>
+            <li><b>World map:</b> export the whole world the same way (a big picture of 10,000 pixels or more is fine). In the second box, choose the picture and paste the "Rendered:" line, then press <b>Cut tiles</b>. This takes a few minutes. It slices the picture into small tiles so the map page loads quickly.</li>
             <li><b>Add a city.</b> Choose <b>New city</b>, enter its English and Thai names, and optionally add a flag. Enter its coverage to show it on the map. Save the city draft to make it available in Addresses and Land &amp; Roads.</li>
             <li><b>Check the preview.</b> Press <b>Preview map</b> at the top, find the city, and look for edges or missing parts. If something is off, render again and repeat step 3.</li>
 
@@ -212,13 +212,13 @@
             <input type="file" id="m-flag" accept="image/webp,image/png,image/jpeg" /></div>
           </div>
           <div class="resize-box" id="m-resize"></div>
-          <p class="hint">Set both corners or paste a Rendered line. Without a picture, changed bounds use the saved world tiles. Leave the bounds empty to register a city without a map.</p>
+          <p class="hint">Set both corners or paste a Rendered line. If you change the bounds without adding a picture, the editor uses the saved world tiles. Leave the bounds empty to register a city without a map.</p>
           <div class="field"><label for="m-file">City image <span class="opt">Optional · PNG, JPEG or WebP</span></label><input type="file" id="m-file" accept="image/webp,image/png,image/jpeg" /></div>
           <div class="grid2">
             <div class="field"><label for="m-line">The "Rendered:" line from uNmINeD</label><input type="text" id="m-line" placeholder="b(-16; -464) to b(527; 63)" autocomplete="off" /></div>
             <div class="field"><label for="m-zoom">Zoom of the picture</label><select id="m-zoom"><option value="1">1:1 (1 pixel per block)</option><option value="2" selected>2:1 (2 pixels per block)</option><option value="4">4:1 (4 pixels per block)</option></select></div>
           </div>
-          <div class="check" id="m-check" data-ok="">Choose a picture and paste the line to check them.</div>
+          <div class="check" id="m-check" data-ok="">Choose a picture and paste the line to check its dimensions.</div>
           <div><button class="btn primary" id="m-save" type="button">Save city draft</button> <a class="btn" href="/frozenserver2/map.html" target="_blank" rel="noopener">Open map page</a></div>
         </section>
 

@@ -611,6 +611,7 @@ export function mountMap(pane, ctx) {
     if (!sel || !exists(sel)) {
       sel = null;
       const S = settings(data), L = mapLayout(data, "blocks");
+      const unalignedCount = snapOn ? m.shapes.filter((sh) => !aligned(sh)).length : 0;
       box.innerHTML = `
         ${section("Export for the website", `
           <div class="grid">${fld(m, MAP_DEFAULTS, ["scale", "PNG size", "select", { num: true, options: [[1, `1× (${S.w} × ${S.h})`], [2, `2× (${S.w * 2} × ${S.h * 2})`], [3, `3× (${S.w * 3} × ${S.h * 3})`]] }])}</div>
@@ -630,8 +631,8 @@ export function mountMap(pane, ctx) {
           ${fld(m, MAP_DEFAULTS, ["grid", "Grid step", "num", { min: 1 }])}
           ${fld(m, MAP_DEFAULTS, ["mouth", "River mouth curve", "num", { min: 0 }])}${fld(m, MAP_DEFAULTS, ["bg", "Background", "color"])}${fld(m, MAP_DEFAULTS, ["ink", "Text and outlines", "color"])}</div>
           ${(() => { const f = networkFit(data); if (!f) return ""; const gs = settings(data).grid || 1, ox = Math.round(((f.area.x0 + f.area.x1) / 2 - (f.b.x0 + f.b.x1) / 2) / gs) * gs, oy = Math.round(((f.area.y0 + f.area.y1) / 2 - (f.b.y0 + f.b.y1) / 2) / gs) * gs;
-            return `<div class="exports"><button class="btn sm" type="button" id="mcenter"><i class="fa-solid fa-crosshairs"></i> Centre the network</button></div><p class="hint">Moves the lines, stations and names, with the water and land under them, to the middle of the canvas above the legend${ox || oy ? ` (now ${[ox ? `${Math.abs(ox)} too far ${ox < 0 ? "right" : "left"}` : "", oy ? `${Math.abs(oy)} too ${oy < 0 ? "low" : "high"}` : ""].filter(Boolean).join(", ")})` : ", where it already is"}. Free text, icons and the legend stay put.</p>`; })()}
-          ${snapOn && m.shapes.some((sh) => !aligned(sh)) ? `<p class="hint warnt">${m.shapes.filter((sh) => !aligned(sh)).length} stroke(s) have their edges between grid lines, so rivers cannot line up with the sea.</p><div class="exports"><button class="btn sm" type="button" id="malignall"><i class="fa-solid fa-border-all"></i> Line up all strokes with the grid</button></div>` : ""}`)}
+            return `<div class="exports"><button class="btn sm" type="button" id="mcenter"><i class="fa-solid fa-crosshairs"></i> Center the network</button></div><p class="hint">Moves the lines, stations and names, with the water and land under them, to the middle of the canvas above the legend${ox || oy ? ` (now ${[ox ? `${Math.abs(ox)} too far ${ox < 0 ? "right" : "left"}` : "", oy ? `${Math.abs(oy)} too ${oy < 0 ? "low" : "high"}` : ""].filter(Boolean).join(", ")})` : ", where it already is"}. Free text, icons and the legend stay put.</p>`; })()}
+          ${unalignedCount ? `<p class="hint warnt">${unalignedCount} ${unalignedCount === 1 ? "stroke has its edges" : "strokes have their edges"} between grid lines, so rivers cannot line up with the sea.</p><div class="exports"><button class="btn sm" type="button" id="malignall"><i class="fa-solid fa-border-all"></i> Line up all strokes with the grid</button></div>` : ""}`)}
         ${section("Lines and stations", `<div class="grid">
           ${fld(m, MAP_DEFAULTS, ["lineW", "Line thickness", "num", { min: 1, step: 0.5 }])}${fld(m, MAP_DEFAULTS, ["corner", "Corner radius", "num", { min: 0 }])}
           ${fld(m, MAP_DEFAULTS, ["marker", "Circle radius", "num", { min: 2, step: 0.5 }])}${fld(m, MAP_DEFAULTS, ["cell", "Pill spacing", "num", { min: 4, step: 0.5 }])}
@@ -671,7 +672,7 @@ export function mountMap(pane, ctx) {
         ${section("Marker", `<div class="grid" id="mmk">
           ${fld(node, {}, ["x", "x", "num"])}${fld(node, {}, ["y", "y", "num"])}
           ${cells.length > 1 ? fld(node, { dir: "h" }, ["dir", "Pill direction", "select", { options: [["h", "Horizontal"], ["v", "Vertical"]] }]) + fld(node, {}, ["cells", "Order", "text", { ph: cells.map((c) => c.code).join(" ") }]) : ""}</div>
-          ${cells.length ? `<div class="ringlist">${cells.map((c) => `<label class="f check"><input type="checkbox" data-ring="${c.code}" ${ring.has(c.code) ? "checked" : ""}/> <span><span class="chip" style="background:${c.color}">${esc(c.code)}${esc(c.n)}</span> outlined</span></label>`).join("")}</div>` : `<p class="hint">This station is on no line yet.</p>`}`)}
+          ${cells.length ? `<div class="ringlist">${cells.map((c) => `<label class="f check"><input type="checkbox" data-ring="${c.code}" ${ring.has(c.code) ? "checked" : ""}/> <span><span class="chip" style="background:${c.color}">${esc(c.code)}${esc(c.n)}</span> outlined</span></label>`).join("")}</div>` : `<p class="hint">This station is not on any line yet.</p>`}`)}
         <div class="exports"><button class="btn sm danger" type="button" id="munplace"><i class="fa-solid fa-xmark"></i> Remove from the map</button></div>`;
       bind($("#mst"), st, () => ctx.refreshList?.());
       bind($("#mlab"), node);

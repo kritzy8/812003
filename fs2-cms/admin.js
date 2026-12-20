@@ -32,7 +32,7 @@
             dd = +m[2]; yy = +m[3];
             mm = MONTHS.findIndex((x) => x.toLowerCase() === m[1].toLowerCase()) + 1;
           } else return { error: "Write the FS2 date like Jun 15, 5 or 15.06.0005." };
-          if (!(mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31)) return { error: "That FS2 date is not a valid day and month." };
+          if (!(mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31)) return { error: "The day or month in that FS2 date is invalid." };
           return { value: `${String(dd).padStart(2, "0")}.${String(mm).padStart(2, "0")}.${String(yy).padStart(4, "0")}` };
         }
 
@@ -65,7 +65,7 @@
           const q = $("q").value.trim().toLowerCase(), ft = $("ftag").value, fy = $("fyear").value;
           const rows = entries.map((e, i) => [e, i]).sort((a, b) => byDate(a[0], b[0]) || a[1] - b[1]).map((x) => x[0]).filter((e) =>
             (!ft || e.tag === ft) && (!fy || e.d.startsWith(fy)) && (!q || (e.th + " " + e.en + " " + (e.x || "")).toLowerCase().includes(q)));
-          $("count").textContent = `${rows.length} of ${entries.length} posts`;
+          $("count").textContent = `${rows.length} of ${entries.length} post${entries.length === 1 ? "" : "s"}`;
           $("items").innerHTML = rows.length ? rows.map((e) => `
             <li><button type="button" data-id="${esc(e.id)}"${e.id === selected ? ' aria-current="true"' : ""}>
               <span class="top"><span>${esc(window.FS2.fmt(e.d))}</span><span class="tag" data-tag="${esc(e.tag)}">${esc((tags[e.tag] || { label: e.tag }).label)}</span>${fresh.has(e.id) ? '<span class="new">NEW</span>' : ""}</span>
@@ -121,7 +121,7 @@
           const bad = badOnes().length;
           $("save").disabled = !dirty || !!fsError || bad > 0;
           $("state").innerHTML = dirty
-            ? `<b>Unsaved changes</b>${bad ? ` · ${bad} post${bad > 1 ? "s" : ""} need fixing` : ""}`
+            ? `<b>Unsaved changes</b>${bad ? ` · ${bad} ${bad === 1 ? "post needs" : "posts need"} fixing` : ""}`
             : "All changes saved";
         }
 

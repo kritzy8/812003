@@ -107,7 +107,7 @@
   }
 
   const upd = document.getElementById("updated");
-  if (upd && news.length) upd.innerHTML = `${ic("clock")}Latest entry: ${fmt(news[0].d)}`;
+  if (upd && news.length) upd.innerHTML = `${ic("clock")}Latest update: ${fmt(news[0].d)}`;
 
   const foot = document.getElementById("foot");
   if (foot) {
@@ -122,7 +122,7 @@
         <div class="foot-col"><h4>This site</h4>
           ${L("Home", "index.html")}${L("News", "news.html")}</div>
       </div>
-      <div class="foot-base">Copyright © 2017-${new Date().getFullYear()} Frozen Server 2, under the license to Triangle. All rights reserved.<br>
+      <div class="foot-base">Copyright © 2017-${new Date().getFullYear()} Frozen Server 2, licensed to Triangle. All rights reserved.<br>
         Frozen Server 2 World Archives, 1F World Museum, 29 Longgonoy Avenue, Hanyang, Republic of BLACKPINK.<br>
         Resources: <a href="https://fontawesome.com/" target="_blank" rel="noopener">Font Awesome</a> and
         <a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a>.</div>
@@ -163,7 +163,7 @@
     document.querySelectorAll('[data-laws="chips"]').forEach((el) => (el.innerHTML = ["constitution", "organic", "act", "code"].filter((t) => n[t]).map((t) => `<span>${label(t)}</span>`).join("")));
     document.querySelectorAll('[data-laws="sentence"]').forEach((el) => {
       const parts = Object.keys(NAMES).filter((t) => n[t]).map(label);
-      el.textContent = parts.length > 1 ? parts.slice(0, -1).join(", ") + ", and " + parts[parts.length - 1] : parts[0] || "";
+      el.textContent = new Intl.ListFormat("en-US").format(parts);
     });
   }
   /* years since founding: 25 November 2017, counted in whole years */
@@ -326,7 +326,7 @@
           <ul class="entries rows">${byYear[y].map(rowHTML).join("")}</ul>
         </section>`).join("");
       empty.style.display = rows.length ? "none" : "block";
-      count.textContent = `${rows.length} / ${news.length} entries`;
+      count.textContent = `${rows.length} / ${news.length} ${news.length === 1 ? "entry" : "entries"}`;
     }
     filters.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;

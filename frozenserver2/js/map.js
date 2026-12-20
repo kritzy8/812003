@@ -46,7 +46,7 @@ const cityNames=new Map(cityEls.map(c=>[normalizePlaceName(c.name),c.name]));
 const featureZoom={river:0,water:0,country:0,district:.2,zone:.5,plot:.5};
 const mapPalette=()=>mode==="map" && document.documentElement.dataset.theme==="dark"?"dark":mode;
 roadLegend($("roadLegend"),mapPalette());
-const addressName=a=>[a.no,a.street,a.name].filter(Boolean).join(" · ");
+const addressName=a=>[[a.no,a.street || a.streetTh].filter(Boolean).join(" "),a.name || a.nameTh].filter(Boolean).join(" · ");
 const stationFor=a=>rail.stops.get(a.station);
 const pointOf=f=>f.points[Math.floor(f.points.length/2)];
 // Label thresholds in pixels per block. Pin selection and search bypass these limits.
@@ -613,7 +613,7 @@ function showPreview(el,{a,station,lines,point}) {
   const title=station?.en || a.name || addressName(a);
   const thai=station?station.th:a.nameTh;
   const detail=station?[...new Set(lines.map(l=>l.kind==="intercity"?"Intercity train":"FMRT"))].join(" · "):
-    [[a.no,a.street].filter(Boolean).join(" "),a.city].filter(Boolean).join(" · ");
+    [[a.no,a.street || a.streetTh].filter(Boolean).join(" "),a.city].filter(Boolean).join(", ");
   const [x,z]=station?point.map(Math.floor):[a.x,a.z];
   card.innerHTML=`<button class="pin-go" aria-label="Directions here" title="Directions here">${ic("diamond-turn-right")}</button>
     <strong>${esc(title)}</strong>${thai?`<small lang="th">${esc(thai)}</small>`:""}
@@ -1120,7 +1120,7 @@ function render() {
   const unit=10**Math.floor(Math.log10(120/view.s));
   const blocks=[5,2,1].find(n=>n*unit*view.s<=120)*unit;
   $("scaleBar").style.width=blocks*view.s+"px";
-  $("scaleBar").textContent=blocks+" blocks";
+  $("scaleBar").textContent=blocks+(blocks===1?" block":" blocks");
   tilesEl.hidden=mode==="map";
   viewer.classList.toggle("paper",tilesEl.hidden);
   if (!tilesEl.hidden) drawTiles(vw,vh);
@@ -1623,7 +1623,7 @@ document.addEventListener("keydown",e=>{
 function describeTravel() {
   $("modeNote").textContent=$("travel").value==="drive"
     ?"Driving follows one-way arrows. Purple dots show estimated walks to and from the road."
-    :"Walking allows both directions on one-way streets. Choose Driving to follow traffic arrows.";
+    :"You can walk in either direction on one-way streets. Choose Driving to follow traffic arrows.";
 }
 trip.oninput=e=>{if (e.target!==$("travel")) clearRoute();};
 $("travel").onchange=()=>{
@@ -1667,14 +1667,14 @@ trip.onsubmit=e=>{
       const direction=["east","southeast","south","southwest","west","northwest","north","northeast"][heading];
       const blocks=Math.ceil(leg.blocks);
       const icon=leg.estimate?"compass":drive?"car":leg.name==="Entrance connection" || leg.name==="Station transfer"?"person-walking":"arrow-right";
-      return step(icon,`${leg.estimate?"Approximate walk":drive?"Drive":"Walk"} ${direction} for ${blocks} ${blocks===1?"block":"blocks"} · ${leg.name}`,icon==="arrow-right"?heading*45:0);
+      return step(icon,`${leg.estimate || !drive?"Walk":"Drive"} ${direction} for ${leg.estimate?"about ":""}${blocks} ${blocks===1?"block":"blocks"} · ${leg.name}`,icon==="arrow-right"?heading*45:0);
     }
     const icon=boarded?"right-left":"train";
     const action=boarded?"Transfer to":"Board";
     boarded=true;
     return step(icon,`${action} ${leg.line.code} · ${leg.name} at ${leg.board} toward ${leg.toward}. Ride ${leg.stops} ${leg.stops===1?"stop":"stops"} to ${leg.exit}.`);
   });
-  $("steps").innerHTML=`<b>${mainBlocks} ${mainBlocks===1?"block":"blocks"} ${drive?"driving":"on foot"}${approachBlocks?" · "+Math.ceil(approachBlocks)+" on foot":""}${route.stops?" · "+route.stops+" train stops":""}</b>
+  $("steps").innerHTML=`<b>${mainBlocks} ${mainBlocks===1?"block":"blocks"} ${drive?"driving":"on foot"}${approachBlocks?" · "+Math.ceil(approachBlocks)+(Math.ceil(approachBlocks)===1?" block":" blocks")+" on foot":""}${route.stops?" · "+route.stops+(route.stops===1?" train stop":" train stops"):""}</b>
     ${!drive && roads.some(r=>r.oneWay)?"<div>Walking routes can go against traffic arrows.</div>":""}
     <ol>${instructions.join("")}${route.gap?step("triangle-exclamation","The pink dotted gap to the destination has no mapped connection."):step("flag-checkered","Arrive at your destination.")}</ol>
     ${route.legs.some(leg=>leg.estimate && leg.blocks>0)?"Purple dots show straight-line estimates between map points and roads. Check the terrain.":""}`;

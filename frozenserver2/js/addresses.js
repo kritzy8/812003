@@ -33,12 +33,12 @@
       <tr>
         <td class="c-addr" data-label="Address"><b>${FS2.flag(a.city)}${esc(a.no)} ${esc(a.street)}, ${esc(a.city)}</b><span lang="th">${esc(a.no)} ${esc(a.streetTh)} ${esc(thCity(a.city))}</span></td>
         <td class="c-name" data-label="Name"><b>${esc(a.name)}</b><span lang="th">${esc(a.nameTh)}</span></td>
-        <td class="c-owner" data-label="Belongs to"><b>${esc(a.owner)}</b><span lang="th">${esc(a.ownerTh)}</span></td>
+        <td class="c-owner" data-label="Owner"><b>${esc(a.owner)}</b><span lang="th">${esc(a.ownerTh)}</span></td>
         <td class="c-loc" data-label="Location">${a.x === undefined ? '<span class="none">Not recorded</span>' : `<b>X ${a.x}, Z ${a.z}</b><button type="button" class="tp" data-tp="/tp @s ${a.x} ${a.y} ${a.z}" title="Copy the teleport command"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy /tp</button>${where(a) ? `<button type="button" class="tp map" data-map="${A.indexOf(a)}"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Show on map</button>` : ""}`}</td>
       </tr>`).join("");
     table.hidden = !rows.length;
     empty.style.display = rows.length ? "none" : "block";
-    count.textContent = `${rows.length} / ${A.length} addresses`;
+    count.textContent = `${rows.length} / ${A.length} ${A.length === 1 ? "address" : "addresses"}`;
   }
 
   /* the map window: the city picture with every pinned address, the chosen one highlighted */

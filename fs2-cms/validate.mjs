@@ -202,7 +202,7 @@ const SETS = {
       data.cities.forEach((c) => { if (!text(c.name) || !text(c.th)) errors.push("Every city needs an English and a Thai name."); });
       const keys = new Set();
       data.entries.forEach((e, i) => {
-        const n = `Address ${i + 1} (${e.no || "?"}, ${e.street || "?"}, ${e.city || "?"})`;
+        const n = `Address ${i + 1} (${e.no || "?"} ${e.street || "?"}, ${e.city || "?"})`;
         if (!cities.has(e.city)) errors.push(`${n}: pick a city`);
         ["no", "street", "streetTh", "name", "nameTh", "owner", "ownerTh"].forEach((k) => { if (!text(e[k])) errors.push(`${n}: ${k} is empty`); });
         const have = ["x", "y", "z"].filter((k) => e[k] !== undefined).length;

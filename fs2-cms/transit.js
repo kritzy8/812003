@@ -90,8 +90,8 @@
         d.plan = { name, from, made: new Date().toISOString().slice(0, 10) };
         const r = await workspaceFetch("/frozenserver2/_admin/api/set", { method: "POST", headers: { "X-Admin": "1", "Content-Type": "application/json" }, body: JSON.stringify({ name: `transit:${id}`, data: d }) });
         const body = await r.json().catch(() => ({ ok: false, errors: ["The admin did not answer."] }));
-        if (!body.ok) { await ui.alert((body.errors || []).join("\n"), { title: "The plan could not be made", error: true }); return; }
-        ui.toast(`Plan “${name}” made.`, { kind: "ok" });
+        if (!body.ok) { await ui.alert((body.errors || []).join("\n"), { title: "Could not create the plan", error: true }); return; }
+        ui.toast(`Plan “${name}” created.`, { kind: "ok" });
         await openPlan(id);
       });
 
@@ -158,7 +158,7 @@
             const l = data.lines.find((l) => l.code === x.line);
             inner = `${l ? lineChip(l) : ""}<span class="txt"><span class="ttl">${esc(x.name || "Untitled sign")}</span><span class="isub">${x.bw ?? DEFAULTS.bw} × ${x.bh ?? DEFAULTS.bh} blocks · ${(x.bw ?? DEFAULTS.bw) * BLOCK} × ${(x.bh ?? DEFAULTS.bh) * BLOCK} px</span></span>`;
           } else if (view === "lines") {
-            inner = `${lineChip(x)}<span class="txt"><span class="ttl">${esc(x.name)}</span><span class="isub">${x.stops.length} stops · ${{ underground: "underground", elevated: "elevated" }[x.level] || "ground level"}${x.loop ? " · loop" : ""}${x.kind === "intercity" ? " · intercity" : ""}</span></span>`;
+            inner = `${lineChip(x)}<span class="txt"><span class="ttl">${esc(x.name)}</span><span class="isub">${x.stops.length} stop${x.stops.length === 1 ? "" : "s"} · ${{ underground: "underground", elevated: "elevated" }[x.level] || "ground level"}${x.loop ? " · loop" : ""}${x.kind === "intercity" ? " · intercity" : ""}</span></span>`;
           } else if (view === "map") {
             const placed = !!data.map?.nodes?.[x.id];
             const on = data.lines.flatMap((l) => l.stops.filter((p) => p.st === x.id).map((p) => l.code + p.n));
@@ -330,7 +330,7 @@
               <p class="hint">The preview is the real picture: one block is ${BLOCK} × ${BLOCK} px of map art, shown enlarged. Stop names, numbers, statuses, label breaks and transfer bars come from the <b>Lines</b> tab, so every sign of a line stays the same.</p>
             </div>
             <div class="settings" id="settings">
-              <section><h3>Preset</h3><div class="grid"><label class="f wide" for="preset"><span>Look</span><select id="preset">${Object.entries(PRESETS).map(([k, p]) => `<option value="${k}" ${(sign.preset || "default") === k ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label></div><p class="hint">Picking a preset clears this sign's own sizes, text and colour settings. Its line, stops and size in blocks stay.</p></section>
+              <section><h3>Preset</h3><div class="grid"><label class="f wide" for="preset"><span>Look</span><select id="preset">${Object.entries(PRESETS).map(([k, p]) => `<option value="${k}" ${(sign.preset || "default") === k ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label></div><p class="hint">Picking a preset clears this sign's own sizes, text and color settings. Its line, stops and size in blocks stay.</p></section>
               ${groups.map(([t, fs]) => `<section><h3>${t}</h3><div class="grid">${fs.map((f) => field(sign, f)).join("")}</div></section>`).join("")}
               <button class="btn sm" id="reset" type="button">Reset the look to the preset</button>
             </div>
@@ -398,7 +398,7 @@
         const small = t < 8;
         ro.className = "readout" + (small ? " warn" : "");
         ro.innerHTML = small
-          ? `<i class="fa-solid fa-triangle-exclamation" style="margin-top:3px"></i><span>The station names are only <b>${t.toFixed(1)} px</b> tall, which is hard to read on map art. Use more blocks, fewer stops, a bigger text size or a smaller station spacing.</span>`
+          ? `<i class="fa-solid fa-triangle-exclamation" style="margin-top:3px"></i><span>The station names are only <b>${t.toFixed(1)} px</b> tall, which is hard to read on map art. Use more blocks, fewer stops, a bigger text size or closer station spacing.</span>`
           : `<i class="fa-solid fa-circle-check" style="margin-top:3px;color:#1f8a4c"></i><span>The station names are <b>${t.toFixed(1)} px</b> tall on the map art.</span>`;
       }
       new ResizeObserver(() => { if (!data) return; const s = view === "signs" && getCur(); if (s && zoom === 0) draw(s); }).observe(document.body);
@@ -476,7 +476,7 @@
                   <span class="isub">${e.end ? "Carries on from the end of the line." : "A branch: the main line runs straight past it."}</span>
                 </div>`;
               }).join("")}
-              <p class="hint">Mark its stops in the Extension column; they can sit anywhere in the list. "Automatic" means the main-line stop just above them (or below, for stops at the top). An extension is drawn as an outlined (double) line in the line's colour, on the map, the legend and the overview. A shuttle also says where to change, and the overview's "Towards" header skips it.</p>
+              <p class="hint">Mark its stops in the Extension column; they can sit anywhere in the list. "Automatic" means the main-line stop just above them (or below, for stops at the top). An extension is drawn as an outlined (double) line in the line's color, on the map, the legend and the overview. A shuttle also says where to change, and the overview's "Towards" header skips it.</p>
             </div>` : ""}
             <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
               <button class="btn sm" id="addstop" type="button"><i class="fa-solid fa-plus"></i> Add stop</button>
@@ -501,7 +501,7 @@
                   ${field(ov, ["labels", "Use the stops' labels on signs for names", "check", { def: OVERVIEW_DEFAULTS.labels, wide: true }])}
                   ${field(ov, ["here", "You are here", "select", { num: true, def: OVERVIEW_DEFAULTS.here, wide: true, options: [[-1, "None"], ...line.stops.map((p, i) => [i, `${line.code}${p.n} · ${stationName(p.st)}`])] }])}
                   ${field(ov, ["hereText", "Marker text", "text", { def: OVERVIEW_DEFAULTS.hereText, wide: true }])}
-                  ${line.loop ? "" : field(ov, ["passed", "Grey out the stops already passed", "check", { def: OVERVIEW_DEFAULTS.passed, wide: true }])}
+                  ${line.loop ? "" : field(ov, ["passed", "Gray out the stops already passed", "check", { def: OVERVIEW_DEFAULTS.passed, wide: true }])}
                   ${field(ov, ["th", "Thai names", "check", { def: OVERVIEW_DEFAULTS.th, wide: true }])}
                   ${field(ov, ["legend", "Legend at the bottom", "check", { def: OVERVIEW_DEFAULTS.legend, wide: true }])}
                   ${field(ov, ["scale", "PNG size", "select", { num: true, def: OVERVIEW_DEFAULTS.scale, wide: true, options: [[1, "1×"], [2, "2×"], [3, "3×"]] }])}
@@ -580,7 +580,7 @@
         });
         $("#delline").addEventListener("click", async () => {
           const used = data.signs.filter((s) => s.line === line.code).length;
-          if (!(await ui.confirm(`${used ? `Its ${used} sign(s) go too. ` : ""}It goes away when you save.`, { title: `Delete the ${line.name}?`, ok: "Delete", danger: true }))) return;
+          if (!(await ui.confirm(`${used ? `Its ${used} ${used === 1 ? "sign will" : "signs will"} also be deleted. ` : ""}The line will be removed when you save.`, { title: `Delete ${line.name}?`, ok: "Delete", danger: true }))) return;
           data.signs = data.signs.filter((s) => s.line !== line.code);
           data.lines.splice(data.lines.indexOf(line), 1); current.lines = data.lines[0]?.code || null; render();
         });
