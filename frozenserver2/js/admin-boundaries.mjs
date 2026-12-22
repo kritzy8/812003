@@ -165,7 +165,7 @@ export function boundaryLabels(boundaries,project,width,height,occupied=[]) {
     const count=Math.max(1,Math.floor((end-start)*length/spacing));
     let angle=Math.atan2(dy,dx);
     if (angle>Math.PI/2 || angle< -Math.PI/2) angle+=Math.PI;
-    const offset=font/2+13;
+    const offset=font/2+2.5;
     const nx=-dy/length*offset,ny=dx/length*offset;
     for (let i=0;i<count;i++) {
       const t=start+(end-start)*(i+.5)/count,cx=x+t*dx,cy=y+t*dy;

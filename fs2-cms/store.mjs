@@ -6,6 +6,7 @@ import { validateLand, validateEntranceAddresses, places, mapOutput, atlasData, 
 import { syncEntranceAddresses } from "../frozenserver2/js/station-entrances.mjs";
 import { syncPlots } from "./linked-plots.mjs";
 import * as render from "./render.mjs";
+import {initializeStorage,mediaWriter,pack,unpack} from "./storage.mjs";
 
 export const source = path.resolve(import.meta.dirname, "../frozenserver2");
 const seed = JSON.parse(fs.readFileSync(path.join(import.meta.dirname,"seed.json")));
@@ -53,32 +54,30 @@ export class Store {
   constructor(dir) {
     fs.mkdirSync(dir,{recursive:true});
     const db=this.db=new DatabaseSync(path.join(dir,"fs2.sqlite"));
-    db.exec(`PRAGMA journal_mode=WAL;
-      PRAGMA synchronous=FULL;
-      CREATE TABLE IF NOT EXISTS revisions(
-        id INTEGER PRIMARY KEY, saved TEXT, action TEXT, content TEXT CHECK(json_valid(content)));
-      CREATE TABLE IF NOT EXISTS media(src TEXT PRIMARY KEY, bytes BLOB NOT NULL, public INTEGER NOT NULL);`);
+    db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL");
+    try { initializeStorage(db); }
+    catch (error) { db.close(); throw error; }
     const row=db.prepare("SELECT * FROM revisions ORDER BY id DESC LIMIT 1").get();
     if (!row) {
       db.exec("BEGIN IMMEDIATE");
-      const insert=db.prepare("INSERT INTO media VALUES(?,?,1)");
+      const insert=mediaWriter(db);
       for (const sub of ["wiki","map","dept"]) {
         const base=path.join(source,"img",sub);
         for (const f of fs.readdirSync(base,{recursive:true})) {
           if (/\.(webp|png|jpe?g|svg|gif)$/i.test(f))
-            insert.run("img/"+sub+"/"+f.replaceAll("\\","/"),fs.readFileSync(path.join(base,f)));
+            insert("img/"+sub+"/"+f.replaceAll("\\","/"),fs.readFileSync(path.join(base,f)),1);
         }
       }
       this.record("Imported Frozen Server 2",{live:seed,drafts:{},plans:{}});
       db.exec("COMMIT");
     } else {
-      this.state=JSON.parse(row.content);
+      this.state=JSON.parse(unpack(row.content));
       this.id=row.id;
       if (!this.state.mapTimes) {
         // Recover timestamps for pre-existing databases from retained revisions.
         let previous;
         for (const revision of db.prepare("SELECT id,saved,content FROM revisions ORDER BY id").iterate()) {
-          const state=JSON.parse(revision.content);
+          const state=JSON.parse(unpack(revision.content));
           const baseline=!previous && revision.id!==1;
           state.mapTimes=mapTimes(previous,state,baseline ? null : revision.saved);
           previous=state;
@@ -97,7 +96,7 @@ export class Store {
     const saved=new Date().toISOString();
     next.mapTimes=mapTimes(this.state,next,saved);
     this.id=this.db.prepare("INSERT INTO revisions(saved,action,content) VALUES(?,?,?)")
-      .run(saved,action,JSON.stringify(next)).lastInsertRowid;
+      .run(saved,action,pack(JSON.stringify(next))).lastInsertRowid;
     this.db.prepare("DELETE FROM revisions WHERE id<=?").run(this.id-50);
     this.state=next;
   }
@@ -133,8 +132,10 @@ export class Store {
     const db=this.db, previous=this.id, state=this.state;
     db.exec("BEGIN IMMEDIATE");
     try {
-      const insert=db.prepare("INSERT INTO media VALUES(?,?,0)");
-      for (const [src,filename] of media) insert.run(src,fs.readFileSync(filename));
+      if (media.size || media.length) {
+        const insert=mediaWriter(db);
+        for (const [src,filename] of media) insert(src,fs.readFileSync(filename),0);
+      }
       if (publish) {
         const content=JSON.stringify(next.live);
         const expose=db.prepare("UPDATE media SET public=1 WHERE src=?");
@@ -157,7 +158,7 @@ export class Store {
     if (key==="restore") {
       const row=this.db.prepare("SELECT content FROM revisions WHERE id=?").get(p.id);
       if (!row) throw new Problem("Revision unavailable.",404);
-      const old=JSON.parse(row.content);
+      const old=JSON.parse(unpack(row.content));
       next.plans=old.plans;
       next.areaPlans=old.areaPlans || [];
       if (next.live.land && !old.live.land) old.live.land=[];
@@ -196,7 +197,7 @@ export class Store {
         if (![1,2,4].includes(scale) || ![x0,z0,blocksW,blocksH].every(Number.isSafeInteger) ||
             blocksW<1 || blocksH<1) throw new Problem("Check the city bounds and zoom.");
         const w=blocksW*scale,h=blocksH*scale;
-        const row=this.db.prepare("SELECT bytes FROM media WHERE src=?").get(img);
+        const row=this.db.prepare("SELECT bytes FROM media JOIN blobs ON blobs.id=media.blob_id WHERE src=?").get(img);
         const dims=row && imageDims(Buffer.from(row.bytes));
         if (!dims || dims.w!==w || dims.h!==h) throw new Problem("The city image must match its bounds and zoom.");
         const world=maps.world;

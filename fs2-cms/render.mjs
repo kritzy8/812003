@@ -1,3 +1,5 @@
+import { LAW_TYPES, lawIdentity } from "../frozenserver2/js/law-register.mjs";
+
 const TAGS = {
   version: { label: "Version", th: "เวอร์ชั่น" },
   law: { label: "Law", th: "กฎหมาย" },
@@ -131,7 +133,10 @@ ${arts}
 
 export function renderElections(data) {
   const NL = String.fromCharCode(10);
-  const rows = data.entries.map((e) => `  { no: ${q(e.no)}, year: ${q(e.year)}, d: ${q(e.d || "")}, fs2: ${q(e.fs2 || "")}, results: ${JSON.stringify(e.results)} }`).join("," + NL);
+  const rows = data.entries.map((e) => {
+    const outcome = [e.winner && `winner: ${q(e.winner)}`, e.resultNote && `resultNote: ${q(e.resultNote)}`].filter(Boolean);
+    return `  { no: ${q(e.no)}, year: ${q(e.year)}, d: ${q(e.d || "")}, fs2: ${q(e.fs2 || "")}, results: ${JSON.stringify(e.results)}${outcome.length ? ", " + outcome.join(", ") : ""} }`;
+  }).join("," + NL);
   return `/*
   Frozen Server 2 - presidential election results.
   THIS FILE IS GENERATED from _admin/elections.json by _admin/build.mjs.
@@ -145,26 +150,27 @@ ${rows}
 `;
 }
 
-const LAW_TYPES = {
-  constitution: ["Constitution", "รัฐธรรมนูญ"],
-  organic: ["Organic act", "รัฐบัญญัติประกอบรัฐธรรมนูญ"],
-  act: ["Act", "รัฐบัญญัติ"],
-  code: ["Code", "ประมวลกฎหมาย"],
-  decree: ["Decree", "รัฐกฤษฎีกา"],
-  other: ["Other", "กฎหมายอื่น ๆ"],
-};
-
 export function renderLaws(entries, wikiIds) {
   const NL = String.fromCharCode(10);
-  const types = Object.entries(LAW_TYPES).map(([k, v]) => `  ${k}: { label: ${q(v[0])}, th: ${q(v[1])} }`).join("," + NL);
-  const rows = entries.map((e) => `  { type: ${q(e.type)}, status: ${q(e.status)}, d: ${q(e.d)}, fs2: ${q(e.fs2 || "")}, file: ${q(e.file)},${wikiIds && wikiIds.has("law-" + e.id) ? ` wiki: ${q("law-" + e.id)},` : ""}${NL}    th: ${q(e.th)},${NL}    en: ${q(e.en)} }`).join("," + NL);
+  const types = Object.entries(LAW_TYPES).map(([k, v]) => `  ${q(k)}: ${JSON.stringify(v)}`).join("," + NL);
+  const rows = entries.filter((e) => e.status && e.status !== "draft").map((e) => {
+    const identity = lawIdentity(e);
+    const fields = { ...identity, type: e.type, status: e.status, d: e.d, fs2: e.fs2 || "", file: e.file };
+    for (const k of ["effective", "effectiveFs2", "jurisdiction", "replaces", "repeals"]) {
+      if (e[k]?.length) fields[k] = e[k];
+    }
+    if (wikiIds?.has("law-" + identity.id)) fields.wiki = "law-" + identity.id;
+    const metadata = Object.entries(fields).map(([k, v]) => `${k}: ${q(v)}`).join(", ");
+    return `  { ${metadata},${NL}    th: ${q(e.th)},${NL}    en: ${q(e.en)} }`;
+  }).join("," + NL);
   return `/*
   Frozen Server 2 - laws.
   THIS FILE IS GENERATED from _admin/laws.json by _admin/build.mjs.
   Do not edit it by hand.
 
-    type    constitution | organic | act | code | decree | other
-    status  current (in force) | replaced (an older version) | decree (a one-time decree)
+    type    legal instrument category
+    status  declared legal status, resolved by the register using effective dates and relationships
+    id, family, edition, ver  stable document identity and edition history
     d       date it was promulgated (yyyy-mm-dd)
     fs2     date in the FS2 calendar (DD.MM.YYYY)
     file    Google Drive file id of the document

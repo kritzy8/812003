@@ -1,3 +1,5 @@
+import { LAW_TYPES, LAW_STATUS, registerDate } from "../frozenserver2/js/law-register.mjs";
+
 const TAGS = ["version", "law", "world", "gov", "court", "build"];
 
 function validate(entries) {
@@ -63,8 +65,6 @@ export function imageDims(buf) {
   return null;
 }
 
-const LAW_TYPES = ["constitution", "organic", "act", "code", "decree", "other"];
-
 function validDate(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
   if (!m) return false;
@@ -116,32 +116,77 @@ const SETS = {
       data.entries.forEach((e) => {
         ["family", "ver"].forEach((k) => (e[k] = slug(e[k] || "")));
         e.th = (e.th || "").trim(); e.en = (e.en || "").trim(); e.file = fileId(e.file);
-        if (!e.id) e.id = `${e.family}-${e.ver}`;
-        if (!e.fs2) delete e.fs2;
+        e.edition = Number(e.edition ?? 1);
+        e.form = e.form || "full";
+        e.status = e.status || "draft";
+        if (!e.id) e.id = `${e.family}${e.edition === 1 ? "" : "-" + e.edition}-${e.ver}`;
+        for (const k of ["fs2", "effective", "effectiveFs2", "jurisdiction"]) {
+          const value = String(e[k] || "").trim();
+          if (value) e[k] = value;
+          else delete e[k];
+        }
+        for (const k of ["replaces", "repeals"]) {
+          if (Array.isArray(e[k])) e[k] = [...new Set(e[k].map((id) => String(id).trim()).filter(Boolean))];
+          if (!e[k]?.length) delete e[k];
+        }
       });
-      // in force = the newest version of each law (the provisional constitution and decrees never count)
-      const newest = {};
-      data.entries.forEach((e) => { if (e.type !== "decree" && e.ver !== "provisional" && (!newest[e.family] || e.d > newest[e.family].d)) newest[e.family] = e; });
-      data.entries.forEach((e) => { e.status = e.type === "decree" ? "decree" : newest[e.family] === e ? "current" : "replaced"; });
-      data.entries.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+      data.entries.sort((a, b) => (b.d || "").localeCompare(a.d || ""));
       return data;
     },
     validate(data) {
       const errors = [];
       if (!Array.isArray(data.entries)) return ["entries must be a list"];
-      const ids = new Set();
+      const ids = new Set(), versions = new Set();
+      const byId = new Map(data.entries.map((e) => [e.id, e]));
+      const today = registerDate();
       data.entries.forEach((e, i) => {
         const n = `Law ${i + 1} (${(e.th || e.en || "untitled").slice(0, 40)})`;
         if (!e.family) errors.push(`${n}: it needs a law name key, like penal-code`);
         if (!e.ver) errors.push(`${n}: it needs a version, like am3 or orig`);
+        if (!/^[a-z0-9-]+$/.test(e.id || "")) errors.push(`${n}: the document ID is invalid`);
+        if (!Number.isInteger(e.edition) || e.edition < 1) errors.push(`${n}: the edition must be a positive whole number`);
+        const version = JSON.stringify([e.family, e.edition, e.ver]);
+        if (versions.has(version)) errors.push(`${n}: another entry has the same law, edition and version`);
+        versions.add(version);
         if (ids.has(e.id)) errors.push(`${n}: another entry has the same law and version`); ids.add(e.id);
-        if (!LAW_TYPES.includes(e.type)) errors.push(`${n}: pick a type`);
-        if (!validDate(e.d)) errors.push(`${n}: the date is not valid`);
+        if (!Object.hasOwn(LAW_TYPES, e.type)) errors.push(`${n}: pick a type`);
+        if (!Object.hasOwn(LAW_STATUS, e.status)) errors.push(`${n}: pick a legal status`);
+        if (!["full", "amendment"].includes(e.form)) errors.push(`${n}: pick a document form`);
+        if (e.type === "state-law" && !text(e.jurisdiction)) errors.push(`${n}: specify the member state`);
+        if ((e.status !== "draft" || e.d) && !validDate(e.d)) errors.push(`${n}: the promulgation date is not valid`);
+        if (e.status !== "draft" && e.d > today) errors.push(`${n}: future promulgation dates must remain private drafts until promulgated`);
+        if (e.effective && !validDate(e.effective)) errors.push(`${n}: the effective date is not valid`);
+        if (e.effective && e.d && e.effective < e.d) errors.push(`${n}: the effective date precedes promulgation`);
+        if (e.status === "current" && e.effective && e.effective > today) errors.push(`${n}: use Upcoming for a future effective date`);
         if (!text(e.th)) errors.push(`${n}: the Thai name is empty`);
         if (!text(e.en)) errors.push(`${n}: the English name is empty`);
         if (!fs2ok(e.fs2)) errors.push(`${n}: the FS2 date must look like 15.06.0005`);
-        if (!driveId(e.file)) errors.push(`${n}: the Google Drive file is missing or not valid`);
+        if (!fs2ok(e.effectiveFs2)) errors.push(`${n}: the FS2 effective date must look like 15.06.0005`);
+        if ((e.status !== "draft" || e.file) && !driveId(e.file)) errors.push(`${n}: the Google Drive file is missing or not valid`);
+        const links = new Set();
+        for (const field of ["replaces", "repeals"]) {
+          if (e[field] !== undefined && !Array.isArray(e[field])) { errors.push(`${n}: invalid ${field} relationship`); continue; }
+          for (const id of e[field] || []) {
+            const target = byId.get(id);
+            if (!target || id === e.id || links.has(id)) errors.push(`${n}: invalid or duplicate ${field} relationship to ${id}`);
+            else if (e.status !== "draft" && target.status === "draft") errors.push(`${n}: a public law cannot reference a private draft`);
+            links.add(id);
+          }
+        }
       });
+      if (errors.length) return errors;
+      const visiting = new Set(), checked = new Set();
+      function hasCycle(id) {
+        if (visiting.has(id)) return true;
+        if (checked.has(id)) return false;
+        visiting.add(id);
+        const e = byId.get(id);
+        if ([...(e.replaces || []), ...(e.repeals || [])].some(hasCycle)) return true;
+        visiting.delete(id);
+        checked.add(id);
+        return false;
+      }
+      if ([...byId.keys()].some(hasCycle)) errors.push("Law replacement and repeal relationships cannot form a cycle");
       return errors;
     },
   },
@@ -154,6 +199,11 @@ const SETS = {
         e.d = (e.d || "").trim(); if (!e.fs2) e.fs2 = "";
         e.id = "e" + e.no;
         e.results = (e.results || []).map((r) => ({ name: String(r.name || "").trim(), votes: Number(r.votes) })).filter((r) => r.name);
+        for (const field of ["winner", "resultNote"]) {
+          const value = String(e[field] || "").trim();
+          if (value) e[field] = value;
+          else delete e[field];
+        }
         e.results.forEach((r) => { if (!data.candidates[r.name]) data.candidates[r.name] = "#bababa"; });
       });
       delete data.candidates[""];   // colors of people with no votes yet stay, so they are ready for the next election
@@ -172,7 +222,15 @@ const SETS = {
         if (e.d && !validDate(e.d)) errors.push(`${n}: the date is not valid`);
         if (!fs2ok(e.fs2)) errors.push(`${n}: the FS2 date must look like 06.12.0001`);
         if (!e.results.length) errors.push(`${n}: add at least one candidate`);
-        e.results.forEach((r) => { if (!Number.isInteger(r.votes) || r.votes < 0) errors.push(`${n}: ${r.name} needs a whole number of votes`); });
+        const names = new Set();
+        e.results.forEach((r) => {
+          if (!Number.isInteger(r.votes) || r.votes < 0) errors.push(`${n}: ${r.name} needs a whole number of votes`);
+          if (names.has(r.name.toLowerCase())) errors.push(`${n}: ${r.name} appears more than once`);
+          names.add(r.name.toLowerCase());
+        });
+        if (e.winner && (e.winner.toLowerCase() === "vote no" || !e.results.some((r) => r.name === e.winner))) {
+          errors.push(`${n}: the confirmed winner must match a candidate in the results`);
+        }
       });
       Object.entries(data.candidates || {}).forEach(([k, v]) => { if (!/^#[0-9a-fA-F]{6}$/.test(v)) errors.push(`The color of ${k} must look like #ffbc1f`); });
       return errors;

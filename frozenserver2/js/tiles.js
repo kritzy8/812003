@@ -1,6 +1,7 @@
 // Shared by the public viewer and Land & Roads. All transforms use block coordinates.
 window.createWorldTiles = function(W, tilesEl, view, toX, toY, fromX, fromZ, prefix = "") {
   const S0 = W.s, T = W.tile;
+  const imageryVersion = "?v=7617d8b37cca";
   const live = new Map();
   const cities = Object.values(window.FS2_MAPS || {}).filter(city => city.detail);
   const details = document.createElement("div");
@@ -18,7 +19,7 @@ window.createWorldTiles = function(W, tilesEl, view, toX, toY, fromX, fromZ, pre
         img.alt = "";
         img.draggable = false;
         img.decoding = "async";
-        img.src = prefix + city.img;
+        img.src = prefix + city.img + imageryVersion;
         details.appendChild(img);
         live.set(city.img,img);
       }
@@ -40,7 +41,7 @@ window.createWorldTiles = function(W, tilesEl, view, toX, toY, fromX, fromZ, pre
       let img = live.get(key);
       if (!img) {
         img = new Image(); img.decoding = "async"; img.alt = ""; img.draggable = false;
-        img.src = prefix + `${W.tiles}/${key}.webp`;
+        img.src = prefix + `${W.tiles}/${key}.webp` + imageryVersion;
         tilesEl.insertBefore(img,details); live.set(key, img);
       }
       const tw = Math.min(T, dimW - tx * T), th = Math.min(T, dimH - ty * T);

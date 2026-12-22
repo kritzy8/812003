@@ -14,7 +14,7 @@
     />
     <meta name="theme-color" content="#12274d" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" type="image/png" href="img/dept/fed.png" />
+    <link rel="icon" type="image/png" href="img/dept/fed.png?v=aaf6f31329f0" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -31,7 +31,7 @@
         if (t) document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
-    <link rel="stylesheet" href="css/fs2.css" />
+    <link rel="stylesheet" href="css/fs2.css?v=195a04c01350" />
   </head>
   <body data-page="gov">
     <a class="skip" href="#main">Skip to content</a>
@@ -47,58 +47,38 @@
         <div class="wrap page-title">
           <h1>Laws</h1>
           <p>
-            Browse the constitution and laws of Frozen Server 2. See which laws are in force today or switch to All laws to read earlier versions.
+            Browse legislation currently in force, promulgated laws awaiting their effective date, and the historical register.
           </p>
           <p class="th-line" lang="th">รายชื่อกฎหมายของโลก Frozen Server 2 ทั้งที่บังคับใช้อยู่และฉบับก่อนหน้า</p>
         </div>
       </div>
 
-      <div class="controls">
-        <div class="wrap">
-          <div class="filters views" id="views" role="group" aria-label="Filter by law status"></div>
-          <div
-            class="filters"
-            id="filters"
-            role="group"
-            aria-label="Filter by type"
-          ></div>
-          <input
-            class="search"
-            id="q"
-            type="search"
-            placeholder="Search / ค้นหา"
-            aria-label="Search laws"
-          />
-          <span class="mono" id="count" aria-live="polite"></span>
+      <div class="controls law-controls">
+        <div class="wrap law-toolbar">
+          <div class="law-views" id="law-views" role="group" aria-label="Browse legislation"></div>
+          <div class="law-search">
+            <input id="q" type="search" placeholder="Search laws / ค้นหา" aria-label="Search legislation" />
+            <label for="law-type" class="law-filter-label">Type</label>
+            <select id="law-type" aria-label="Filter by law type"><option value="all">All types</option></select>
+          </div>
         </div>
       </div>
 
-      <div class="wrap">
-        <div class="table-wrap">
-          <table class="data" id="table">
-            <thead>
-              <tr>
-                <th scope="col">Law</th>
-                <th scope="col">Type</th>
-                <th scope="col">Promulgated</th>
-                <th scope="col">Status</th>
-                <th scope="col">Document</th>
-              </tr>
-            </thead>
-            <tbody id="rows"></tbody>
-          </table>
+      <div class="wrap law-register">
+        <div class="law-register-head">
+          <h2 id="register-title">Laws in force</h2>
+          <span class="mono" id="count" aria-live="polite"></span>
         </div>
-        <p class="empty" id="empty">
-          Nothing matches that. Try another word or filter.<br />ไม่พบรายการที่ตรงกัน
-        </p>
+        <div id="rows"></div>
+        <noscript><p>Enable JavaScript to browse the register, or visit the <a class="link" href="wiki.html?a=law-index">law index in the wiki</a>.</p></noscript>
       </div>
     </main>
 
     <footer id="foot"></footer>
 
-    <script src="data/news.js"></script>
-    <script src="data/laws.js"></script>
-    <script src="js/fs2.js?v=5db7479576a5"></script>
-    <script src="js/laws.js?v=fc686c15b5dc"></script>
+    <script src="data/news.js?v=ef21c08e416c"></script>
+    <script src="data/laws.js?v=8f50d8eeb913"></script>
+    <script src="js/fs2.js?v=195a04c01350"></script>
+    <script type="module" src="js/laws.js?v=195a04c01350"></script>
   </body>
 </html>

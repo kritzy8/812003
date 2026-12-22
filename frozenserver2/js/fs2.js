@@ -157,7 +157,7 @@
   if (LAWS.length) {
     const n = {};
     LAWS.forEach((l) => (n[l.type] = (n[l.type] || 0) + 1));
-    const NAMES = { constitution: ["constitution", "constitutions"], organic: ["organic act", "organic acts"], act: ["act", "acts"], code: ["code", "codes"], decree: ["decree", "decrees"], other: ["other", "others"] };
+    const NAMES = { constitution: ["constitution", "constitutions"], organic: ["organic act", "organic acts"], act: ["act", "acts"], code: ["code", "codes"], "parliamentary-rules": ["set of parliamentary rules", "sets of parliamentary rules"], "presidential-order": ["presidential order", "presidential orders"], "executive-regulation": ["executive regulation", "executive regulations"], "state-law": ["member-state law", "member-state laws"], decree: ["decree", "decrees"], other: ["other", "others"] };
     const label = (t) => `${n[t]} ${NAMES[t][n[t] === 1 ? 0 : 1]}`;
     document.querySelectorAll('[data-count="laws"]').forEach((el) => (el.textContent = LAWS.length));
     document.querySelectorAll('[data-laws="chips"]').forEach((el) => (el.innerHTML = ["constitution", "organic", "act", "code"].filter((t) => n[t]).map((t) => `<span>${label(t)}</span>`).join("")));

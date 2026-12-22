@@ -1,3 +1,13 @@
 .env
+.env.*
+!.env.example
 *.sqlite*
+password.txt
+*.log
+backups/
+deployments/
 __pycache__/
+
+# Local agent context and working notes.
+AGENTS.md
+MEMORY.md

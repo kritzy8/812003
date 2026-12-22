@@ -7,6 +7,9 @@
 // Nothing here is automatic about WHERE things go on a network map: a sign is always one line,
 // laid out from its stops in order. The settings of the sign only change sizes and spacing.
 
+import { extensionsOf, trackPairs } from "../../frozenserver2/js/transit-topology.mjs";
+export { extensionsOf, trackPairs };
+
 export const BLOCK = 128;
 export const STATUSES = { open: "Open", construction: "Under construction", planned: "Planned", closed: "Closed" };
 
@@ -45,43 +48,6 @@ const GREY = "#9a9a9a";
 // line.exts[name] = { shuttle: true } when it runs as its own shuttle, and you change at the junction
 export const EXT_INNER = 0.42; // the white middle of an extension's track, as a share of the line width
 export const extOf = (line, p) => (p?.ext ? { name: p.ext, shuttle: !!line.exts?.[p.ext]?.shuttle } : null);
-/**
- * The extensions of a line, in stop order. Each one leaves the main line at a junction stop: by default the main
- * stop just before it in the list (or just after, for one at the start), or the one set in line.exts[name].from.
- *   stops: its stops going out from the junction
- *   end:   it carries straight on from the end of the main line (else it is a branch off the side)
- */
-export function extensionsOf(line) {
-  const st = line.stops, out = [];
-  const main = st.filter((p) => !p.ext);
-  st.forEach((p) => {
-    if (!p.ext || out.some((e) => e.name === p.ext)) return;
-    const idx = st.map((q, j) => (q.ext === p.ext ? j : -1)).filter((j) => j >= 0);
-    const before = st.slice(0, idx[0]).reverse().find((q) => !q.ext);
-    const after = st.slice(idx[idx.length - 1] + 1).find((q) => !q.ext);
-    const set = line.exts?.[p.ext]?.from;
-    const junction = main.find((q) => q.st === set) || before || after || null;
-    const jAt = st.indexOf(junction), ji = main.indexOf(junction);
-    let stops = idx.map((j) => st[j]);
-    if (junction && jAt > idx[0]) stops = stops.reverse();
-    const end = !!junction && !line.loop && ((ji === main.length - 1 && jAt < idx[0]) || (ji === 0 && jAt > idx[0]));
-    out.push({ name: p.ext, shuttle: !!line.exts?.[p.ext]?.shuttle, junction: junction?.st || null, junctionStop: junction, stops, end, color: line.color });
-  });
-  return out;
-}
-
-/** the pieces of track of a line, as pairs of stops: the main line in order (round, for a loop), then each extension out from its junction */
-export function trackPairs(line) {
-  const main = line.stops.filter((p) => !p.ext);
-  const pairs = main.slice(0, -1).map((p, i) => [p, main[i + 1]]);
-  if (line.loop && main.length > 2) pairs.push([main[main.length - 1], main[0]]);
-  for (const e of extensionsOf(line)) {
-    const chain = e.junctionStop ? [e.junctionStop, ...e.stops] : e.stops;
-    chain.slice(0, -1).forEach((p, i) => pairs.push([p, chain[i + 1]]));
-  }
-  return pairs;
-}
-
 export function fade(hex, bg, t) {
   const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const a = p(hex), b = p(bg);

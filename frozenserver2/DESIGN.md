@@ -142,7 +142,6 @@ The six news tags reuse department colors so the meaning carries over.
 ### Fixed colors outside the tokens
 
 - Map backdrop `#0b1a36`. Map pins white with a navy ring; the selected pin is pink `#ff2d78`.
-- Elections winner crown `#e0a100`.
 - Wiki: red link `#c0392b`; `:::warning` box edge amber `#e0a100`; `:::tip` box edge green `#0dcb67`.
 - Law status chips: current = `--t-version`, decree = `--t-court`, replaced = grey `#9aa3b2`.
 
@@ -336,8 +335,40 @@ and a smaller translation under it.
   slides are wider and the arrow buttons hide.
 
 ### Elections
-`.election` cards with a header (number, date, FS2 date) and `.cand` rows: color swatch and name,
-a horizontal vote bar in the candidate's color, and votes with percent. The winner gets a crown icon.
+The election page uses a two-column layout. The main column displays the election count beside its heading and
+lists `.election` cards with separate Gregorian and FS2 dates, the outcome, candidate vote bars,
+recorded votes and percentage, and links to available wiki election articles. An elected candidate
+gets a text label. Revision links on affected cards point to a compact historical note below the results.
+Tied or otherwise unresolved results show their status, and Vote No is a ballot
+option. The sidebar contains the next scheduled election, current election rules and a chronological
+stacked vote-share chart that uses the candidate colors and links to the corresponding result cards.
+The columns stack below 1000px.
+The CMS accepts an optional confirmed winner and result note for elections resolved through an official
+determination, such as a runoff.
+
+### Laws
+
+The register opens on legislation in force. Its compact toolbar offers In force, Upcoming, Archive
+and All documents, with a bilingual title/version/date search and a type selector. All documents
+preserves existing links using `#all`. Current legislation is grouped by legal type, law family and
+edition, with expandable version histories. Archive and all-document views are chronological.
+Thai law titles link to their wiki articles where available, while the official PDF remains a
+separate button. Promulgation and effective dates appear in their respective Gregorian and FS2
+calendars. Status chips identify archived and upcoming instruments and the register links explicit
+replacement and repeal relationships. Small colored law-type markers use the same palette as the
+category chips. PDF actions use a blue document icon, and historical lists alternate surface and
+pale tinted backgrounds. Rows stack on mobile.
+
+Legal status is resolved from the published record, its effective date and explicit relationships.
+The shared `js/law-register.mjs` also supports the CMS. Current legislation retains its existing
+status during the transition to Constitution No. 2. Private draft law records are excluded from
+public exports.
+
+Once the published full Constitution (family `const`, edition 2) is in force, the current-laws
+view automatically groups its instrument types under the headings Constitution, Federal legislation,
+Executive instruments and Member-state legislation. Legacy types continue to appear within the
+appropriate section during the transition. Headings use their plain names without tier numbers.
+Until the second Constitution is in force, the existing type-based layout remains in use.
 
 ### Addresses and map
 - `.tp` small outlined buttons ("Copy /tp", "Map").
@@ -347,6 +378,13 @@ a horizontal vote bar in the candidate's color, and votes with percent. The winn
   pins `.mpin`, zoom controls `.vcontrols`, coordinate readout `.vread`.
 - At a mapped T-junction on the same level, the through road's fill covers the end of a higher-class branch.
 - A public station marker uses the station's main entrance. Its line panel lists the named entrances for directions.
+  Extensions appear as indented branches attached to their configured main-line junction. The main line
+  continues past each branch, and a shuttle's label identifies the station where riders change. The map
+  paths and routing share the same extension topology as the transit diagrams. The panel uses a thin,
+  continuous rounded connector aligned to the branch station centers, with a lighter color for planned
+  or otherwise unopened branch sections. Loop services display their main stops starting at 01, while
+  preserving the stored cyclic order. Continuation controls above and below the list jump to its
+  opposite end. Incomplete loops are labeled partially open.
   In Land & Roads, stops can share a named door. Merging doors reassigns those stops and preserves their track points.
   **Use existing address** makes a door follow an address pin, with one shared marker while transit is visible.
 - The public map and Land & Roads editor draw zebra crossings as closely spaced, flat stripes across the road.

@@ -3,39 +3,42 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 import { DatabaseSync, backup } from "node:sqlite";
+import {createGzip,createGunzip} from "node:zlib";
+import {verifyStorage} from "./storage.mjs";
 
 const dir = process.env.CMS_DATA;
 if (!dir) throw Error("Missing CMS_DATA.");
 const live = path.join(dir, "fs2.sqlite");
 const tmp = path.join(dir, randomUUID() + ".sqlite");
 const mode = process.argv[2];
-function verify(db) {
-  const row = db.prepare("SELECT content FROM revisions ORDER BY id DESC LIMIT 1").get();
-  if (!row || !Array.isArray(JSON.parse(row.content).live.news.entries) ||
-      !db.prepare("SELECT src,bytes FROM media LIMIT 1").get() ||
-      db.prepare("PRAGMA integrity_check").get().integrity_check !== "ok") {
-    throw Error("Invalid fs2 database.");
-  }
-}
+const archive=tmp+".gz";
+const output=file=>fs.createWriteStream(file,{flags:"wx",mode:0o600});
 
 try {
   if (mode === "export") {
     const db = new DatabaseSync(live, {readOnly:true});
     try {
-      verify(db);
       await backup(db, tmp);
     } finally { db.close(); }
-    await pipeline(fs.createReadStream(tmp), process.stdout);
+    const snapshot=new DatabaseSync(tmp,{readOnly:true});
+    try { verifyStorage(snapshot); } finally { snapshot.close(); }
+    const filters=process.argv[3]==="--gzip" ? [createGzip({level:1})] : [];
+    await pipeline(fs.createReadStream(tmp), ...filters, process.stdout);
   } else if (mode === "restore") {
     // Run with the editor stopped. SQLite's backup API replaces the target transactionally.
-    await pipeline(process.stdin, fs.createWriteStream(tmp, {flags:"wx",mode:0o600}));
+    await pipeline(process.stdin,output(archive));
+    const header=Buffer.alloc(2), fd=fs.openSync(archive,"r");
+    try { fs.readSync(fd,header); } finally { fs.closeSync(fd); }
+    if (header.readUInt16BE()===0x1f8b)
+      await pipeline(fs.createReadStream(archive),createGunzip(),output(tmp));
+    else fs.renameSync(archive,tmp);
     const db = new DatabaseSync(tmp, {readOnly:true});
     try {
-      verify(db);
+      verifyStorage(db);
       await backup(db, live);
     } finally { db.close(); }
     console.error("FS2 database restored.");
   } else throw Error("Use export or restore.");
 } finally {
-  for (const suffix of ["","-shm","-wal"]) fs.rmSync(tmp+suffix, {force:true});
+  for (const suffix of ["","-shm","-wal",".gz"]) fs.rmSync(tmp+suffix, {force:true});
 }

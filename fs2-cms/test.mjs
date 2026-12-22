@@ -5,6 +5,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { initializeStorage,unpack,verifyStorage,pack,mediaWriter } from "./storage.mjs";
+import {mediaUsage,exportMedia,changeMedia} from "./media-archive.mjs";
 import { spawnSync } from "node:child_process";
 import {area, simple, overlaps, within, zones, roadSurface, splitRoad, nearSurface, roadConnections, joinRoads} from "./geometry.mjs";
 import {validateLand, mapOutput, atlasData, places} from "./land.mjs";
@@ -12,6 +15,7 @@ import {traceWater,surfacePixel,biomePixel,bridgeGaps} from "./water.mjs";
 import {boundsOf,spatialIndex,checkLand} from "./geometry.mjs";
 
 import {railNetwork,directions,trackSegments,stationLocations,stationMarkers,trackSplit} from "../frozenserver2/js/navigation.mjs";
+import {extensionsOf,trackPairs,mainLineDisplayStops} from "../frozenserver2/js/transit-topology.mjs";
 import {exitServesLine, reuseEntrances, mergeEntrances, stationStops} from "../frozenserver2/js/station-entrances.mjs";
 import {addressRoadGroups,closestEdge,roundaboutPoints,roadSnap,connectNode,connectSelf,divideRoad,mergeRoads,withoutRoadNode} from "./geometry.mjs";
 import { Store, source } from "./store.mjs";
@@ -19,6 +23,9 @@ import {syncPlots} from "./linked-plots.mjs";
 import {placeIcons,placeIcon} from "../frozenserver2/js/place-icons.mjs";
 import {glyphs} from "../frozenserver2/js/place-glyphs.mjs";
 import {roadCrossingStripes} from "../frozenserver2/js/road-crossings.mjs";
+import { LAW_TYPES, LAW_HIERARCHY, resolveLaws, registerDate, usesFourTierRegister } from "../frozenserver2/js/law-register.mjs";
+import { rules } from "./validate.mjs";
+import { runInNewContext } from "node:vm";
 
 
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"fs2-test-"));
@@ -665,6 +672,118 @@ test("reusable station doors persist in drafts, merge references and preserve se
   await ok(api+"discard",{});
 });
 
+test("media review protects plans, drafts, history, article images, private paths and whole imports",()=>{
+  const db=new DatabaseSync(":memory:");
+  try {
+    initializeStorage(db);
+    const put=mediaWriter(db);
+    const group="img/map/image-"+randomUUID();
+    const tile=group+"/0/0_0.webp",city=group+"-city-0.webp";
+    const wiki="img/wiki/article.webp",draft="img/dept/test.png",plan="img/flag/new.webp";
+    const old="img/wiki/old.webp",privatePath="img/map/pending.png";
+    for (const src of [tile,city,wiki,draft,plan,old,privatePath])
+      put(src,Buffer.from(src===tile?wiki:src),Number(src!==privatePath));
+    const add=db.prepare("INSERT INTO revisions(content) VALUES(?)");
+    add.run(pack(JSON.stringify({live:{img:old}})));
+    add.run(pack(JSON.stringify({live:{body:"![caption]("+wiki+")",world:{tiles:group}},drafts:{logo:draft},plans:[plan]})));
+    const report=mediaUsage(db);
+    assert.deepEqual(report.counts,{Active:2,Draft:1,Protected:4,Superseded:0,Unreferenced:0});
+    for (const id of [group,tile,city,draft,plan,old,privatePath,wiki])
+      assert.throws(()=>exportMedia(db,id),/protected/);
+    db.prepare("UPDATE revisions SET content=? WHERE id=2").run(pack(JSON.stringify({live:{img:wiki}})));
+    const info=mediaUsage(db).candidates.find(c=>c.id===group);
+    assert.equal(info.reclaim,Buffer.byteLength(city));
+    const archive=exportMedia(db,group);
+    const bad=Buffer.from(archive);
+    bad[bad.length-1]^=1;
+    const change=(key,bytes)=>changeMedia(db,"media-"+key,group,bytes);
+    assert.throws(()=>change("remove",bad),/exact archive/);
+    add.run(pack(JSON.stringify({live:{img:city}})));
+    assert.throws(()=>change("remove",archive),/protected/);
+    db.exec("DELETE FROM revisions WHERE id=3");
+    change("remove",archive);
+    assert.equal(mediaUsage(db).archives.length,1);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM blobs").get().n,5);
+    assert.throws(()=>change("restore",bad),/does not match/);
+    put(city,Buffer.from("replacement"),0);
+    assert.throws(()=>change("restore",archive),/already in use/);
+    assert.equal(db.prepare("SELECT 1 FROM media WHERE src=?").get(tile),undefined);
+    db.prepare("DELETE FROM media WHERE src=?").run(city);
+    change("restore",archive);
+    assert.deepEqual(archive,exportMedia(db,group));
+    assert.equal(mediaUsage(db).archives.length,0);
+    assert.throws(()=>change("restore",archive),/does not match/);
+  } finally { db.close(); }
+});
+test("law editions preserve existing law and schedule explicit replacements and repeals", async () => {
+  const before = store.id;
+  const data = await ok(api + "set?name=laws");
+  const original = structuredClone(data.entries);
+  const rule = rules().laws;
+  const source = data.entries.find((law) => law.id === "const-am13");
+  data.entries.push(
+    { ...source, id: undefined, edition: 2, ver: "orig", en: "Test Constitution No. 2", status: "upcoming", effective: "2099-01-01", replaces: ["const-am13"], repeals: ["rename-orig"] },
+    { ...source, id: undefined, edition: 3, ver: "orig", en: "Private constitution draft", status: "draft", d: "", fs2: "", file: "" },
+  );
+  const prepared = rule.prepare(data);
+  assert.deepEqual(rule.validate(prepared), []);
+  const second = prepared.entries.find((law) => law.id === "const-2-orig");
+  assert.ok(second);
+  assert.equal(usesFourTierRegister(resolveLaws(original)), false);
+  assert.equal(usesFourTierRegister(resolveLaws(prepared.entries, "2098-12-31")), false);
+  assert.equal(usesFourTierRegister(resolveLaws(prepared.entries, "2099-01-01")), true);
+  assert.equal(usesFourTierRegister(resolveLaws([{ ...second, status: "draft" }], "2099-02-01")), false);
+  assert.equal(usesFourTierRegister(resolveLaws([{ ...second, status: "current", form: "amendment" }], "2099-02-01")), false);
+  assert.equal(usesFourTierRegister(resolveLaws([{ ...second, effective: undefined, effectiveFs2: "06.11.0006" }], "2099-02-01")), false);
+  assert.equal(usesFourTierRegister(resolveLaws([{ ...second, status: "current", effective: undefined, effectiveFs2: "06.11.0006" }], "2099-02-01")), true);
+  assert.equal(usesFourTierRegister(resolveLaws([{ ...second, id: "const-2-am1", ver: "am1", status: "current" }], "2099-02-01")), true);
+  assert.deepEqual(LAW_HIERARCHY.map((group) => group.title), ["Constitution", "Federal legislation", "Executive instruments", "Member-state legislation"]);
+  assert.deepEqual(LAW_HIERARCHY.flatMap((group) => group.types).sort(), Object.keys(LAW_TYPES).sort());
+  assert.ok(LAW_HIERARCHY[1].types.includes("parliamentary-rules"));
+  assert.ok(LAW_HIERARCHY[1].types.includes("organic"));
+  for (const entry of original) assert.equal(prepared.entries.find((law) => law.id === entry.id).status, entry.status);
+  const statusAt = (date) => Object.fromEntries(resolveLaws(prepared.entries, date).map((law) => [law.id, law.effectiveStatus]));
+  assert.equal(registerDate(new Date("2098-12-31T17:00:00Z")), "2099-01-01");
+  const beforeEffect = statusAt("2098-12-31");
+  assert.equal(beforeEffect["const-am13"], "current");
+  assert.equal(beforeEffect["rename-orig"], "current");
+  assert.equal(beforeEffect["const-2-orig"], "upcoming");
+  assert.equal(Object.values(beforeEffect).filter((s) => s === "current").length, 8);
+  const afterEffect = statusAt("2099-01-01");
+  assert.equal(afterEffect["const-am13"], "replaced");
+  assert.equal(afterEffect["rename-orig"], "repealed");
+  assert.equal(afterEffect["const-2-orig"], "current");
+  assert.equal(afterEffect["land-am4"], "current");
+  assert.equal(afterEffect["const-3-orig"], "draft");
+  const unscheduled = resolveLaws([{ id: "fs2-only", status: "upcoming", effectiveFs2: "06.11.0006" }], "2099-01-01");
+  assert.equal(unscheduled[0].effectiveStatus, "upcoming");
+  const amended = resolveLaws([...prepared.entries, { id: "const-2-am1", family: "const", edition: 2, ver: "am1", status: "current", form: "amendment" }], "2099-02-01");
+  assert.equal(amended.find((law) => law.id === "const-2-orig").effectiveStatus, "current");
+  assert.equal(amended.find((law) => law.id === "const-2-am1").effectiveStatus, "current");
+  const invalid = structuredClone(prepared);
+  invalid.entries.find((law) => law.id === "const-2-orig").replaces = ["missing-law"];
+  assert.ok(rule.validate(invalid).some((error) => error.includes("relationship")));
+  const cycle = structuredClone(prepared);
+  cycle.entries.find((law) => law.id === "const-am13").replaces = ["const-2-orig"];
+  assert.ok(rule.validate(cycle).some((error) => error.includes("cycle")));
+  const payload = (response) => {
+    const window = {};
+    runInNewContext(response, { window });
+    return window.FS2_LAWS;
+  };
+  await ok(api + "set", { name: "laws", data: prepared });
+  assert.equal(payload(store.live.get("data/laws.js")).length, original.length);
+  const preview = payload(store.preview.get("data/laws.js"));
+  assert.ok(preview.some((law) => law.id === "const-2-orig" && law.status === "upcoming"));
+  assert.ok(!preview.some((law) => law.id === "const-3-orig"));
+  await ok(api + "publish", {});
+  const published = payload(await (await live("/frozenserver2/data/laws.js")).text());
+  assert.ok(published.some((law) => law.id === "const-2-orig"));
+  assert.ok(!published.some((law) => law.id === "const-3-orig"));
+  assert.equal(store.state.live.laws.entries.find((law) => law.id === "const-3-orig").status, "draft");
+  await ok(api + "restore", { id: before });
+  await ok(api + "publish", {});
+});
 test("all sections save, plans stay private, uploaded media follows publishing",async()=>{
   for (const name of Object.keys(store.work).filter(name=>name!=="land")) await ok(api+"set",{name,data:store.work[name]});
   const plan={...store.work.transit,plan:{name:"Private plan"}};
@@ -673,7 +792,15 @@ test("all sections save, plans stay private, uploaded media follows publishing",
   await ok(api+"transit-plan-delete?id=sample","");
   assert.equal((await ok(api+"transit-plans")).length,0);
   const bytes=fs.readFileSync(path.join(source,"img/dept/fed.png"));
+  const before=await ok(api+"storage");
   const {img}=await ok(api+"dept-logo?name=test",bytes);
+  const afterUpload=await ok(api+"storage");
+  assert.deepEqual(afterUpload.media,before.media);
+  // Two URLs share the same image. Category totals still count both URLs.
+  const dept=report=>report.categories.find(c=>c.label==="Departments");
+  assert.equal(dept(afterUpload).paths,dept(before).paths+1);
+  assert.equal(dept(afterUpload).size,dept(before).size+bytes.length);
+  assert.equal(afterUpload.privatePaths,before.privatePaths+1);
   const url="/frozenserver2/"+img;
   assert.equal((await live(url)).status,404);
   assert.equal((await call(url)).status,200);
@@ -684,16 +811,47 @@ test("all sections save, plans stay private, uploaded media follows publishing",
   assert.equal((await live(url)).status,200);
   await ok(api+"logout",{});
   assert.equal((await call(api+"history")).status,401);
+  assert.equal((await call(api+"storage")).status,401);
+  assert.equal((await call(api+"media-usage")).status,401);
+  for (const key of ["export","remove","restore"])
+    assert.equal((await call(api+"media-"+key,"")).status,401);
+});
+test("legacy upgrade preserves revision bytes and separate permissions on shared images",()=>{
+  const db=new DatabaseSync(":memory:");
+  try {
+    db.exec(`CREATE TABLE revisions(id INTEGER PRIMARY KEY,saved TEXT,action TEXT,content TEXT);
+      CREATE TABLE media(src TEXT PRIMARY KEY,bytes BLOB NOT NULL,public INTEGER NOT NULL);
+      INSERT INTO media VALUES('public',x'0102',1),('private',x'0102',0);
+      INSERT INTO revisions VALUES(32,'then','Saved','{}')`);
+    assert.throws(()=>initializeStorage(db),/Invalid FS2 revision/);
+    assert.equal(db.prepare("PRAGMA user_version").get().user_version,0);
+    const original=JSON.stringify(store.state);
+    db.prepare("UPDATE revisions SET content=?").run(original);
+    initializeStorage(db);
+    initializeStorage(db);
+    verifyStorage(db);
+    const row=db.prepare("SELECT * FROM revisions").get();
+    assert.deepEqual([row.id,row.saved,row.action,unpack(row.content)],[32,"then","Saved",original]);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM blobs").get().n,1);
+    assert.deepEqual(db.prepare("SELECT public FROM media ORDER BY src").all().map(r=>r.public),[0,1]);
+    db.exec("UPDATE blobs SET bytes=x'00'");
+    assert.throws(()=>verifyStorage(db),/Damaged FS2 media/);
+  } finally { db.close(); }
 });
 test("online backup, restore and restart",()=>{
   const target=path.join(tmp,"restore");
   fs.mkdirSync(target);
-  const run=(mode,dir,input)=>spawnSync(process.execPath,[path.join(import.meta.dirname,"backup.mjs"),mode],
+  const run=(mode,dir,input)=>spawnSync(process.execPath,[path.join(import.meta.dirname,"backup.mjs"),...mode.split(" ")],
     {env:{...process.env,CMS_DATA:dir},input,maxBuffer:100e6});
   const backup=run("export",tmp);
   assert.equal(backup.status,0,backup.stderr.toString());
   const restore=run("restore",target,backup.stdout);
   assert.equal(restore.status,0,restore.stderr.toString());
+  const gzip=run("export --gzip",tmp);
+  assert.equal(gzip.status,0,gzip.stderr.toString());
+  assert.equal(gzip.stdout.readUInt16BE(),0x1f8b);
+  assert.equal(run("restore",target,gzip.stdout).status,0);
+  assert.notEqual(run("restore",target,gzip.stdout.subarray(0,-10)).status,0);
   const copy=new Store(target);
   try {
     assert.equal(copy.id,store.id);
@@ -758,6 +916,54 @@ test("interchanges group entrances and keep platform geometry in both ride direc
     assert.ok(trip.legs.find(l=>l.line===lines[0]).points.some(p=>p[0]===100 && p[1]===5));
     assert.ok(trip.legs.find(l=>l.line===lines[2]).points.some(p=>p[0]===110 && p[1]===6));
   }
+});
+
+test("rail extensions branch from their configured junction without interrupting the main loop",()=>{
+  const points={a:[0,0],junction:[10,0],branchA:[10,10],branchB:[10,20],c:[20,0],d:[20,-10]};
+  const stations=Object.entries(points).map(([id,world])=>({id,en:id,world}));
+  const stops=Object.keys(points).map(st=>({st,n:st,status:"open",...(/branch/.test(st)?{ext:"Shuttle extension"}:{})}));
+  const line={code:"PP",name:"Purple Line",loop:true,stops,exts:{"Shuttle extension":{from:"junction",shuttle:true}}};
+  const [extension]=extensionsOf(line);
+  assert.equal(extension.junction,"junction");
+  assert.deepEqual(extension.stops.map(s=>s.st),["branchA","branchB"]);
+  const expected=[["a","junction"],["junction","c"],["c","d"],["d","a"],["junction","branchA"],["branchA","branchB"]];
+  assert.deepEqual(trackPairs(line).map(pair=>pair.map(s=>s.st)),expected);
+  const segmentPairs=editing=>trackSegments(line,id=>points[id],editing).map(t=>[t.from.st,t.to.st]);
+  for (const stop of extension.stops) stop.status="planned";
+  assert.deepEqual(segmentPairs(false),expected.slice(0,4));
+  assert.deepEqual(segmentPairs(true),expected);
+  const planned=railNetwork(stations,[line],[]);
+  assert.deepEqual(planned.tracks.map(t=>[t.from.id,t.to.id]),expected.slice(0,4));
+  for (const stop of extension.stops) stop.status="open";
+  const entries=Object.entries(points).map(([station,[x,z]])=>({id:station,station,x:x-.5,z:z-.5}));
+  const network=railNetwork(stations,[line],entries);
+  assert.deepEqual(network.tracks.map(t=>[t.from.id,t.to.id]),expected);
+  assert.deepEqual(segmentPairs(false),expected);
+  assert.equal(directions([],network,entries[1],entries[4],true).stops,1);
+  for (const [start,end,names] of [[entries[0],entries[3],["Purple Line","Shuttle extension"]],[entries[3],entries[0],["Shuttle extension","Purple Line"]]]) {
+    const trip=directions([],network,start,end,true);
+    assert.equal(trip.error,undefined);
+    assert.equal(trip.stops,3);
+    const legs=trip.legs.filter(l=>l.line);
+    assert.deepEqual(legs.map(l=>l.name),names);
+    assert.equal(legs[0].exit,"junction");
+    assert.equal(legs[1].board,"junction");
+  }
+  extension.stops[0].status="construction";
+  assert.deepEqual(railNetwork(stations,[line],entries).tracks.map(t=>[t.from.id,t.to.id]),expected.slice(0,4));
+  assert.deepEqual(segmentPairs(false),expected.slice(0,4));
+});
+
+test("loop overview starts at 01 without changing the main-line or extension topology",()=>{
+  const stops=["12","13","14","01","02","03","04","05","05a","06","07","08","09","10","11"]
+    .map(n=>({n,st:n,...(n==="05a"?{ext:"United Nations Extension"}:{})}));
+  const line={loop:true,stops,exts:{"United Nations Extension":{from:"05",shuttle:true}}};
+  const original=structuredClone(line);
+  assert.deepEqual(mainLineDisplayStops(line).map(s=>s.n),["01","02","03","04","05","06","07","08","09","10","11","12","13","14"]);
+  assert.equal(extensionsOf(line)[0].junctionStop,stops[7]);
+  assert.deepEqual(line,original);
+  assert.deepEqual(mainLineDisplayStops({...line,loop:false}).map(s=>s.n),stops.filter(s=>!s.ext).map(s=>s.n));
+  assert.deepEqual(mainLineDisplayStops({loop:true,stops:[{n:"12"},{n:"13"}]}).map(s=>s.n),["12","13"]);
 });
 
 test("dropped pins use estimated links to open ground roads without changing address routing",()=>{

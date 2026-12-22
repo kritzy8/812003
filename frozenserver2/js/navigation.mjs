@@ -1,3 +1,4 @@
+import {extensionsOf,trackPairs} from "./transit-topology.mjs?v=195a04c01350";
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export const pin=a=>[a.x+.5,a.z+.5];
 const accessible=a=>!["Private","Closed"].includes(a.access);
@@ -36,13 +37,11 @@ export function railNetwork(stations,lines,addresses) {
     const sequence=line.stops.filter(s=>s.status==="open" && stops.has(s.st));
     for (const s of sequence) stops.get(s.st).lines.push(line);
     // A closed section interrupts service. Never shortcut across unopened stops.
-    const ordered=line.stops.filter(s=>!s.ext || s.status==="open");
-    for (let i=0;i<ordered.length;i++) {
-      if (!line.loop && i===ordered.length-1) break;
-      const a=ordered[i],b=ordered[(i+1)%ordered.length];
+    for (const [a,b] of trackPairs(line)) {
       if (a.status!=="open" || b.status!=="open") continue;
       const from=stops.get(a.st),to=stops.get(b.st);
-      if (from && to) tracks.push({from,to,line,via:b.via});
+      const shuttle=b.ext && line.exts?.[b.ext]?.shuttle ? b.ext : undefined;
+      if (from && to) tracks.push({from,to,line,via:b.via,shuttle});
     }
   }
   return {stops,tracks};
@@ -159,18 +158,23 @@ export function directions(roads,rail,start,end,ride,drive=false) {
     }
   }
   if (ride) {
-    for (const {line,from,to,via} of rail.tracks) {
+    for (const {line,from,to,via,shuttle} of rail.tracks) {
+      const platformKey=stop=>line.code+(shuttle?":"+encodeURIComponent(shuttle):"")+":"+stop.id;
       // Boarding has a fixed cost to prefer fewer changes on similar journeys.
       for (const stop of [from,to]) {
-        const platform=line.code+":"+stop.id;
+        const main=line.code+":"+stop.id;
+        const platform=platformKey(stop);
         if (graph.has(platform)) continue;
-        const {door,point}=platforms.get(platform);
+        const {door,point}=platforms.get(main);
         positions.set(platform,point);
         const walk=point && positions.get(door)?distance(point,positions.get(door)):0;
         connect(door,platform,walk?{walk:stop.en+" platform",platform:stop}:{platform:stop},12+walk);
+        // A shuttle requires a change at its junction. With no separate
+        // platform geometry, the transfer uses the existing station point.
+        if (shuttle && graph.has(main)) connect(main,platform,{platform:stop},12);
       }
-      const forward=line.code+":"+from.id;
-      connect(forward,line.code+":"+to.id,{line,via,forward},8);
+      const forward=platformKey(from);
+      connect(forward,platformKey(to),{line,via,forward,shuttle,fromStation:from,toStation:to},8);
     }
     for (const s of rail.stops.values()) for (const id of s.walk || []) {
       const a="s:"+s.id,b="s:"+id;
@@ -211,7 +215,7 @@ export function directions(roads,rail,start,end,ride,drive=false) {
   for (const edge of path) {
     if (!edge.line && !edge.walk) continue;
     const a=positions.get(edge.from),b=positions.get(edge.to);
-    const name=edge.line?.name || edge.walk;
+    const name=edge.shuttle || edge.line?.name || edge.walk;
     let leg=legs.at(-1);
     if (!leg || leg.name!==name || leg.line!==edge.line || leg.estimate!==edge.estimate || edge.walk && leg.points.length>1 && turns(leg.points,b)) {
       leg={name,line:edge.line,estimate:edge.estimate,points:[],blocks:0,stops:0};
@@ -221,10 +225,10 @@ export function directions(roads,rail,start,end,ride,drive=false) {
     if (edge.via) leg.points.push(...(edge.from===edge.forward?edge.via:[...edge.via].reverse()));
     if (b) leg.points.push(b);
     if (edge.line) {
-      const station=id=>rail.stops.get(id.slice(edge.line.code.length+1)).en;
-      leg.board ??=station(edge.from);
-      leg.toward ??=station(edge.to);
-      leg.exit=station(edge.to);
+      const [from,to]=edge.from===edge.forward ? [edge.fromStation,edge.toStation] : [edge.toStation,edge.fromStation];
+      leg.board ??=from.en;
+      leg.toward ??=to.en;
+      leg.exit=to.en;
       leg.stops++;
       stops++;
     } else {
@@ -294,26 +298,33 @@ export function trackSplit(line,stop,position) {
 // Each stop owns the approach to it, including the final approach on loop lines.
 export function trackSegments(line,position,editing=false) {
   const result=[];
-  let previous=null;
-  const mapped=line.stops.map((stop,index)=>({stop,index,point:stop.pendingTrack?null:stop.track || stop.entrance || position(stop.st)}));
-  if (line.loop && mapped.length>2) {
-    const first=mapped.findIndex(s=>s.point && (editing || s.stop.status==="open"));
-    if (first>=0) {
-      mapped.push(...mapped.splice(0,first));
-      mapped.push(mapped[0]);
+  const indexes=new Map(line.stops.map((stop,index)=>[stop,index]));
+  function append(sequence,loop=false) {
+    let previous=null;
+    const mapped=sequence.map(stop=>({stop,index:indexes.get(stop),point:stop.pendingTrack?null:stop.track || stop.entrance || position(stop.st)}));
+    if (loop && mapped.length>2) {
+      const first=mapped.findIndex(s=>s.point && (editing || s.stop.status==="open"));
+      if (first>=0) {
+        mapped.push(...mapped.splice(0,first));
+        mapped.push(mapped[0]);
+      }
+    }
+    for (const current of mapped) {
+      if (!editing && current.stop.status!=="open") {
+        previous=null;
+        continue;
+      }
+      if (!current.point) continue;
+      if (previous && previous.index!==current.index) {
+        result.push({line,index:current.index,from:previous.stop,to:current.stop,
+          points:[previous.point,...(current.stop.via || []),current.point]});
+      }
+      previous=current;
     }
   }
-  for (const current of mapped) {
-    if (!editing && current.stop.status!=="open") {
-      if (!current.stop.ext) previous=null;
-      continue;
-    }
-    if (!current.point) continue;
-    if (previous && previous.index!==current.index) {
-      result.push({line,index:current.index,from:previous.stop,to:current.stop,
-        points:[previous.point,...(current.stop.via || []),current.point]});
-    }
-    previous=current;
+  append(line.stops.filter(stop=>!stop.ext),line.loop);
+  for (const extension of extensionsOf(line)) {
+    append(extension.junctionStop ? [extension.junctionStop,...extension.stops] : extension.stops);
   }
   return result;
 }

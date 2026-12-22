@@ -11,9 +11,9 @@
     en    title in English
 */
 window.FS2_ANN = [
-  { d: "2026-11-25", fs2: "", by: "fed", file: "1XlqlYvbTU3cvq9PhN6b8DfMwo8YIX5Tq",
+  { d: "2026-05-26", fs2: "05.08.0005", by: "fed", file: "1XlqlYvbTU3cvq9PhN6b8DfMwo8YIX5Tq",
     th: "ประกาศแจ้งเหตุไม่สามารถปฏิบัติหน้าที่ประธานาธิบดีได้ และแต่งตั้งรักษาการประธานาธิบดี",
-    en: "Notice that the President is unavailable, and appointment of an acting President" },
+    en: "Notice that the President is unavailable, and appointment of an acting President (May 27 to June 5, 2026)" },
   { d: "2026-04-06", fs2: "", by: "fed", file: "1278rXlqZmbVl9x4IFlqvaUxzC6XcqGBg",
     th: "ประกาศแจ้งเหตุไม่สามารถปฏิบัติหน้าที่ประธานาธิบดีได้ และแต่งตั้งรักษาการประธานาธิบดี",
     en: "Notice that the President is unavailable, and appointment of an acting President (6 to 7 April 2026)" },

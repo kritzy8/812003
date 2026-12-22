@@ -14,7 +14,7 @@
     />
     <meta name="theme-color" content="#12274d" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" type="image/png" href="img/dept/fed.png" />
+    <link rel="icon" type="image/png" href="img/dept/fed.png?v=aaf6f31329f0" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -31,7 +31,7 @@
         if (t) document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
-    <link rel="stylesheet" href="css/fs2.css" />
+    <link rel="stylesheet" href="css/fs2.css?v=195a04c01350" />
   </head>
   <body data-page="gov">
     <a class="skip" href="#main">Skip to content</a>
@@ -45,23 +45,63 @@
           data-parent-label="Government"
         ></div>
         <div class="wrap page-title">
-          <h1>Elections</h1>
-          <p>See the results of every presidential election, including the votes each candidate received.</p>
+          <h1>Presidential elections</h1>
+          <p>Official results, vote counts and the history of presidential elections in Frozen Server 2.</p>
           <p class="th-line" lang="th">ผลการเลือกตั้งประธานาธิบดีในแต่ละครั้ง</p>
         </div>
       </div>
 
-      <div class="wrap">
-        <div class="stats el-stats" id="stats"></div>
-        <div class="elections" id="elections"></div>
+      <div class="wrap el-page">
+        <div class="el-layout">
+          <section class="el-main" aria-labelledby="results-title">
+            <div class="el-section-head">
+              <h2 id="results-title">Election results</h2>
+              <span id="result-count" class="mono"></span>
+            </div>
+            <div class="elections" id="elections"></div>
+            <noscript><p>Enable JavaScript to view the election results, or read the <a class="link" href="wiki.html?a=elections">election history in the wiki</a>.</p></noscript>
+            <aside class="el-revision-note" id="revised-results" aria-labelledby="revised-title" tabindex="-1">
+              <h3 id="revised-title">Historical note</h3>
+              <p>Results of the 2nd, 3rd and 4th elections were revised on May 4, 2023, following a Central Court verdict. Affected votes were removed and the original winners remained the same.
+                <a class="link" href="https://drive.google.com/file/d/1KW48xl6RQQl4hUiR8NsxqHTIrF2uTc4H/view" target="_blank" rel="noopener">Official announcement <i class="fa-solid fa-arrow-up-right-from-square ext-i" aria-hidden="true"></i></a>
+              </p>
+            </aside>
+          </section>
+          <aside class="el-sidebar" aria-labelledby="information-title">
+            <div class="el-section-head"><h2 id="information-title">Election information</h2></div>
+            <section class="card el-info">
+              <div id="next-election" hidden>
+                <span class="mono">Next election</span>
+                <h3>5th presidential election</h3>
+                <b class="el-next-date">Nov 6–13, 0006</b>
+                <span class="el-calendar">FS2 calendar · scheduled window</span>
+                <a class="link el-info-link" href="wiki.html?a=elections">Election schedule <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+              </div>
+              <div class="el-system">
+                <h3>Electoral system</h3>
+                <dl>
+                  <dt>Method</dt><dd>Direct election</dd>
+                  <dt>Presidential term</dt><dd>2 FS2 years</dd>
+                  <dt>Governing law</dt><dd><a class="link" href="wiki.html?a=law-const-am13">Constitution of Frozen Server 2, 13th Amendment</a></dd>
+                </dl>
+                <a class="link el-info-link" href="wiki.html?a=elections">Election rules and history <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+              </div>
+            </section>
+            <section class="card el-history" aria-labelledby="history-title">
+              <h3 id="history-title">Voting history</h3>
+              <p class="el-chart-caption">Share of recorded votes by election</p>
+              <div id="election-chart"></div>
+            </section>
+          </aside>
+        </div>
       </div>
     </main>
 
     <footer id="foot"></footer>
 
-    <script src="data/news.js"></script>
-    <script src="data/elections.js"></script>
-    <script src="js/fs2.js?v=5db7479576a5"></script>
-    <script src="js/elections.js?v=1eec71e66a63"></script>
+    <script src="data/news.js?v=ef21c08e416c"></script>
+    <script src="data/elections.js?v=26350243ac62"></script>
+    <script src="js/fs2.js?v=195a04c01350"></script>
+    <script src="js/elections.js?v=195a04c01350"></script>
   </body>
 </html>

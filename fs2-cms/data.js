@@ -1,10 +1,10 @@
       import {zones} from "./geometry.mjs";
+      import { LAW_TYPES as LAW_CATEGORIES, LAW_STATUS as STATUS, lawIdentity, resolveLaws, isSecondConstitution, usesFourTierRegister } from "/frozenserver2/js/law-register.mjs";
       const $ = (id) => document.getElementById(id);
       const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
       let DEPTS = {}, DEPT_SHORT = {}, BRANCH_NAME = {};
       const loadDepts = async () => { const d = await api("departments"); DEPTS = Object.fromEntries(d.entries.map((e) => [e.key, e.name || e.en])); DEPT_SHORT = Object.fromEntries(d.entries.map((e) => [e.key, e.short || e.abbr])); BRANCH_NAME = Object.fromEntries(d.branches.map((x) => [x.id, x.en])); return d; };
-      const LAW_TYPES = { constitution: "Constitution", organic: "Organic law", act: "Act", code: "Code", decree: "Decree", other: "Other" };
-      const STATUS = { current: "In force", replaced: "Replaced", decree: "Decree" };
+      const LAW_TYPES = Object.fromEntries(Object.entries(LAW_CATEGORIES).map(([key, type]) => [key, type.label]));
       function flagSource(city,cities) {
         const saved=cities.find(c=>c.name===city)?.flag;
         if (saved==="") return "";
@@ -34,19 +34,27 @@
         },
         laws: {
           label: "law", page: "/frozenserver2/laws.html", fields: [
-            { k: "d", label: "Date in force", type: "date", half: true },
-            { k: "fs2", label: "FS2 date", type: "text", opt: true, ph: "15.06.0005", half: true },
+            { k: "status", label: "Legal status", type: "select", options: STATUS, half: true },
             { k: "type", label: "Type", type: "select", options: LAW_TYPES, half: true },
-            { k: "family", label: "Law key", type: "text", ph: "penal", half: true, hint: "Short name that groups all versions of one law, like const, penal, tax, land. Use an existing key to add a new amendment." },
-            { k: "ver", label: "Version", type: "text", ph: "am3", half: true, hint: "orig for the first version, then am1, am2, and so on." },
+            { k: "d", label: "Promulgation date", type: "date", half: true },
+            { k: "fs2", label: "FS2 promulgation date", type: "text", opt: true, ph: "15.06.0005", half: true },
+            { k: "effective", label: "Effective date", type: "date", opt: true, half: true, hint: "Published upcoming laws take effect on this Gregorian date (Bangkok time)." },
+            { k: "effectiveFs2", label: "FS2 effective date", type: "text", opt: true, ph: "15.06.0005", half: true, hint: "An FS2-only date requires a manual status change when the law takes effect." },
+            { k: "family", label: "Law family key", type: "text", ph: "penal", half: true, hint: "Use the same key for editions and amendments of one law, like const, penal, tax or land." },
+            { k: "edition", label: "Edition", type: "number", min: 1, half: true, hint: "Keep 1 for existing laws. Use 2 for a second edition." },
+            { k: "ver", label: "Version or amendment key", type: "text", ph: "orig", half: true, hint: "orig for an original text, am1, am2 and so on for amendments." },
+            { k: "form", label: "Document form", type: "select", half: true, options: { full: "Full text or consolidated version", amendment: "Separate amendment instrument" } },
+            { k: "jurisdiction", label: "Member state or jurisdiction", type: "text", opt: true, hint: "Leave empty for federal legislation. Required for member-state laws." },
             { k: "th", label: "Name (Thai)", type: "textarea", lang: "th" },
             { k: "en", label: "Name (English)", type: "textarea" },
             { k: "file", label: "Google Drive file", type: "text", ph: "Paste the share link or the file ID" },
+            { k: "replaces", label: "Supersedes", type: "law-links", opt: true, hint: "Select earlier documents replaced when this law takes effect. A separate amendment can leave the principal law in force." },
+            { k: "repeals", label: "Repeals", type: "law-links", opt: true, hint: "Select instruments expressly abolished when this law takes effect, including laws in other families." },
           ],
-          blank: () => ({ d: today(), fs2: "", type: "act", family: "", ver: "orig", th: "", en: "", file: "" }),
-          title: (e) => e.th || e.en || "Untitled", sub: (e) => [esc(fmt(e.d)), chip("dept", "", LAW_TYPES[e.type] || e.type), e.status ? chip("status-chip", `data-s="${esc(e.status)}"`, STATUS[e.status] || e.status) : ""],
-          sort: (a, b) => (a.d < b.d ? 1 : -1),
-          note: "The status (in force or replaced) is set automatically. The newest version of each law is in force.",
+          blank: () => ({ d: "", fs2: "", type: "act", status: "draft", family: "", edition: 1, ver: "orig", form: "full", th: "", en: "", file: "" }),
+          title: (e) => e.th || e.en || "Untitled", sub: (e) => [esc(e.d ? fmt(e.d) : "Unpromulgated"), chip("dept", "", LAW_TYPES[e.type] || e.type), chip("status-chip", `data-s="${esc(e.effectiveStatus || e.status || "draft")}"`, STATUS[e.effectiveStatus || e.status || "draft"])],
+          sort: (a, b) => (b.d || "").localeCompare(a.d || ""),
+          note: "Draft instruments stay private. Use effective dates and explicit replacement or repeal links to manage legal changes. The register adopts the new hierarchy when the full Constitution in family const, edition 2, comes into force.",
         },
         addresses: {
           label: "address", plural: "addresses", page: "/frozenserver2/addresses.html", fields: [
@@ -137,6 +145,7 @@
       async function loadSet(name) {
         const d = await api(name);
         if (name === "wiki") d.entries = d.articles;          // the list on the left works on "entries"
+        if (name === "laws") d.entries.forEach((e) => Object.assign(e, lawIdentity(e), { status: e.status || "draft" }));
         d.entries.forEach((e) => (e._k = uid++));
         return d;
       }
@@ -153,6 +162,7 @@
         const s = SETS[state.tab];
         const q = state.q.trim().toLowerCase();
         let rows = state.data.entries.map((e, i) => ({ e, i }));
+        if (state.tab === "laws") rows = resolveLaws(state.data.entries).map((e, i) => ({ e, i }));
         if (state.city) rows = rows.filter((r) => r.e.city === state.city);
         if (q) rows = rows.filter((r) => itemText(r.e).toLowerCase().includes(q));
         if (s.sort) rows.sort((a, b) => s.sort(a.e, b.e));
@@ -193,7 +203,15 @@
         flush();
         if (state.tab === "addresses" && e.id) parts.push(`<p>${e.plot?"City and zoning are shared across this plot. ":""}<a href="/frozenserver2/_admin/land?id=${encodeURIComponent(e.id)}">Edit on map</a></p>`);
         if (state.tab === "addresses") parts.push(`<details><summary style="cursor:pointer;font-weight:700">Cities</summary><div class="card2" style="margin-top:10px">${cityEditor()}</div></details>`);
-        if (state.tab === "laws" && e.status) parts.push(`<p class="hint">Status now: <span class="status">${esc(e.status === "current" ? "In force" : e.status === "decree" ? "Decree" : "Replaced")}</span> (updates after saving)</p>`);
+        if (state.tab === "laws") {
+          const register = resolveLaws(state.data.entries);
+          const record = register[state.sel];
+          parts.splice(2, 0, `<p class="hint">Register status: <span class="status">${esc(STATUS[record.effectiveStatus])}</span> (recalculated when you save or reopen)</p>`);
+          if (isSecondConstitution(record)) {
+            const layout = usesFourTierRegister(register) ? "New legal hierarchy" : "Existing law categories";
+            parts.splice(3, 0, `<p class="hint">Register layout: <span class="status">${layout}</span>. The published register switches automatically when Constitution No. 2 takes effect.</p>`);
+          }
+        }
         $("edit").innerHTML = parts.join("");
         $("edit").querySelectorAll("[data-k]").forEach((el) => el.addEventListener("input", onField));
         $("edit").querySelectorAll("[data-clear]").forEach((b) => b.addEventListener("click", () => { delete e[b.dataset.clear]; dirty(); renderEdit(); }));
@@ -225,13 +243,17 @@
         if (f.type === "select") {
           const opts = f.dynamic ? Object.fromEntries(state.data[f.dynamic].map((c) => [c.name, c.name])) : f.options;
           ctl = `<select id="${id}" data-k="${f.k}">${Object.entries(opts).map(([k, l]) => `<option value="${esc(k)}"${k === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+        } else if (f.type === "law-links") {
+          const selected = e[f.k] || [];
+          const options = state.data.entries.filter((law) => law.id && law.id !== e.id);
+          ctl = `<select id="${id}" data-k="${f.k}" multiple size="6">${options.map((law) => `<option value="${esc(law.id)}"${selected.includes(law.id) ? " selected" : ""}>${esc(law.en || law.th || law.id)}</option>`).join("")}</select><span class="hint">Use Ctrl or Command to select or deselect multiple documents.</span>`;
         } else if (f.type === "textarea") ctl = `<textarea id="${id}" data-k="${f.k}" rows="2" ${f.lang ? `lang="${f.lang}"` : ""}>${esc(v)}</textarea>`;
-        else ctl = `<input id="${id}" data-k="${f.k}" type="${f.type}" value="${esc(v)}" ${f.ph ? `placeholder="${esc(f.ph)}"` : ""} ${f.lang ? `lang="${f.lang}"` : ""} autocomplete="off" />`;
+        else ctl = `<input id="${id}" data-k="${f.k}" type="${f.type}" value="${esc(v)}" ${f.min !== undefined ? `min="${f.min}"` : ""} ${f.ph ? `placeholder="${esc(f.ph)}"` : ""} ${f.lang ? `lang="${f.lang}"` : ""} autocomplete="off" />`;
         return `<div class="field"><label for="${id}">${esc(f.label)}${f.opt ? '<span class="opt">optional</span>' : ""}</label>${ctl}${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ""}</div>`;
       }
       function onField(ev) {
         const e = cur(), k = ev.target.dataset.k;
-        let v = ev.target.value;
+        let v = ev.target.multiple ? [...ev.target.selectedOptions].map((option) => option.value) : ev.target.value;
         if (state.tab === "addresses" && ["street","streetTh"].includes(k)) delete e.road;
         if (["x", "y", "z"].includes(k)) { if (v === "") delete e[k]; else e[k] = Number(v); } else e[k] = v;
         if (state.tab==="addresses" && e.plot && ["city","zoning"].includes(k)) {
@@ -280,10 +302,12 @@
           </div>
           <div class="field"><label for="e-fs2">FS2 date <span class="opt">optional</span></label><input id="e-fs2" type="text" data-k="fs2" placeholder="06.12.0001" value="${esc(e.fs2)}" /></div>
           <h3>Results</h3>
-          <p class="hint">One row per candidate. The color is used for that person in every election chart. Choosing a name that exists already fills its color.</p>
+          <p class="hint">One row per candidate or Vote No. The color is used for that person in every election chart. Choosing a name that exists already fills its color.</p>
           <datalist id="cand">${Object.keys(colors).map((n) => `<option value="${esc(n)}"></option>`).join("")}</datalist>
           <div style="display:grid;gap:8px">${rows}</div>
-          <div><button type="button" class="btn" id="addrow"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add candidate</button></div>`;
+          <div><button type="button" class="btn" id="addrow"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add candidate</button></div>
+          <div class="field"><label for="e-winner">Confirmed winner <span class="opt">optional</span></label><input id="e-winner" type="text" data-k="winner" value="${esc(e.winner || "")}" placeholder="Exact candidate name" /><p class="hint">Enter the official winner when a runoff or other determination resolves the result. Leave blank for an ordinary result.</p></div>
+          <div class="field"><label for="e-result-note">Result note <span class="opt">optional</span></label><textarea id="e-result-note" data-k="resultNote" rows="3" placeholder="For example, runoff results or an official determination">${esc(e.resultNote || "")}</textarea></div>`;
         $("edit").querySelectorAll("[data-k]").forEach((el) => el.addEventListener("input", (ev) => {
           const k = ev.target.dataset.k, v = ev.target.value;
           e[k] = ["no", "year"].includes(k) ? (v === "" ? "" : Number(v)) : v; dirty();
@@ -317,9 +341,12 @@
       });
       $("dup").addEventListener("click", () => {
         const e = JSON.parse(JSON.stringify(cur())); e._k = uid++; delete e.id; delete e.status;
-        if (state.tab === "laws") e.ver = "";
+        if (state.tab === "laws") {
+          e.ver = ""; e.status = "draft"; e.d = ""; e.fs2 = ""; e.file = "";
+          delete e.effective; delete e.effectiveFs2; delete e.replaces; delete e.repeals;
+        }
         if (state.tab === "departments") { e.key = ""; e.logo = ""; }
-        if (state.tab === "elections") { e.no += 1; e.year += 1; e.results.forEach((r) => (r.votes = 0)); }
+        if (state.tab === "elections") { e.no += 1; e.year += 1; delete e.winner; delete e.resultNote; e.results.forEach((r) => (r.votes = 0)); }
         state.data.entries.unshift(e); state.fresh.add(e._k); state.sel = 0; dirty(); renderList(); renderEdit();
       });
       $("del").addEventListener("click", async () => {

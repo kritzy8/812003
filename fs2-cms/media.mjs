@@ -6,6 +6,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { imageDims, slug } from "./validate.mjs";
 import { Problem } from "./store.mjs";
+import { mediaWriter } from "./storage.mjs";
 
 export const limits=new Map([["map-picture",60e6],["city-flag",5e6],["dept-logo",5e6],["wiki-image",40e6],["world-tiles",200e6]]);
 let processing=false;
@@ -77,7 +78,14 @@ export async function upload(store,key,params,bytes,check) {
     check();
     const folder={"wiki-image":"wiki","dept-logo":"dept","city-flag":"flag","map-picture":"map"}[key];
     const img="img/"+folder+"/"+id+"."+ext;
-    store.db.prepare("INSERT INTO media VALUES(?,?,0)").run(img,bytes);
+    store.db.exec("BEGIN IMMEDIATE");
+    try {
+      mediaWriter(store.db)(img,bytes,0);
+      store.db.exec("COMMIT");
+    } catch (error) {
+      if (store.db.isTransaction) store.db.exec("ROLLBACK");
+      throw error;
+    }
     return {ok:true,img,...dims};
   } finally {
     processing=false;

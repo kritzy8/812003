@@ -3,8 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { Store, Problem, source } from "./store.mjs";
+import {storageReport} from "./storage.mjs";
+import {archiveLimit,mediaUsage,exportMedia,changeMedia} from "./media-archive.mjs";
 import { atlasData } from "./land.mjs";
 import { limits, upload } from "./media.mjs";
+import { StaticDeployment } from "./deployment.mjs";
 
 const port = Number(process.env.PORT || 4174);
 const host = process.env.BIND || "127.0.0.1";
@@ -29,6 +32,8 @@ const password = hash(process.env.ADMIN_PASSWORD);
 delete process.env.ADMIN_PASSWORD;
 if (!process.env.CMS_DATA) throw Error("Set CMS_DATA to a private directory.");
 const store = new Store(process.env.CMS_DATA);
+const deployment = new StaticDeployment(process.env.STATIC_EXPORT_DIR,source);
+if (deployment.root) deployment.build(store);
 const base = "/frozenserver2/_admin";
 const sessions = new Map();
 const hours = 8;
@@ -122,7 +127,10 @@ const server = http.createServer(async (req,res) => {
         case "atlas": return send(200,atlasData(store.work,true));
         case "places": return send(200,store.places());
         case "status": return send(200,store.info());
+        case "deployment": return send(200,deployment.status());
         case "history": return send(200,store.history());
+        case "storage": return send(200,storageReport(store.db));
+        case "media-usage": return send(200,mediaUsage(store.db));
         case "news": return send(200,store.get("news"));
         case "set": return send(200,store.get(params.get("name")));
         case "transit-plans": return send(200,Object.entries(store.state.plans).map(([k,v])=>
@@ -140,10 +148,26 @@ const server = http.createServer(async (req,res) => {
       store.check(req.headers["if-match"]);
     };
     check();
-    const bytes=await body(req,limits.get(key)||8e6);
+    const archiveUpload=key==="media-remove" || key==="media-restore";
+    const bytes=await body(req,archiveUpload?archiveLimit:limits.get(key)||8e6);
     check();
+    if (key==="deployment") {
+      if (!deployment.root) throw new Problem("Static deployment export is disabled.",409);
+      return send(200,deployment.build(store));
+    }
+    if (key==="media-export") {
+      const file=exportMedia(store.db,params.get("id"));
+      res.setHeader("Content-Disposition",'attachment; filename="archive.fs2media"');
+      return send(200,file,"application/octet-stream");
+    }
+    if (archiveUpload) {
+      const result=changeMedia(store.db,key,params.get("id"),bytes);
+      if (result.ok && deployment.root) result.deployment=deployment.build(store);
+      return send(200,result);
+    }
     const result=limits.has(key)?await upload(store,key,params,bytes,check):
       store.change(key,key==="transit-plan-delete"?{id:params.get("id")}:JSON.parse(bytes));
+    if (key==="publish" && result.ok && deployment.root) result.deployment=deployment.build(store);
     send(result.ok?200:400,result);
   } catch (err) {
     const bad = err instanceof SyntaxError || err instanceof TypeError || err instanceof URIError;
@@ -173,7 +197,7 @@ function serve(res,route,preview) {
   if (rel.startsWith("data/") && content.has(rel)) return reply(js,content.get(rel));
   if (!path.extname(rel)) rel+=".html";
   if (rel.startsWith("img/")) {
-    const row=store.db.prepare("SELECT bytes FROM media WHERE src=? AND (public OR ?)").get(rel,Number(preview));
+    const row=store.db.prepare("SELECT bytes FROM media JOIN blobs ON blobs.id=media.blob_id WHERE src=? AND (public OR ?)").get(rel,Number(preview));
     if (row) return reply(types[path.extname(rel)],row.bytes);
   }
   if (!/^(?:[a-z0-9-]+\.html|(?:css|js|img|html)\/[\p{L}\p{M}\d_ .()/-]+)$/u.test(rel) ||
