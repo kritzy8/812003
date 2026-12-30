@@ -28,7 +28,7 @@
         if (t) document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
-    <link rel="stylesheet" href="css/fs2.css?v=195a04c01350" />
+    <link rel="stylesheet" href="css/fs2.css?v=bc73f64a837b" />
   </head>
   <body data-page="map">
     <a class="skip" href="#main">Skip to content</a>
@@ -38,7 +38,7 @@
         <div class="wrap page-title">
           <h1><i class="fa-solid fa-earth-asia" aria-hidden="true"></i> World map</h1>
           <p class="th-line" lang="th">แผนที่โลก Frozen Server 2</p>
-          <time id="mapUpdated" datetime="2026-12-22T17:33:59.142Z" hidden></time>
+          <time id="mapUpdated" datetime="2026-12-27T16:40:03.303Z" datetime="2026-12-26T16:18:24.173Z" datetime="2026-12-26T16:18:24.173Z" datetime="2026-12-24T17:57:48.962Z" datetime="2026-12-24T17:14:53.144Z" datetime="2026-12-23T17:47:36.609Z" datetime="2026-12-23T17:34:33.611Z" datetime="2026-12-22T17:33:59.142Z" hidden></time>
         </div>
       </div>
 
@@ -83,11 +83,15 @@
               </button>
             </div>
             <div class="trip-fields">
+              <div id="travel" role="radiogroup" aria-label="Travel mode and estimated time">
+                <label class="trip-mode"><input type="radio" name="travel" value="walk" checked><i class="fa-solid fa-person-walking" aria-hidden="true"></i><span>Walk</span><span class="mode-time">—</span></label>
+                <label class="trip-mode"><input type="radio" name="travel" value="drive"><i class="fa-solid fa-car" aria-hidden="true"></i><span>Drive</span><span class="mode-time">—</span></label>
+                <label class="trip-mode"><input type="radio" name="travel" value="train"><i class="fa-solid fa-train" aria-hidden="true"></i><span>Walk + transit</span><span class="mode-time">—</span></label>
+              </div>
               <label>From<input id="originPlace" required list="destinations" autocomplete="off" placeholder="Address or X, Z"></label>
               <label>To<input id="endPlace" required list="destinations" autocomplete="off" placeholder="Address or X, Z"></label>
               <small>Right-click or long-press the map to choose a point.</small>
               <datalist id="destinations"></datalist>
-              <select id="travel" aria-label="Travel mode"><option value="walk">Walking</option><option value="drive">Driving</option><option value="train">Walking + Minecart</option></select>
               <small id="modeNote">You can walk in either direction on one-way streets. Choose Driving to follow traffic arrows.</small>
               <div class="trip-actions"><button>Find route</button><button type="reset">Clear</button></div>
             </div>
@@ -118,11 +122,11 @@
     <footer id="foot"></footer>
 
     <script src="data/news.js?v=ef21c08e416c"></script>
-    <script src="data/addresses.js?v=9a0cf50d52ae"></script>
-    <script src="data/maps.js?v=3cfb9875d261"></script>
-    <script src="js/fs2.js?v=195a04c01350"></script>
-    <script src="js/map-time.js?v=195a04c01350"></script>
-    <script src="js/tiles.js?v=195a04c01350"></script>
-    <script type="module" src="js/map.js?v=195a04c01350"></script>
+    <script src="data/addresses.js?v=6033abc6dc30"></script>
+    <script src="data/maps.js?v=61b5033bddd8"></script>
+    <script src="js/fs2.js?v=bc73f64a837b"></script>
+    <script src="js/map-time.js?v=bc73f64a837b"></script>
+    <script src="js/tiles.js?v=bc73f64a837b"></script>
+    <script type="module" src="js/map.js?v=bc73f64a837b"></script>
   </body>
 </html>

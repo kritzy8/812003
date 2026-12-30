@@ -1,7 +1,7 @@
 // Shared by the public viewer and Land & Roads. All transforms use block coordinates.
 window.createWorldTiles = function(W, tilesEl, view, toX, toY, fromX, fromZ, prefix = "") {
   const S0 = W.s, T = W.tile;
-  const imageryVersion = "?v=7617d8b37cca";
+  const imageryVersion = "?v=d35e123ffed5";
   const live = new Map();
   const cities = Object.values(window.FS2_MAPS || {}).filter(city => city.detail);
   const details = document.createElement("div");

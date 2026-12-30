@@ -1,4 +1,5 @@
 export function boundaryStyle(type,palette) {
+  if (type==="international") return {color:palette==="light" || palette==="map"?"#287bc4":"#56ccff",width:1.6,dash:[8,4,2,4]};
   const country=type==="country";
   return {
     color:palette==="hybrid"?(country?"#f4f5f3":"#d0d4d2"):palette==="dark"?(country?"#c2ccd6":"#8c9bab"):(country?"#596273":"#77838e"),
@@ -118,7 +119,7 @@ export function areaLabelFits(points,anchor,halfX,halfZ) {
 
 export function sharedBoundaries(features) {
   const shared=[];
-  for (const edges of boundaryEdges(features)) {
+  for (const edges of boundaryEdges(features.filter(f=>!f.international))) {
     const pairs=new Map();
     const negative=edges.filter(edge=>edge.side<0);
     for (const a of edges) if (a.side>0) for (const b of negative) {

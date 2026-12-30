@@ -1,11 +1,11 @@
-import { placeIcon } from "./place-icons.mjs?v=195a04c01350";
-import { glyphs } from "./place-glyphs.mjs?v=195a04c01350";
-import { railNetwork, directions, pin, trackSegments, stationMarkers } from "./navigation.mjs?v=195a04c01350";
-import { extensionsOf, mainLineDisplayStops } from "./transit-topology.mjs?v=195a04c01350";
-import { roadStyle, roadLegend } from "./road-styles.mjs?v=195a04c01350";
-import { roadCrossingColor, roadCrossingStripes } from "./road-crossings.mjs?v=195a04c01350";
-import { exitServesLine } from "./station-entrances.mjs?v=195a04c01350";
-import { areaLabelAnchors, areaLabelFits, boundaryLabels, boundaryStyle, districtBorderSpans, sharedBoundaries } from "./admin-boundaries.mjs?v=195a04c01350";
+import { placeIcon } from "./place-icons.mjs?v=bc73f64a837b";
+import { glyphs } from "./place-glyphs.mjs?v=bc73f64a837b";
+import { railNetwork, directions, pin, trackSegments, stationMarkers } from "./navigation.mjs?v=bc73f64a837b";
+import { extensionsOf, mainLineDisplayStops } from "./transit-topology.mjs?v=bc73f64a837b";
+import { roadStyle, roadLegend } from "./road-styles.mjs?v=bc73f64a837b";
+import { roadCrossingColor, roadCrossingStripes } from "./road-crossings.mjs?v=bc73f64a837b";
+import { exitServesLine } from "./station-entrances.mjs?v=bc73f64a837b";
+import { areaLabelAnchors, areaLabelFits, boundaryLabels, boundaryStyle, districtBorderSpans, sharedBoundaries } from "./admin-boundaries.mjs?v=bc73f64a837b";
 
 const { esc, ic } = window.FS2;
 const W = window.FS2_WORLD;
@@ -18,11 +18,11 @@ const privateMap = new URLSearchParams(location.search).has("editor");
 const land = window.FS2_LAND || { features: [], articles: [], ids: [] };
 let atlas;
 try {
-  const response = await fetch(privateMap ? "_admin/api/atlas" : "data/atlas.json?v=9a9199ab1405");
+  const response = await fetch(privateMap ? "_admin/api/atlas" : "data/atlas.json?v=8d23d1913db2");
   if (!response.ok) throw Error("Map data unavailable");
   atlas = await response.json();
 } catch {
-  atlas = await fetch("/webapp/transit/fs2-network.json?v=c7b44025213f").then(r => r.json()).catch(() => ({ lines: [], stations: [] }));
+  atlas = await fetch("/webapp/transit/fs2-network.json?v=808a37e660b1").then(r => r.json()).catch(() => ({ lines: [], stations: [] }));
   $("mapStatus").textContent = "Map links unavailable. Reload the page to retry.";
 }
 if (atlas.features) land.features = atlas.features;
@@ -909,9 +909,9 @@ function drawFeatures() {
   for (const { path, edge, f, run, primary, joins, bounds } of shapes) {
     const focus = chosen === f || chosen?.plot === f.id || (selectedGroup !== undefined && roadGroups.get(f) === selectedGroup);
     const road = f.type === "road";
-    const border = f.type === "country" || f.type === "district" ? boundaryStyle(f.type, palette) : null;
+    const border = f.type === "country" || f.type === "district" ? boundaryStyle(f.international ? "international" : f.type, palette) : null;
     const style = road && roadStyle(f, palette);
-    const min = road ? style.min : featureZoom[f.type];
+    const min = road ? style.min : f.international ? zoom.city : featureZoom[f.type];
     const overviewFeature = border || isWater(f);
     const visible = focus || (!worldOverview || overviewFeature) && f.type !== "zone" && enabled(f.type) && (scale >= min || districtOverview && f.type === "district") && !imagery &&
       (f.type !== "plot" || paper || scale >= 1.5);
@@ -936,7 +936,8 @@ function drawFeatures() {
       } else if (border) {
         const city = f.type === "district" && cityNames.get(normalizePlaceName(f.name));
         const anchors = areaAnchors.get(f);
-        const labelVisible = f.type === "country" ? scale < zoom.countryLabelMax : !countryOverview && (districtOverview || !city);
+        const labelVisible = f.international ? !worldOverview && scale >= zoom.city :
+          f.type === "country" ? scale < zoom.countryLabelMax : !countryOverview && (districtOverview || !city);
         if (labelVisible && !f.unnamed && f.name && anchors?.length) {
           labels.push({ anchors, area: f.points, text: city || f.name, kind: city ? "city" : f.type, priority: f.type === "country" ? 1 : 2, click: () => showFeature(f, ...anchors[0].point) });
         }
@@ -1337,6 +1338,7 @@ function openPop(a, { frame = true, stationCard = null } = {}) {
   const road = byId.get(a?.road);
   const coords = a ? [["X", a.x], ["Y", a.y], ["Z", a.z]].filter(([, value]) => Number.isFinite(value)) : [];
   const owner = a?.owner || a?.ownerTh;
+  const internationalZone = byId.get(a?.internationalZone);
   const wiki = a ? wikiLinks(a.id) : "";
   const lineHeading = [...new Set(stationCard?.lines.map(line => line.kind === "intercity" ? "Intercity" : "FMRT"))].sort().join(" & ");
   const lines = stationCard ? `<section class="place-lines" aria-labelledby="stationLines">
@@ -1363,6 +1365,7 @@ function openPop(a, { frame = true, stationCard = null } = {}) {
     </div>
     <div id="placeDetails" class="place-details">
       <dl class="place-facts">
+        ${internationalZone ? `<div><dt>${ic("globe")} <span>International zone</span></dt><dd>${esc([internationalZone.name, byId.get(internationalZone.country)?.name].filter(Boolean).join(" · "))}</dd></div>` : ""}
         ${owner ? `<div><dt>${ic("building")} <span>Owner</span></dt><dd>${esc(owner)}</dd></div>` : ""}
         <div><dt>${ic("crosshairs")} <span>Coordinates</span></dt><dd>${coords.map(([axis, value]) => axis + " " + value).join(" · ")}</dd></div>
       </dl>
@@ -1677,6 +1680,21 @@ results.onclick = e => {
 };
 document.addEventListener("click", e => { if (!e.target.closest(".mapsearch")) results.hidden = true; });
 const trip = $("trip");
+const travelModes = [...$("travel").querySelectorAll("input")];
+const selectedTravel = () => trip.elements.travel.value;
+let routeChoices = null;
+function formatDuration(seconds) {
+  const total = Math.ceil(seconds);
+  const hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60, remainder = total % 60;
+  return hours ? `${hours}h ${minutes}m` : minutes ? `${minutes}m ${remainder}s` : `${remainder}s`;
+}
+function showModeEstimates() {
+  for (const input of travelModes) {
+    const choice = routeChoices?.get(input.value);
+    input.closest("label").querySelector(".mode-time").textContent = !choice ? "—" :
+      choice.error ? "No route" : choice.gap ? "Partial route" : formatDuration(choice.seconds);
+  }
+}
 const destinations = new Map(ADDR.map(a => [addressName(a) + " · " + a.city, a]));
 function doorDestination(station, door) {
   return station.en + " · " + door.name + " (" + door.point.join(", ") + ")";
@@ -1696,6 +1714,8 @@ function parsePoint(value) {
 }
 function clearRoute() {
   route = null;
+  routeChoices = null;
+  showModeEstimates();
   $("steps").replaceChildren();
   render();
 }
@@ -1740,11 +1760,11 @@ document.addEventListener("keydown", e => {
   e.preventDefault();
 });
 function describeTravel() {
-  $("modeNote").textContent = $("travel").value === "drive"
+  $("modeNote").textContent = selectedTravel() === "drive"
     ? "Driving follows one-way arrows. Purple dots show estimated walks to and from the road."
     : "You can walk in either direction on one-way streets. Choose Driving to follow traffic arrows.";
 }
-trip.oninput = e => { if (e.target !== $("travel")) clearRoute(); };
+trip.oninput = e => { if (e.target === $("originPlace") || e.target === $("endPlace")) clearRoute(); };
 $("travel").onchange = () => {
   describeTravel();
   if ($("originPlace").value.trim() && $("endPlace").value.trim()) trip.requestSubmit();
@@ -1764,9 +1784,16 @@ trip.onsubmit = e => {
   };
   const start = resolve("originPlace"), end = resolve("endPlace");
   closePop();
-  const drive = $("travel").value === "drive";
-  route = start && end && start.id !== end.id ? directions(roads, rail, start, end, $("travel").value === "train", drive) :
-    { error: "Choose two different addresses or map points." };
+  const travel = selectedTravel(), drive = travel === "drive";
+  if (start && end && start.id !== end.id) {
+    routeChoices ??= new Map(travelModes.map(input => [input.value,
+      directions(roads, rail, start, end, input.value === "train", input.value === "drive", atlas.routingSpeeds)]));
+    route = routeChoices.get(travel);
+  } else {
+    routeChoices = null;
+    route = { error: "Choose two different addresses or map points." };
+  }
+  showModeEstimates();
   if (route.error) {
     $("steps").textContent = route.error;
     render();
@@ -1793,12 +1820,12 @@ trip.onsubmit = e => {
     boarded = true;
     return step(icon, `${action} ${leg.line.code} · ${leg.name} at ${leg.board} toward ${leg.toward}. Ride ${leg.stops} ${leg.stops === 1 ? "stop" : "stops"} to ${leg.exit}.`);
   });
-  $("steps").innerHTML = `<b>${mainBlocks} ${mainBlocks === 1 ? "block" : "blocks"} ${drive ? "driving" : "on foot"}${approachBlocks ? " · " + Math.ceil(approachBlocks) + (Math.ceil(approachBlocks) === 1 ? " block" : " blocks") + " on foot" : ""}${route.stops ? " · " + route.stops + (route.stops === 1 ? " train stop" : " train stops") : ""}</b>
+  $("steps").innerHTML = `${route.gap ? "" : `<b>Estimated ${formatDuration(route.seconds)}</b><br>`}<b>${mainBlocks} ${mainBlocks === 1 ? "block" : "blocks"} ${drive ? "driving" : "on foot"}${approachBlocks ? " · " + Math.ceil(approachBlocks) + (Math.ceil(approachBlocks) === 1 ? " block" : " blocks") + " on foot" : ""}${route.stops ? " · " + route.stops + (route.stops === 1 ? " train stop" : " train stops") : ""}</b>
     ${!drive && roads.some(r => r.oneWay) ? "<div>Walking routes can go against traffic arrows.</div>" : ""}
     <ol>${instructions.join("")}${route.gap ? step("triangle-exclamation", "The pink dotted gap to the destination has no mapped connection.") : step("flag-checkered", "Arrive at your destination.")}</ol>
     ${route.legs.some(leg => leg.estimate && leg.blocks > 0) ? "Purple dots show straight-line estimates between map points and roads. Check the terrain." : ""}`;
   fitPoints([pin(start), pin(end), ...route.legs.flatMap(leg => leg.points)]);
-  trip.scrollTop = Math.max(0, $("steps").getBoundingClientRect().top - trip.getBoundingClientRect().top + trip.scrollTop - trip.querySelector(".trip-heading").offsetHeight - 8);
+  trip.scrollTop = 0;
 };
 $("mapStatus").textContent = [privateMap && atlas.features ? "Private preview · Includes saved private features." : "",
 $("mapStatus").textContent].filter(Boolean).join(" ");

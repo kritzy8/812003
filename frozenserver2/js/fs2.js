@@ -120,7 +120,7 @@
         <div class="foot-col"><h4>Services</h4>
           ${L("Addresses", "addresses.html")}${L("World map", "map.html")}${L("Wiki", "wiki.html")}</div>
         <div class="foot-col"><h4>This site</h4>
-          ${L("Home", "index.html")}${L("News", "news.html")}</div>
+          ${L("Home", "index.html")}${L("News", "news.html")}${L("Mod Tracker", "mod-tracker.html")}</div>
       </div>
       <div class="foot-base">Copyright © 2017-${new Date().getFullYear()} Frozen Server 2, licensed to Triangle. All rights reserved.<br>
         Frozen Server 2 World Archives, 1F World Museum, 29 Longgonoy Avenue, Hanyang, Republic of BLACKPINK.<br>
@@ -171,6 +171,46 @@
     const now = new Date(), y = now.getFullYear() - 2017;
     el.textContent = now.getMonth() > 10 || (now.getMonth() === 10 && now.getDate() >= 25) ? y : y - 1;
   });
+  const atlas = document.getElementById("atlas");
+  if (atlas && Array.isArray(window.FS2_ATLAS)) {
+    const cards = atlas.querySelector(".nations");
+    const track = atlas.querySelector(".track");
+    cards.replaceChildren();
+    track.replaceChildren();
+    function append(parent, tag, content, className) {
+      const node = document.createElement(tag);
+      node.textContent = content;
+      if (className) node.className = className;
+      parent.append(node);
+      return node;
+    }
+    for (const nation of window.FS2_ATLAS) {
+      const card = append(cards, "div", "", "card nation");
+      append(card, "h3", nation.name);
+      append(card, "p", nation.th, "th");
+      const cities = append(card, "div", "", "cities");
+      for (const city of nation.cities) {
+        const href = city.future ? "map.html" : "map.html#city=" + encodeURIComponent(city.name);
+        if (!city.future) {
+          const link = append(cities, "a", city.name + " ");
+          link.href = href;
+          if (city.capital) append(link, "small", "Capital");
+        }
+        if (!city.image) continue;
+        const slide = append(track, "li", "", "slide");
+        const link = append(slide, "a", "");
+        link.href = href;
+        const image = append(link, "img", "");
+        image.loading = "lazy";
+        image.alt = city.alt || city.name;
+        image.src = city.image;
+        const caption = append(link, "span", city.name, "cap");
+        append(caption, "small", (city.future ? "Future district · " : "") + nation.name);
+      }
+    }
+    atlas.querySelector(".carousel").hidden = !track.children.length;
+    atlas.querySelectorAll(".car-btn").forEach(button => button.hidden = track.children.length < 2);
+  }
   document.querySelectorAll('[data-count="cities"]').forEach((el) => (el.textContent = document.querySelectorAll('.cities a[href*="#city="]').length));
   document.querySelectorAll('[data-count="nations"]').forEach((el) => (el.textContent = document.querySelectorAll(".nation").length));
   if (Array.isArray(window.FS2_ADDR)) {
@@ -187,7 +227,7 @@
       finalValue.textContent = target;
 
       const reels = document.createElement("span");
-      reels.className = "stat-reels";
+      reels.className = "stat-reels is-rolling";
       reels.setAttribute("aria-hidden", "true");
       const tracks = Array.from({ length: digits }, (_, i) => {
         const reel = document.createElement("span");
@@ -199,8 +239,10 @@
         reels.appendChild(reel);
         return { track, place: 10 ** (digits - i - 1) };
       });
+      reels.style.setProperty("--edge-color", "transparent");
+      reels.style.setProperty("--edge-opacity", "1");
       el.replaceChildren(finalValue, reels);
-      return { el, target, tracks };
+      return { target, tracks, reels };
     });
 
     let start;
@@ -208,11 +250,14 @@
       start ??= now;
       const progress = Math.min((now - start) / 1300, 1);
       const eased = 1 - (1 - progress) ** 3;
-      counters.forEach(({ el, target, tracks }) => {
-        if (progress === 1) {
-          el.textContent = target;
-          return;
+      counters.forEach(({ target, tracks, reels }) => {
+        if (progress > 0.7) {
+          const t = (progress - 0.7) / 0.3;
+          const clarity = t * t * (3 - 2 * t);
+          reels.style.setProperty("--edge-color", "rgba(0, 0, 0, " + clarity + ")");
+          reels.style.setProperty("--edge-opacity", 1 - clarity);
         }
+        if (progress === 1) reels.classList.remove("is-rolling");
         const value = target * eased;
         tracks.forEach(({ track, place }) => {
           const whole = Math.floor(value / place);
@@ -368,6 +413,7 @@
     const track = car.querySelector(".track"), prev = car.querySelector(".prev"), next = car.querySelector(".next");
     const slides = [...car.querySelectorAll(".slide")];
     const n = slides.length;
+    if (n === 1) slides[0].dataset.pos = "0";
     if (!track || n < 2) return;
     let cur = 0;
     const dots = document.createElement("div");

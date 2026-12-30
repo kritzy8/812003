@@ -1,5 +1,14 @@
-import {extensionsOf,trackPairs} from "./transit-topology.mjs?v=195a04c01350";
+import {extensionsOf,trackPairs} from "./transit-topology.mjs?v=bc73f64a837b";
+import {exitServesLine} from "./station-entrances.mjs?v=bc73f64a837b";
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+// Estimated Minecraft journey times, in blocks per second and seconds.
+export const defaultRoutingSpeeds=Object.freeze({walk:4.3,drive:10,train:8});
+export const validRoutingSpeed=value=>Number.isFinite(value) && value>0;
+export function routingSpeeds(settings) {
+  return Object.fromEntries(Object.entries(defaultRoutingSpeeds).map(([mode,speed])=>
+    [mode,validRoutingSpeed(settings?.[mode])?settings[mode]:speed]));
+}
+const stopDelay=3, boardingDelay=6;
 export const pin=a=>[a.x+.5,a.z+.5];
 const accessible=a=>!["Private","Closed"].includes(a.access);
 export function stationLocations(lines,position,editing=false) {
@@ -56,14 +65,17 @@ function projection(p,a,b) {
 }
 
 // Only deliberately joined road vertices share a graph node.
-export function directions(roads,rail,start,end,ride,drive=false) {
+export function directions(roads,rail,start,end,ride,drive=false,speeds) {
   if (!accessible(start) || !accessible(end)) return {error:"This entrance is private or closed."};
+  const {walk:walkingSpeed,drive:drivingSpeed,train:trainSpeed}=routingSpeeds(speeds);
   const graph=new Map(), positions=new Map(),segments=[];
-  function connect(a,b,info,cost,direction) {
+  function connect(a,b,info,blocks,direction,delay=0) {
     const pairs=direction==="forward"?[[a,b]]:direction==="reverse"?[[b,a]]:[[a,b],[b,a]];
+    const speed=info.line?trainSpeed:drive && !info.estimate?drivingSpeed:walkingSpeed;
+    const cost=blocks/speed+delay;
     for (const [from,to] of pairs) {
       if (!graph.has(from)) graph.set(from,[]);
-      graph.get(from).push({from,to,cost,...info});
+      graph.get(from).push({from,to,cost,blocks,...info});
     }
   }
   for (const road of roads) {
@@ -104,22 +116,29 @@ export function directions(roads,rail,start,end,ride,drive=false) {
         const id="rail:"+station.id+":"+coord;
         const entry=doorAddresses.get(coord) ||
           [start,end].find(a=>a.id===id && distance(pin(a),point)===0) || {id,x:x-.5,z:z-.5};
-        if (accessible(entry)) entries.add(entry);
         positions.set(entry,point);
         if (!positions.has(key)) positions.set(key,point);
-        for (const other of [key,...doors.values()])
-          connect(entry,other,{walk:"Station transfer"},distance(point,positions.get(other)));
+        if (accessible(entry)) {
+          entries.add(entry);
+          for (const other of [key,...doors.values()].filter(accessible))
+            connect(entry,other,{walk:"Station transfer"},distance(point,positions.get(other)));
+        }
         doors.set(coord,entry);
       }
       return doors.get(coord);
     }
-    for (const door of station.doors || []) addDoor(door.point);
+    const stationDoors=station.doors || [];
+    for (const door of stationDoors) addDoor(door.point);
     for (const line of station.lines) {
       const stop=line.stops.find(s=>s.st===station.id);
       const platform=line.code+":"+station.id;
-      const door=stop.entrance ? addDoor(stop.entrance) : key;
-      const entrance=positions.get(door),point=stop.track || entrance;
-      platforms.set(platform,{door,point});
+      const assigned=stop.entrance ? addDoor(stop.entrance) : key;
+      const point=stop.track || positions.get(assigned);
+      const eligible=stationDoors.filter(door=>exitServesLine(door,line.code)).map(door=>addDoor(door.point));
+      // Legacy stops may have a mapped entrance without a reusable door record.
+      if (!stationDoors.length || stop.entrance && !stationDoors.some(door=>door.point.join()===stop.entrance.join()))
+        eligible.push(assigned);
+      platforms.set(platform,{doors:[...new Set(eligible)].filter(accessible),point});
     }
   }
   for (const a of entries) {
@@ -160,21 +179,31 @@ export function directions(roads,rail,start,end,ride,drive=false) {
   if (ride) {
     for (const {line,from,to,via,shuttle} of rail.tracks) {
       const platformKey=stop=>line.code+(shuttle?":"+encodeURIComponent(shuttle):"")+":"+stop.id;
-      // Boarding has a fixed cost to prefer fewer changes on similar journeys.
+      // Account for time getting onto the train each time a service is boarded.
       for (const stop of [from,to]) {
         const main=line.code+":"+stop.id;
         const platform=platformKey(stop);
         if (graph.has(platform)) continue;
-        const {door,point}=platforms.get(main);
+        const {doors,point}=platforms.get(main);
         positions.set(platform,point);
-        const walk=point && positions.get(door)?distance(point,positions.get(door)):0;
-        connect(door,platform,walk?{walk:stop.en+" platform",platform:stop}:{platform:stop},12+walk);
+        for (const door of doors) {
+          const walk=point && positions.get(door)?distance(point,positions.get(door)):0;
+          const access=walk?{walk:stop.en+" platform",platform:stop}:{platform:stop};
+          connect(door,platform,access,walk,"forward",boardingDelay);
+          connect(door,platform,access,walk,"reverse");
+        }
         // A shuttle requires a change at its junction. With no separate
         // platform geometry, the transfer uses the existing station point.
-        if (shuttle && graph.has(main)) connect(main,platform,{platform:stop},12);
+        if (shuttle && graph.has(main)) connect(main,platform,{platform:stop},0,undefined,boardingDelay);
       }
       const forward=platformKey(from);
-      connect(forward,platformKey(to),{line,via,forward,shuttle,fromStation:from,toStation:to},8);
+      const next=platformKey(to),startPoint=positions.get(forward),endPoint=positions.get(next);
+      const points=[startPoint,...(via || []),endPoint].filter(Boolean);
+      let length=0;
+      for (let i=1;i<points.length;i++) length+=distance(points[i-1],points[i]);
+      // Older stops can lack mapped coordinates; allow for an estimated span.
+      if (!startPoint || !endPoint) length=Math.max(length,100);
+      connect(forward,next,{line,via,forward,shuttle,fromStation:from,toStation:to},length,undefined,stopDelay);
     }
     for (const s of rail.stops.values()) for (const id of s.walk || []) {
       const a="s:"+s.id,b="s:"+id;
@@ -232,13 +261,13 @@ export function directions(roads,rail,start,end,ride,drive=false) {
       leg.stops++;
       stops++;
     } else {
-      const length=edge.platform?edge.cost-12:edge.cost;
+      const length=edge.blocks;
       leg.blocks+=length;
       blocks+=length;
     }
   }
   const gap=last!==end ? [positions.get(last),pin(end)] : null;
-  return {legs,blocks,stops,gap};
+  return {legs,blocks,stops,gap,seconds:costs.get(last)};
 }
 
 function turns(points,next) {

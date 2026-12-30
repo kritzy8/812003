@@ -1,5 +1,5 @@
 /* The public law register, including editions and their amendment histories. */
-import { LAW_TYPES, LAW_STATUS, LAW_HIERARCHY, resolveLaws, archivedLaw, usesFourTierRegister } from "./law-register.mjs?v=195a04c01350";
+import { LAW_TYPES, LAW_STATUS, LAW_HIERARCHY, resolveLaws, archivedLaw, usesFourTierRegister } from "./law-register.mjs?v=bc73f64a837b";
 
 const { esc, fmt, fmtFs } = window.FS2;
 const laws = resolveLaws(window.FS2_LAWS || []).filter((law) => law.effectiveStatus !== "draft");

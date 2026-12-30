@@ -1,0 +1,75 @@
+.tracker .law-register-head { margin-bottom: 12px; }
+.tracker [hidden] { display: none !important; }
+#pack-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+#pack-tools label { font-size: 14px; font-weight: 600; }
+#zip-status { flex-basis: 100%; overflow-wrap: anywhere; }
+#zip-status:empty { display: none; }
+#pack { max-width: 100%; margin-right: auto; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--surface); color: var(--text); font: inherit; padding: 8px 12px; }
+#pack-info { font-size: 15px; color: var(--soft); }
+#pack-notes { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 8px; }
+body[data-page="mods"] .law-search [hidden] { display: none; }
+.tracker #summary { overflow-wrap: anywhere; }
+.tracker #percent { color: var(--accent-text); font-size: 20px; }
+.tracker progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--line);
+  accent-color: var(--accent-text);
+}
+.tracker progress::-webkit-progress-bar { background: var(--line); }
+.tracker progress::-webkit-progress-value { background: var(--accent-text); }
+.tracker progress::-moz-progress-bar { background: var(--accent-text); }
+.mod-filters, .mod-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mod-filters { justify-content: space-between; flex-wrap: wrap; margin-top: 24px; }
+.tracker .table-wrap { margin-top: 18px; }
+.tracker table.data td { vertical-align: middle; overflow-wrap: anywhere; }
+.tracker td[data-label] { color: var(--soft); font-size: 14px; font-variant-numeric: tabular-nums; }
+.tracker .tp { margin: 0; white-space: nowrap; }
+.tracker small, .mod-help { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.mod-help { margin-top: 18px; }
+.mod-name { font-weight: 600; line-height: 1.4; }
+.mod-name img { width: 32px; height: 32px; object-fit: contain; border-radius: var(--r); }
+.mod-name a:hover { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.tracker [data-state="Ready"], .tracker [data-state="Up to date"] { --c: #219768; }
+.tracker [data-state="Waiting"] { --c: #dba921; }
+.tracker [data-state="Update available"] { --c: #e47b2e; }
+.tracker [data-state="Fork"] { --c: #94b92b; }
+.tracker [data-state="Unavailable"] { --c: #dc4956; }
+.tracker [data-state="Optional"] { --c: #159edd; }
+body[data-page="mods"] #refresh { height: 42px; white-space: nowrap; }
+body[data-page="mods"] #refresh[hidden] { display: none; }
+body[data-page="mods"] #refresh:disabled { opacity: .6; cursor: wait; }
+
+@media (min-width: 761px) {
+  .tracker table.data { table-layout: fixed; }
+  .tracker th:first-child { width: 29%; }
+  .tracker th:nth-child(4) { width: 182px; }
+  .tracker th:last-child { width: 155px; }
+  .tracker table:has(#status-label[hidden]) th:first-child { width: 46%; }
+  .tracker table:has(#status-label[hidden]) th:last-child { width: max(150px, 18%); }
+  .tracker table:has(#status-label[hidden]) :is(th, td):last-child { text-align: center; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .tracker table.data :is(th, td) { padding-inline: 10px; }
+  .tracker th:first-child { width: 25%; }
+  .tracker th:nth-child(4) { width: 158px; }
+  .tracker th:last-child { width: 130px; }
+}
+@media (max-width: 760px) {
+  body[data-page="mods"] .law-search { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .tracker table.data tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+  .tracker td:first-child { grid-column: 1 / -1; }
+  .tracker td[data-label]::before { display: block; content: attr(data-label); font-size: 12px; color: var(--muted); }
+  .tracker .status-chip { white-space: normal; }
+  .tracker table.data td:last-child { text-align: right; }
+  .tracker .tp { min-height: 36px; }
+  .tracker .mod-filters { margin-top: 18px; }
+}
