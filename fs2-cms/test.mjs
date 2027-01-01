@@ -11,10 +11,11 @@ import {mediaUsage,exportMedia,changeMedia} from "./media-archive.mjs";
 import { spawnSync } from "node:child_process";
 import {area, simple, overlaps, within, zones, roadSurface, splitRoad, nearSurface, roadConnections, joinRoads} from "./geometry.mjs";
 import {validateLand, mapOutput, atlasData, places} from "./land.mjs";
+import {boundaryStyle,sharedBoundaries} from "../frozenserver2/js/admin-boundaries.mjs";
 import {traceWater,surfacePixel,biomePixel,bridgeGaps} from "./water.mjs";
-import {boundsOf,spatialIndex,checkLand} from "./geometry.mjs";
+import {boundsOf,spatialIndex,checkLand,createOutlineChecker,districtFor,plotChoices} from "./geometry.mjs";
 
-import {railNetwork,directions,trackSegments,stationLocations,stationMarkers,trackSplit} from "../frozenserver2/js/navigation.mjs";
+import {railNetwork,directions,trackSegments,stationLocations,stationMarkers,trackSplit,defaultRoutingSpeeds} from "../frozenserver2/js/navigation.mjs";
 import {extensionsOf,trackPairs,mainLineDisplayStops} from "../frozenserver2/js/transit-topology.mjs";
 import {exitServesLine, reuseEntrances, mergeEntrances, stationStops} from "../frozenserver2/js/station-entrances.mjs";
 import {addressRoadGroups,closestEdge,roundaboutPoints,roadSnap,connectNode,connectSelf,divideRoad,mergeRoads,withoutRoadNode} from "./geometry.mjs";
@@ -50,6 +51,58 @@ test("address pins resolve by name, allow an override or plain dot and validate 
   assert.equal(placeIcon(a),null);
   a.placeIcon="invalid";
   assert.ok(validateLand(data,[]).some(s=>s.includes("place icon")));
+});
+test("international zones belong to a host and keep the original address and district",()=>{
+  const host={type:"country",id:"host",name:"Host",visible:true,color:"#ffffff",islands:[],points:[[0,0],[100,0],[100,100],[0,100]]};
+  const zone={...host,id:"un",name:"UN Headquarters",international:true,country:host.id,points:[[10,10],[50,10],[50,50],[10,50]]};
+  const district={type:"district",id:"city",name:"City",country:host.id,points:host.points};
+  const pin={id:"pin",name:"United Nations",city:"City",x:20,y:70,z:20};
+  const data={land:[host,zone,district],addresses:{entries:[pin,{...pin,id:"other",x:60}]},wiki:{articles:[]},transit:{lines:[],stations:[]}};
+  assert.deepEqual(validateLand(data,[]),[]);
+  assert.deepEqual(atlasData(data).addresses.map(a=>a.internationalZone),["un",undefined]);
+  assert.equal(places(data).find(f=>f.id===zone.id).country,host.id);
+  assert.equal(pin.city,"City");
+  assert.ok(boundaryStyle("international","map").dash.length);
+  assert.deepEqual(sharedBoundaries([zone,{...host,points:[[50,10],[70,10],[70,50],[50,50]]}]),[]);
+  zone.visible=false;
+  assert.equal(atlasData(data).addresses[0].internationalZone,undefined);
+  assert.equal(atlasData(data,true).addresses[0].internationalZone,zone.id);
+  zone.country=zone.id;
+  assert.ok(validateLand(data,[]).some(e=>e.includes("host country")));
+  zone.country=host.id;
+  zone.points=[[10,10],[101,10],[101,50],[10,50]];
+  assert.ok(validateLand(data,[]).some(e=>e.includes("inside its host")));
+});
+test("plot picker ranks by pin containment and nearest edge without changing links",()=>{
+  const plots=["Zulu","Beta","Alpha"].map((name,i)=>{
+    const x=i*5;
+    return {id:name,name,points:[[x,0],[x+4,0],[x+4,4],[x,4]]};
+  });
+  const pin={x:1,z:1,plot:"Alpha"};
+  assert.deepEqual(plotChoices(pin,plots).map(p=>p.label),["Zulu · Inside","Beta · 3.5 blocks","Alpha · 8.5 blocks"]);
+  assert.equal(plotChoices({...pin,x:11},plots)[0].id,"Alpha");
+  assert.deepEqual(plotChoices({},plots).map(p=>p.label),["Alpha","Beta","Zulu"]);
+  assert.equal(pin.plot,"Alpha");
+  assert.equal(plots[0].name,"Zulu");
+});
+
+test("district detection uses mapped block centers and flags conflicting addresses without editing them",()=>{
+  const district={type:"district",name:"Hanyang",id:"h",points:[[-10,-10],[10,-10],[10,10],[-10,10]]};
+  const cities=[{name:"BLACKPINK City"},{name:district.name}];
+  const address={id:"a",type:"address",x:-10,z:-2,label:"Shop",city:cities[0].name};
+  const features=[district,address];
+  assert.equal(districtFor(address,features,cities),"Hanyang");
+  assert.ok(checkLand({features}).warnings.some(w=>w.includes("Pin lies in Hanyang")));
+  assert.equal(address.city,cities[0].name);
+  assert.equal(districtFor({...address,x:10},features,cities),"");
+  assert.equal(districtFor({...address,z:undefined},features,cities),"");
+  assert.equal(districtFor(address,[district,{...district,id:"b",name:"Other"}],cities),"");
+  assert.equal(districtFor(address,[{...district,removed:true}],cities),"");
+  assert.equal(districtFor(address,[{...district,type:"country",international:true}],cities),"");
+  assert.equal(districtFor(address,features,[]),"");
+  const plot={type:"plot",points:[[0,0],[10,0],[10,8],[0,8]]};
+  assert.equal(districtFor(plot,features,cities),"Hanyang");
+  assert.equal(districtFor({...plot,points:[[0,0],[12,0],[10,8]]},features,cities),"");
 });
 let cookie="";
 const base="/frozenserver2/_admin", api=base+"/api/";
@@ -168,7 +221,7 @@ test("login, isolation and editor dependencies",async()=>{
   const r=await call(api+"login",pass);
   assert.equal(r.status,200);
   cookie=r.headers.get("set-cookie").split(";")[0];
-  for (const page of [base,base+"/data",base+"/transit",base+"/land"]) {
+  for (const page of [base,base+"/data",base+"/transit",base+"/land",base+"/mods"]) {
     const html=await (await call(page)).text();
     assert.match(html,/workspace.js/);
     if (page===base+"/land") assert.doesNotMatch(html,/data\/maps\.js/);
@@ -180,6 +233,47 @@ test("login, isolation and editor dependencies",async()=>{
     assert.equal(response.status,200);
     assert.match(response.headers.get("content-type"),/^text\/javascript/);
   }
+});
+test("mod overrides are validated and only visible in preview before publishing",async()=>{
+  const data=await ok(api+"set?name=mods");
+  const mod=data.entries[0];
+  mod.status="Fork";
+  mod.fork="javascript:bad()";
+  assert.equal((await call(api+"set",{name:"mods",data})).status,400);
+  mod.fork="https://example.org/mod-fork";
+  await ok(api+"set",{name:"mods",data});
+  const url="/frozenserver2/data/mods.js";
+  assert.match(await (await call(url)).text(),/example.org\/mod-fork/);
+  assert.doesNotMatch(await (await live(url)).text(),/example.org\/mod-fork/);
+  await ok(api+"discard",{});
+});
+test("recommended files stay pinned and testing releases stay private across publishing",async()=>{
+  const data=await ok(api+"set?name=mods");
+  const original=data.releases[0];
+  const copy=structuredClone(original);
+  copy.id="testing-copy";
+  copy.version="26.3-2";
+  copy.state="Testing";
+  copy.notes="Unpublished pack notes";
+  data.releases.push(copy);
+  const set=()=>call(api+"set",{name:"mods",data});
+  const url="/frozenserver2/data/mods.js";
+  assert.equal((await set()).status,200);
+  assert.match(await (await call(url)).text(),/Unpublished pack notes/);
+  await ok(api+"publish",{});
+  assert.doesNotMatch(await (await live(url)).text(),/Unpublished pack notes/);
+  original.state="Archived";
+  copy.state="Recommended";
+  copy.pins[0].filename="../bad.jar";
+  assert.equal((await set()).status,400);
+  copy.pins[0].filename=original.pins[0].filename;
+  assert.equal((await set()).status,200);
+  original.pins.pop();
+  assert.equal((await set()).status,400);
+  await ok(api+"discard",{});
+  data.releases=[structuredClone(store.get("mods").releases[0])];
+  await ok(api+"set",{name:"mods",data});
+  await ok(api+"publish",{});
 });
 test("draft isolation, stale writes, publish and recovery",async()=>{
   const news=await ok(api+"news"), url="/frozenserver2/data/news.js";
@@ -199,6 +293,26 @@ test("draft isolation, stale writes, publish and recovery",async()=>{
   assert.equal((await call(api+"save",{entries:[]})).status,400);
   assert.deepEqual(store.state.mapTimes,times);
 });
+
+test("navigation speeds validate, preview and publish with the map settings",async()=>{
+  const before=store.id, maps=await ok(api+"set?name=maps"), url="/frozenserver2/data/atlas.json";
+  assert.deepEqual((await (await live(url)).json()).routingSpeeds,defaultRoutingSpeeds);
+  const speeds={walk:5,drive:12.5,train:32};
+  for (const train of [0,-2,"32",null]) {
+    const response=await call(api+"set",{name:"maps",data:{...maps,routingSpeeds:{...speeds,train}}});
+    assert.equal(response.status,400);
+  }
+  await ok(api+"set",{name:"maps",data:{...maps,routingSpeeds:speeds}});
+  assert.deepEqual((await ok(api+"set?name=maps")).routingSpeeds,speeds);
+  assert.deepEqual((await ok(api+"atlas")).routingSpeeds,speeds);
+  assert.deepEqual((await ok(url)).routingSpeeds,speeds);
+  assert.deepEqual((await (await live(url)).json()).routingSpeeds,defaultRoutingSpeeds);
+  await ok(api+"publish",{});
+  assert.deepEqual((await (await live(url)).json()).routingSpeeds,speeds);
+  await ok(api+"restore",{id:before});
+  await ok(api+"publish",{});
+  assert.deepEqual((await (await live(url)).json()).routingSpeeds,defaultRoutingSpeeds);
+});
 test("block boundaries allow shared edges and catch overlaps and invalid outlines",()=>{
   const square=[[0,0],[20,0],[20,20],[0,20]];
   const shifted=x=>square.map(([a,b])=>[a+x,b]);
@@ -211,6 +325,45 @@ test("block boundaries allow shared edges and catch overlaps and invalid outline
   assert.equal(within([[1,1],[5,5]],square,false),true);
   assert.equal(within([[1,9],[9,9]],[[0,0],[10,0],[10,10],[5,5],[0,10]],false),false);
   assert.equal(Object.keys(zones).length,11);
+});
+
+test("indexed outlines reject nonadjacent touches, crossings and retraced edges",()=>{
+  for (const n of [32,33,100,128,129]) {
+    const ring=[...Array.from({length:n-3},(_,i)=>[i,0]),[1000,0],[1000,100],[0,100]];
+    assert.equal(simple(ring),true);
+    for (const p of [[500,0],[500,-5],[1000,0],[0,0]]) {
+      const invalid=[...ring.slice(0,-1),p,ring.at(-1)];
+      assert.equal(simple(invalid),false);
+      assert.equal(simple(invalid.reverse()),false);
+    }
+  }
+});
+
+test("cached checks follow edits, undo, islands and changing plan boundaries",()=>{
+  const outline=createOutlineChecker();
+  const points=Array.from({length:64},(_,i)=>[Math.round(100*Math.cos(i*Math.PI/32)),Math.round(100*Math.sin(i*Math.PI/32))]);
+  const lake={id:"lake",label:"Lake",type:"water",category:"Lake",points,islands:[[[0,0],[3,0],[3,3]]]};
+  const work={land:[lake],addresses:{entries:[]},wiki:{articles:[]}};
+  function verify(valid) {
+    const errors=validateLand(work,[],outline);
+    assert.deepEqual(errors,validateLand(work,[]));
+    assert.equal(errors.length===0,valid);
+    const input={features:[lake]};
+    assert.deepEqual(checkLand(structuredClone(input),outline),checkLand(input));
+  }
+  verify(true);
+  points[0][0]=-110;
+  verify(false);
+  points[0][0]=100;
+  verify(true);
+  lake.islands[0][1][0]=200;
+  verify(false);
+  lake.islands=[];
+  lake.proposed=true;
+  const input={features:[lake],boundary:[[-200,-200],[200,-200],[200,200],[-200,200]]};
+  assert.deepEqual(checkLand(input,outline).warnings,[]);
+  input.boundary[0]=[0,0];
+  assert.deepEqual(checkLand(input,outline).warnings,["Lake · Extends outside plan"]);
 });
 
 test("road footprint, asymmetric taper, splitting and publication",()=>{
@@ -354,6 +507,7 @@ test("walking connects explicit junctions, respects structures and excludes priv
   assert.deepEqual(validateLand(data,[]),[]);
   const route=walk(places(data).filter(f=>f.type==="road"));
   assert.equal(route.blocks,20);
+  assert.ok(Math.abs(route.seconds-20/4.3)<1e-9);
   assert.equal(route.gap,null);
   roads[1].access="Private";
   assert.ok(walk(roads).gap);
@@ -374,6 +528,64 @@ test("BLACKPINK transfer uses open stops and handles a missing final connection"
   assert.equal(route.stops,2);
   assert.ok(directions([],rail,start,{...end,station:"",x:end.x+1},true).gap);
   assert.ok(directions([],rail,start,end,false).error);
+});
+
+test("transit routing prefers shorter journey time over fewer train stops",()=>{
+  const stations=[{id:"a",en:"A",world:[0,0]},
+    {id:"mid",en:"Mid",world:[60,0]}, {id:"b",en:"B",world:[120,0]}];
+  const stop=(st,via)=>({st,status:"open",via});
+  const lines=[{code:"PP",name:"Purple Line",stops:[stop("a"),stop("b",[[0,100],[120,100]])]},
+    {code:"LM",name:"Lime Line",stops:[stop("a"),stop("mid"),stop("b")]}];
+  const start={id:"start",station:"a",x:-.5,z:-.5},end={id:"end",station:"b",x:119.5,z:-.5};
+  const rail=railNetwork(stations,lines,[start,end]);
+  for (const [from,to] of [[start,end],[end,start]]) {
+    const trip=directions([],rail,from,to,true);
+    assert.deepEqual(trip.legs.filter(l=>l.line).map(l=>l.line.code),["LM"]);
+    assert.equal(trip.stops,2);
+    assert.equal(trip.blocks,0);
+    assert.equal(trip.seconds,27);
+    assert.equal(trip.gap,null);
+  }
+});
+
+test("configured travel speeds affect journey cost and mode selection",()=>{
+  const road={id:"road",name:"Road",width:4,points:[[0,0],[120,0]]};
+  const stations=[{id:"a",en:"A",world:[0,0]},{id:"b",en:"B",world:[120,0]}];
+  const line={code:"LM",name:"Lime",stops:stations.map(s=>({st:s.id,status:"open"}))};
+  const start={id:"start",station:"a",road:road.id,x:-.5,z:-.5},end={id:"end",station:"b",road:road.id,x:119.5,z:-.5};
+  const rail=railNetwork(stations,[line],[start,end]);
+  const speeds={walk:6,drive:15,train:32};
+  assert.equal(directions([road],rail,start,end,false,false,speeds).seconds,20);
+  assert.equal(directions([road],rail,start,end,false,true,speeds).seconds,8);
+  const fast=directions([road],rail,start,end,true,false,speeds);
+  assert.equal(fast.stops,1);
+  assert.equal(fast.seconds,12.75);
+  const slow=directions([road],rail,start,end,true,false,{...speeds,train:2});
+  assert.equal(slow.stops,0);
+  assert.equal(slow.seconds,20);
+});
+
+test("transit routing chooses the fastest eligible door for each platform",()=>{
+  const stations=[{id:"a",en:"A",world:[0,0]}, {id:"mid",en:"Mid",world:[100,0],doors:[
+    {id:"blue",point:[100,0],lineCodes:["BL"]},
+    {id:"canal",point:[100,50],lineCodes:["LM"]},
+    {id:"hub",point:[110,0],lineCodes:["LM"]},
+    {id:"private",point:[105,5],address:"private",lineCodes:["LM"]}
+  ]}, {id:"b",en:"B",world:[200,10]}];
+  const stop=(st,properties)=>({st,status:"open",...properties});
+  const lines=[{code:"BL",name:"Blue Line",stops:[stop("a"),stop("mid",{door:"blue",entrance:[100,0]})]},
+    {code:"LM",name:"Lime Line",stops:[stop("mid",{door:"canal",entrance:[100,50],track:[110,10]}),stop("b")]}];
+  const start={id:"start",station:"a",x:-.5,z:-.5},end={id:"end",station:"b",x:199.5,z:9.5};
+  const privateDoor={id:"private",station:"mid",x:104.5,z:4.5,access:"Private"};
+  const rail=railNetwork(stations,lines,[start,end,privateDoor]);
+  for (const [from,to] of [[start,end],[end,start]]) {
+    const trip=directions([],rail,from,to,true);
+    assert.equal(trip.stops,2);
+    assert.equal(trip.blocks,20);
+    assert.equal(trip.gap,null);
+    const transfer=trip.legs.find(l=>l.name==="Station transfer");
+    assert.ok(transfer.points.some(p=>p[0]===110 && p[1]===0));
+  }
 });
 
 test("all public plots include zoning even with the old checkbox off",()=>{
@@ -672,6 +884,45 @@ test("reusable station doors persist in drafts, merge references and preserve se
   await ok(api+"discard",{});
 });
 
+test("media review tracks historical references across saves, path changes and pruning",()=>{
+  const db=new DatabaseSync(":memory:");
+  try {
+    initializeStorage(db);
+    const put=mediaWriter(db);
+    const a="img/wiki/m1-a.webp", b="img/wiki/m1-b.webp", c="img/wiki/m1-c.webp";
+    const tile="img/map/m1/0/0_0.webp";
+    for (const src of [a,b,tile]) put(src,Buffer.from(src),1);
+    const snapshot=live=>pack(JSON.stringify({live,drafts:{}}));
+    const insert=db.prepare("INSERT INTO revisions(content) VALUES(?)");
+    const update=db.prepare("UPDATE revisions SET content=? WHERE id=?");
+    insert.run(snapshot({body:encodeURIComponent(a),tiles:"img/map/m1"}));
+    insert.run(snapshot({img:a}));
+    const first=mediaUsage(db);
+    assert.deepEqual(first.counts,{Active:1,Draft:0,Protected:1,Superseded:0,Unreferenced:1});
+    assert.deepEqual(mediaUsage(db),first);
+    const unused=()=>mediaUsage(db).candidates.map(item=>item.id);
+    update.run(snapshot({}),2);
+    assert.deepEqual(unused(),[b]); // a is now protected solely by history.
+    const archive=exportMedia(db,b);
+    update.run(snapshot({img:b}),1);
+    assert.throws(()=>changeMedia(db,"media-remove",b,archive),/protected/);
+    assert.deepEqual(unused(),[tile,a]);
+    // Same number of paths, with a different URL at the same index.
+    db.prepare("UPDATE media SET src=? WHERE src=?").run(c,b);
+    assert.deepEqual(unused(),[tile,a,c]);
+    insert.run(snapshot({img:c}));
+    assert.deepEqual(unused(),[tile,a]);
+    insert.run(snapshot({}));
+    assert.deepEqual(unused(),[tile,a]);
+    db.exec("DELETE FROM revisions WHERE id=3");
+    assert.deepEqual(unused(),[tile,a,c]);
+    update.run(Buffer.from("corrupt"),1);
+    assert.throws(()=>mediaUsage(db));
+    db.exec("DELETE FROM revisions");
+    assert.throws(()=>mediaUsage(db),/History is unavailable/);
+  } finally { db.close(); }
+});
+
 test("media review protects plans, drafts, history, article images, private paths and whole imports",()=>{
   const db=new DatabaseSync(":memory:");
   try {
@@ -870,7 +1121,9 @@ test("same-name address choices keep distinct sections and prioritize the closes
 test("driving approaches a dropped pin from the permitted direction with a short final walk",()=>{
   const roads=[{id:"s",name:"Avenue",points:[[0,0],[0,100]],oneWay:"forward",width:6}];
   const a={id:"a",x:0,z:10,mapPoint:true},b={id:"b",x:11,z:50,mapPoint:true};
-  assert.equal(directions(roads,null,a,b,false,true).legs.at(-1).estimate,true);
+  const trip=directions(roads,null,a,b,false,true);
+  assert.equal(trip.legs.at(-1).estimate,true);
+  assert.ok(Math.abs(trip.seconds-(40/10+12/4.3))<1e-9);
   assert.ok(directions(roads,null,b,a,false,true).error);
   assert.ok(!directions(roads,null,b,a,false).error);
   assert.ok(directions(roads,null,a,{...b,x:24},false,true).error);

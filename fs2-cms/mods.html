@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mods · FS2 Admin</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/frozenserver2/img/dept/fed.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/frozenserver2/css/fs2.css" />
+    <link rel="stylesheet" href="/frozenserver2/_admin/editor.css" />
+    <style>
+      .adm-tools .grid2 { gap: 8px; }
+      .adm-edit, .items button, #report { overflow-wrap: anywhere; }
+      .adm-edit { grid-template-columns: minmax(0, 1fr); }
+      .adm-edit fieldset { display: grid; gap: 18px; min-width: 0; border: 0; padding: 0; }
+      .adm-edit input, .adm-edit select { min-width: 0; }
+      .adm-edit textarea { resize: vertical; }
+      .adm-edit h2 { border-bottom: 1px solid var(--line-2); padding-bottom: 8px; }
+      .adm-edit .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .items .sub { flex-wrap: wrap; }
+      .items button { grid-template-columns: 34px minmax(0, 1fr); column-gap: 12px; }
+      .items .mod-icon { grid-row: 1 / 3; }
+      #title { display: flex; align-items: center; gap: 10px; }
+      .mod-icon { display: grid; place-items: center; align-self: center; flex: none; width: 34px; height: 34px; border-radius: var(--r); background: var(--elev); color: var(--muted); }
+      .mod-icon img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+      #report:empty { display: none; }
+      .release-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+      #pin-title { display:flex; align-items:center; gap:10px; }
+      #pin-file { overflow-wrap:anywhere; }
+      #releases .field { min-width:0; }
+      #releases select { max-width:100%; }
+      #releases [disabled] { opacity:.78; }
+      #releases .link { font-size:14px; }
+      @media (max-width: 900px) {
+        body { height: auto; overflow: visible; display: block; }
+        .adm-top { position: static; }
+        .adm-top .in { gap: 10px; padding: 12px 16px; }
+        .tabs { order: 1; flex-wrap: nowrap; overflow-x: auto; width: 100%; }
+        .tabs a { flex: none; }
+        .adm { grid-template-columns: minmax(0, 1fr); }
+        .adm-list { height: 330px; border-right: 0; border-bottom: 1px solid var(--line-2); }
+        .adm-pane { display: block; }
+        .adm-scroll { overflow: visible; }
+        .adm-edit { padding: 22px 18px 40px; }
+        .adm-bar { position: sticky; bottom: 0; padding: 10px 16px; }
+      }
+      @media (max-width: 560px) {
+        .adm-edit .grid2 { grid-template-columns: minmax(0, 1fr); }
+        .adm-bar .state { width: 100%; }
+        .adm-tools .btn { padding-inline: 6px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="adm-top">
+      <div id="workspace" data-revision="CURRENT_REVISION" data-site="PUBLIC_ORIGIN"></div>
+      <script src="/frozenserver2/_admin/ui.js"></script>
+      <script src="/frozenserver2/_admin/workspace.js"></script>
+      <div class="in">
+        <h1><img src="/frozenserver2/img/dept/fed.png" alt="" />FS2 Admin</h1>
+        <nav class="tabs" aria-label="Sections">
+          <a href="/frozenserver2/_admin">News</a>
+          <a href="/frozenserver2/_admin/data#announcements">Announcements</a>
+          <a href="/frozenserver2/_admin/data#departments">Departments</a>
+          <a href="/frozenserver2/_admin/data#laws">Laws</a>
+          <a href="/frozenserver2/_admin/data#elections">Elections</a>
+          <a href="/frozenserver2/_admin/data#atlas">Cities &amp; Nations</a>
+          <a href="/frozenserver2/_admin/data#addresses">Addresses</a>
+          <a href="/frozenserver2/_admin/data#maps">Maps</a>
+          <a href="/frozenserver2/_admin/data#wiki">Wiki</a>
+          <a href="/frozenserver2/_admin/land">Land &amp; Roads</a>
+          <a href="/frozenserver2/_admin/transit">Transit</a>
+          <a href="/frozenserver2/_admin/mods" aria-current="true">Mods</a>
+        </nav>
+        <span class="grow"></span>
+        <a class="btn sm" href="/frozenserver2/mod-tracker.html" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Preview Mod Tracker</a>
+      </div>
+    </div>
+
+
+    <form class="adm" id="editor" inert>
+      <aside class="adm-list" aria-label="Mods">
+        <div class="adm-tools">
+          <div class="grid2">
+            <button class="btn sm primary" type="button" id="tracker-tab" aria-pressed="true">Tracker</button>
+            <button class="btn sm" type="button" id="release-tab" aria-pressed="false">Modpack releases</button>
+          </div>
+          <div class="grid2" id="tracker-tools">
+            <button class="btn primary" type="button" id="add"><i class="fa-solid fa-plus" aria-hidden="true"></i> New mod</button>
+            <button class="btn" type="button" id="import"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Import JARs</button>
+            <input id="files" type="file" accept=".jar" multiple hidden>
+          </div>
+          <input type="search" id="q" placeholder="Search mods" aria-label="Search mods">
+          <div class="adm-count" id="count"></div>
+        </div>
+        <ul class="items" id="items"></ul>
+      </aside>
+      <section class="adm-pane">
+        <div class="adm-scroll">
+          <div class="adm-edit" id="releases" hidden>
+            <h2>Modpack releases</h2>
+            <div class="field">
+              <label for="history-picker">Release history</label>
+              <select id="history-picker"></select>
+            </div>
+            <div class="release-actions">
+              <button type="button" class="btn sm" id="duplicate-pack">Duplicate for testing</button>
+              <button type="button" class="btn sm" id="installed-pack">New from installed</button>
+              <button type="button" class="btn sm primary" id="recommend">Mark recommended</button>
+              <button type="button" class="btn sm danger" id="delete-pack">Delete test</button>
+            </div>
+            <p class="hint" id="release-state" role="status"></p>
+            <fieldset id="release-fields">
+              <div class="grid2">
+                <div class="field"><label for="release-version">FS2 release version</label><input id="release-version" type="text" maxlength="64"></div>
+                <div class="field"><label for="release-date">Date tested</label><input id="release-date" type="date"></div>
+                <div class="field"><label for="release-game">Minecraft version</label><input id="release-game" type="text"></div>
+                <div class="field"><label for="release-loader">Fabric Loader version</label><input id="release-loader" type="text"></div>
+              </div>
+              <div class="field"><label for="release-notes">Release notes</label><textarea id="release-notes" rows="2" maxlength="5000"></textarea></div>
+            </fieldset>
+            <section id="pin-editor">
+              <h2 id="pin-title"></h2>
+              <div class="field">
+                <label for="pin-build">Pinned Fabric build</label>
+                <select id="pin-build"></select>
+                <span class="hint" id="pin-file"></span>
+                <div class="release-actions">
+                  <button class="btn sm" type="button" id="pin-installed">Use installed version</button>
+                  <a class="link" id="changelog" target="_blank" rel="noopener">View changelog ↗</a>
+                </div>
+              </div>
+              <div class="field"><label for="pin-note">Compatibility note</label><textarea id="pin-note" rows="2" maxlength="1000"></textarea></div>
+            </section>
+          </div>
+          <main class="adm-edit" id="tracker-editor">
+            <h2>Mod tracker settings</h2>
+            <div class="grid2">
+              <div class="field"><label for="current">Current Minecraft version</label><input id="current" type="text" required></div>
+              <div class="field"><label for="target">Upgrade target</label><input id="target" type="text" required></div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label for="interval">Automatic check interval</label>
+                <select id="interval">
+                  <option value="30">30 minutes</option>
+                  <option value="60" selected>1 hour</option>
+                  <option value="180">3 hours</option>
+                  <option value="360">6 hours</option>
+                  <option value="720">12 hours</option>
+                  <option value="1440">24 hours</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sync">Published mods on Modrinth</label>
+                <button class="btn" id="sync" type="button" disabled><i class="fa-solid fa-rotate" aria-hidden="true"></i> Check now</button>
+              </div>
+            </div>
+            <div class="hint" id="sync-state" role="status"></div>
+            <p class="hint">Drop Fabric JARs anywhere on this page to match installed versions on Modrinth. Only file hashes are sent.</p>
+            <p id="report" class="hint" role="status"></p>
+            <fieldset id="details" aria-labelledby="title">
+              <h2 id="title">Mod details</h2>
+              <div class="grid2">
+                <div class="field"><label for="name">Mod name</label><input id="name" name="name" type="text" required></div>
+                <div class="field"><label for="project">Modrinth slug or ID</label><input id="project" name="project" type="text" pattern="[A-Za-z0-9_\-]*"></div>
+              </div>
+              <div class="grid2">
+                <div class="field"><label for="installed">Installed version</label><input id="installed" name="installed" type="text" required></div>
+                <div class="field"><label for="channel">Release channel</label>
+                  <select name="channel" id="channel">
+                    <option value="release">Stable releases only</option>
+                    <option value="beta">Include beta releases</option>
+                    <option value="alpha">Include beta and alpha releases</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="field"><label for="status">Upgrade status</label>
+                  <select name="status" id="status">
+                    <option value="">Automatic (Modrinth)</option>
+                    <option>Ready</option><option>Fork</option><option>Waiting</option><option>Unavailable</option><option>Optional</option>
+                  </select>
+                </div>
+                <div class="field"><label for="fork">Fork link</label><input name="fork" id="fork" type="url" placeholder="https://" pattern="https://.+"></div>
+              </div>
+              <div class="field">
+                <label for="note">Public note <span class="opt">Optional</span></label>
+                <textarea id="note" name="note" rows="3" maxlength="500"></textarea>
+              </div>
+            </fieldset>
+            <p class="hint" id="none" hidden>Add a mod or import JARs to start tracking.</p>
+          </main>
+        </div>
+        <div class="adm-bar">
+          <div class="bar-row">
+            <span class="state" id="state" role="status">Loading mods…</span>
+            <span class="grow"></span>
+            <button class="btn danger" id="del" type="button"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete</button>
+            <button class="btn primary" id="save" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save draft</button>
+          </div>
+        </div>
+      </section>
+    </form>
+    <script src="/frozenserver2/js/mod-cache.js"></script>
+    <script type="module" src="/frozenserver2/_admin/mods.js"></script>
+  </body>
+</html>

@@ -198,7 +198,7 @@ window.FS2_CITIES = [
 ${cities}
 ];
 
-window.FS2_ADDR = [
+${data.atlas ? `window.FS2_ATLAS = ${JSON.stringify(data.atlas)};${NL}` : ""}window.FS2_ADDR = [
 ${rows}
 ];
 `;

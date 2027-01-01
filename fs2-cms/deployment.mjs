@@ -23,6 +23,9 @@ function validateMedia(data,files) {
     if (src && !/^https?:\/\//i.test(src) && !files.has(mediaPath(src))) missing.add(src);
   };
   for (const city of data.addresses.cities) check(city.flag);
+  for (const nation of data.addresses.atlas || []) {
+    for (const city of nation.cities) if (city.image) check(city.image.split("?")[0]);
+  }
   for (const department of data.departments.entries) check(department.logo);
   for (const article of data.wiki.articles) {
     check(article.hero);
@@ -64,7 +67,7 @@ function localAsset(rel,value,files,codeVersion) {
   return original+url.search+url.hash;
 }
 
-function snapshot(store,source,folder) {
+function snapshot(store,source,folder,modRecords) {
   const files=new Map();
   const write=(rel,bytes)=>{
     const target=path.join(folder,rel);
@@ -93,6 +96,7 @@ function snapshot(store,source,folder) {
   for (const [rel,content] of store.live)
     write(rel==="network"?"webapp/transit/fs2-network.json":prefix+rel,content);
   write(prefix+"data/atlas.json",JSON.stringify(atlasData(store.state.live)));
+  write(prefix+"data/mod-snapshot.js","window.FS2_MOD_SNAPSHOT = "+JSON.stringify(modRecords)+";\n");
   validateMedia(store.state.live,files);
 
   const manifestHash=filter=>digest(JSON.stringify([...files].filter(([rel])=>filter(rel)).sort(([a],[b])=>a.localeCompare(b)))).slice(0,12);
@@ -154,7 +158,7 @@ export class StaticDeployment {
     this.state=state;
   }
 
-  build(store) {
+  build(store,modRecords = {}) {
     if (!this.root) return this.status();
     const relative=path.relative(this.source,this.root);
     if (!relative || (!relative.startsWith(".."+path.sep) && relative!==".." && !path.isAbsolute(relative))) {
@@ -166,7 +170,7 @@ export class StaticDeployment {
       fs.mkdirSync(this.root,{recursive:true});
       staging=fs.mkdtempSync(path.join(this.root,".building-"));
       const upload=path.join(staging,"upload");
-      const {entries,...result}=snapshot(store,this.source,upload);
+      const {entries,...result}=snapshot(store,this.source,upload,modRecords);
       const latest=this.status().latest;
       if (latest?.signature===result.signature && entries.every(({file,hash,size})=>{
         const target=path.join(latest.folder,file);

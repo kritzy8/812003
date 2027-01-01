@@ -65,15 +65,40 @@ function edgeIndex(lines) {
 export function simple(points) {
   if (!area(points)) return false;
   const lines = edges(points);
-  const nearby=lines.length>128 && edgeIndex(lines);
+  const nearby=lines.length>32 && edgeIndex(lines);
   return lines.every(([a,b],i) => {
     const prev = points[(i+points.length-1)%points.length];
     if (onEdge(prev,a,b) || onEdge(b,prev,a)) return false;
-    function valid([c,d],j) {return i === j || Math.abs(i-j) === 1 ||
+    // Segment intersection is symmetric. Earlier edges already checked this pair.
+    function valid([c,d],j) {return j <= i+1 ||
       Math.abs(i-j) === points.length-1 ||
-      !(crosses(a,b,c,d) || onEdge(a,c,d) || onEdge(b,c,d));}
+      !(crosses(a,b,c,d) || onEdge(a,c,d) || onEdge(b,c,d) || onEdge(c,a,b) || onEdge(d,a,b));}
     return nearby ? nearby(a,b).every(j=>valid(lines[j],j)) : lines.every(valid);
   });
+}
+
+// One checker per store or editor worker. Only successful single-ring checks
+// are reusable. The exact ordered coordinates also catch in-place edits and undo.
+export function createOutlineChecker() {
+  const valid=new Set();
+  let chars=0;
+  const limit=8*1024*1024;
+  return points=>{
+    if (points.length<16 || !points.every(p=>Array.isArray(p) && p.length===2 &&
+        Number.isSafeInteger(p[0]) && Number.isSafeInteger(p[1]))) return simple(points);
+    const key=JSON.stringify(points);
+    if (valid.has(key)) return true;
+    if (!simple(points)) return false;
+    if (key.length>limit) return true;
+    while (valid.size>=8192 || chars+key.length>limit) {
+      const oldest=valid.values().next().value;
+      valid.delete(oldest);
+      chars-=oldest.length;
+    }
+    valid.add(key);
+    chars+=key.length;
+    return true;
+  };
 }
 
 // Return zero on the boundary, allowing adjacent lots to touch.
@@ -516,8 +541,38 @@ export function rings(f) {
   return [f.points,...(f.islands || [])];
 }
 
+export function plotChoices(address,plots) {
+  const pin=rings(address)[0]?.[0];
+  return plots.map(plot=>{
+    const name=plot.name?.trim() || plot.nameTh?.trim() || plot.category || "Plot "+plot.id.slice(0,6);
+    const inside=pin && locationIn(pin,plot.points)>=0;
+    const distance=inside ? 0 : pin ? closestEdge(plot.points,pin,true)?.distance : undefined;
+    const suffix=inside ? "Inside" : distance==null ? "" :
+      distance<0.1 ? "<0.1 blocks" : Number(distance.toFixed(1))+" blocks";
+    return {id:plot.id,name,distance,label:[name,suffix].filter(Boolean).join(" · "),
+      search:[plot.id,name,plot.nameTh,plot.city].filter(Boolean).join(" ").toLowerCase()};
+  }).sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity) ||
+    a.name.localeCompare(b.name, "en", {numeric:true}) || a.id.localeCompare(b.id));
+}
+
+// Pins use the center of the Minecraft block. A plot must fit entirely in
+// one district. Leave ambiguous boundaries and unknown directory names to the editor.
+export function districtFor(feature,features,cities) {
+  const plot=feature.type==="plot";
+  const point=plot ? null : rings(feature)[0]?.[0];
+  if (plot ? !feature.points?.length : !point) return "";
+  let match;
+  for (const d of features) {
+    if (d.type!=="district" || d.removed) continue;
+    if (plot ? !within(feature.points,d.points) : locationIn(point,d.points)<0) continue;
+    if (match) return "";
+    match=d;
+  }
+  return match?.name && (!cities || cities.some(c=>c.name===match.name)) ? match.name : "";
+}
+
 // Advisory editor checks only. The server validates the complete save separately.
-export function checkLand({features,boundary}) {
+export function checkLand({features,boundary},outline=simple) {
   const warnings=[],byId=new Map(),linkedPins=new Map(),junctions=new Map();
   const roads=features.filter(f=>f.type==="road" && !f.removed);
   const surfaces=new Map(roads.map(r=>[r,roadSurface(r).map(piece=>piece.points)]));
@@ -548,11 +603,22 @@ export function checkLand({features,boundary}) {
     if (f.removed) continue;
     const warn=text=>warnings.push(f.label+" · "+text);
     const type=f.type;
-    if (polygons.includes(type) && rings(f).some(r=>!simple(r))) warn("Invalid outline");
+    if (type==="address" && rings(f).length) {
+      const district=districtFor(f,query(boxes.get(f)));
+      if (district && district!==f.city) warn("Check district · Pin lies in "+district);
+      else if (f.city==="") warn("Select district");
+    }
+    if (polygons.includes(type) && rings(f).some(r=>!outline(r))) warn("Invalid outline");
     if (f.proposed && (surfaces.get(f) || rings(f)).some(r=>!within(r,boundary))) warn("Extends outside plan");
     if (type==="road" && f.junctions?.some(id=>id && junctions.get(id)===1)) warn("Junction has no connecting road");
     if (type==="address" && rings(f).length && f.access!=="Private" && !hasAccess(f))
       warn("Entrance has no nearby access");
+    if (type==="country" && f.international) {
+      const host=byId.get(f.country);
+      if (host?.type!=="country" || host.international || !rings(f).every(r=>rings(host).some(h=>within(r,h))))
+        warn("Check host country and international zone boundary");
+      continue;
+    }
     if (type!=="district" && type!=="plot") continue;
     const nearby=query(boxes.get(f));
     for (const other of nearby) {
@@ -592,8 +658,9 @@ export function checkLand({features,boundary}) {
 // This module is also imported by the water worker. Handle messages only
 // when started directly as the Land & Roads diagnostics worker.
 if (typeof WorkerGlobalScope!=="undefined" && self instanceof WorkerGlobalScope && self.location.href===import.meta.url) {
+  const outline=createOutlineChecker();
   self.onmessage=({data})=>{
     const {revision,input}=data;
-    self.postMessage({revision,result:checkLand(input)});
+    self.postMessage({revision,result:checkLand(input,outline)});
   };
 }

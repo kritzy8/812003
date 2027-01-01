@@ -1,6 +1,42 @@
 import { LAW_TYPES, LAW_STATUS, registerDate } from "../frozenserver2/js/law-register.mjs";
+import { defaultRoutingSpeeds, validRoutingSpeed } from "../frozenserver2/js/navigation.mjs";
 
 const TAGS = ["version", "law", "world", "gov", "court", "build"];
+
+function validateReleases(releases) {
+  if (!Array.isArray(releases) || releases.filter(r=>r.state==="Recommended").length!==1)
+    return ["Choose one recommended modpack."];
+  const ids=new Set(), versions=new Set();
+  const validVersion=value=>typeof value==="string" && /^[\w][\w.+-]{0,63}$/.test(value);
+  for (const pack of releases) {
+    const {id,version,game,loader,date,state,notes,pins}=pack;
+    if (!validVersion(id) || ids.has(id) || !validVersion(version) || versions.has(version))
+      return ["Give every release a unique version."];
+    ids.add(id);
+    versions.add(version);
+    if (!validVersion(game) || !validVersion(loader) || typeof notes!=="string" || notes.length>5000 ||
+        !["Testing","Recommended","Archived"].includes(state) || !Array.isArray(pins) || pins.length>200)
+      return ["Check the Minecraft and Fabric versions and release details for FS2 "+version+"."];
+    if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+        new Date(date).toISOString().slice(0,10)!==date)) return ["Enter a valid test date."];
+    if (state!=="Testing" && (!date || !pins.length)) return ["A tested release needs a test date and at least one mod."];
+    const projects=new Set(), files=new Set();
+    for (const pin of pins) {
+      const {name,project,version:build,id:buildId,filename,url,size,sha1,sha512,note}=pin;
+      if (![name,project,build,buildId,filename,url,sha1,sha512,note].every(s=>typeof s==="string" && s.length<=1000) ||
+          !name.trim() || !build.trim() || !/^[\w-]+$/.test(project) || projects.has(project) ||
+          !/^[\w-]+$/.test(buildId) || !validVersion(pin.game) || (state!=="Testing" && pin.game!==game) ||
+          !/^[^\\/:*?"<>|\x00-\x1f]+\.jar$/i.test(filename) || files.has(filename.toLowerCase()) ||
+          !/^https:\/\/cdn\.modrinth\.com\/data\/[\w-]+\/versions\/[\w-]+\/[^/?#]+$/.test(url) ||
+          url.split("/")[6]!==buildId || decodeURIComponent(url.split("/").at(-1))!==filename ||
+          !Number.isSafeInteger(size) || size<1 || !/^[a-f0-9]{40}$/.test(sha1) || !/^[a-f0-9]{128}$/.test(sha512))
+        return ["Check the pinned file for "+name+" in FS2 "+version+"."];
+      projects.add(project);
+      files.add(filename.toLowerCase());
+    }
+  }
+  return [];
+}
 
 function validate(entries) {
   const errors = [];
@@ -250,6 +286,32 @@ const SETS = {
     validate(data) {
       const errors = [];
       if (!Array.isArray(data.entries) || !Array.isArray(data.cities)) return ["the address list is damaged"];
+      if (data.atlas !== undefined) {
+        if (!Array.isArray(data.atlas) || !data.atlas.length) return ["Add a nation to the homepage."];
+        const nations = new Set(), listed = new Set();
+        for (const nation of data.atlas) {
+          if (!text(nation?.name) || !text(nation.th) || !Array.isArray(nation.cities))
+            return ["Each nation needs English and Thai names and a city list."];
+          const key = nation.name.trim().toLowerCase();
+          if (nations.has(key)) errors.push("Nation names must be unique.");
+          nations.add(key);
+          let capitals = 0;
+          for (const city of nation.cities) {
+            if (!text(city?.name) || typeof city.image !== "string" || typeof city.alt !== "string" ||
+                typeof city.future !== "boolean" || typeof city.capital !== "boolean")
+              return ["Check homepage city names and details."];
+            const name = city.name.trim().toLowerCase();
+            if (listed.has(name)) errors.push("Duplicate homepage city: " + city.name);
+            listed.add(name);
+            if (city.capital) capitals++;
+            if (city.future && city.capital) errors.push("A future district cannot be a capital.");
+            if (city.image && (!/^img\/[\w./ -]+\.(webp|png|jpe?g)(\?v=[\w-]+)?$/i.test(city.image) ||
+                city.image.includes("..") || !exists(city.image.split("?")[0])))
+              errors.push("Choose an existing image for " + city.name);
+          }
+          if (capitals > 1) errors.push("Choose one capital for " + nation.name);
+        }
+      }
       const cities = new Set(data.cities.map((c) => c.name));
       if (new Set(data.cities.map(c=>c.name.trim().toLowerCase())).size!==data.cities.length)
         errors.push("City names must be unique.");
@@ -261,7 +323,7 @@ const SETS = {
       const keys = new Set();
       data.entries.forEach((e, i) => {
         const n = `Address ${i + 1} (${e.no || "?"} ${e.street || "?"}, ${e.city || "?"})`;
-        if (!cities.has(e.city)) errors.push(`${n}: pick a city`);
+        if (!e.city || !cities.has(e.city)) errors.push(`${n}: select a district`);
         ["no", "street", "streetTh", "name", "nameTh", "owner", "ownerTh"].forEach((k) => { if (!text(e[k])) errors.push(`${n}: ${k} is empty`); });
         const have = ["x", "y", "z"].filter((k) => e[k] !== undefined).length;
         if (have && have < 3) errors.push(`${n}: give X, Y, and Z together, or none of them`);
@@ -369,6 +431,8 @@ const SETS = {
     prepare(data) { return data; },
     validate(data) {
       const errors = [];
+      if (data.routingSpeeds !== undefined && !Object.keys(defaultRoutingSpeeds).every(mode=>validRoutingSpeed(data.routingSpeeds?.[mode])))
+        errors.push("Walking, driving and minecart speeds must be positive numbers in blocks per second.");
       if (!Array.isArray(data.maps)) return ["the map list is damaged"];
       data.maps.forEach((m) => {
         const n = `Map of ${m.city || "?"}`;
@@ -500,5 +564,32 @@ const SETS = {
 };
 
 SETS.news = {validate: d=>validate(d.entries), prepare: d=>({entries:d.entries.map(clean)})};
+SETS.mods = {
+  prepare({current,target,entries,interval=60,releases}) {
+    return {current,target,interval,releases,entries:entries.map(({name,project,installed,channel,status="",note="",fork="",hash=""}) =>
+      ({name,project,installed,channel,status,note,fork,hash}))};
+  },
+  validate({current,target,entries,interval=60,releases}) {
+    const errors=[];
+    if (releases) errors.push(...validateReleases(releases));
+    if (![30,60,180,360,720,1440].includes(interval)) errors.push("Choose a valid mod check interval.");
+    const seen=new Set();
+    if (![current,target].every(v=>typeof v==="string" && /^[\w.-]{1,40}$/.test(v)))
+      errors.push("Enter both Minecraft versions.");
+    if (entries.length>200) errors.push("Track up to 200 mods.");
+    entries.forEach(({name,project,installed,channel,status,note,fork,hash},i)=>{
+      if (![name,project,installed,note,fork,hash].every(v=>typeof v==="string" && v.length<=500) ||
+          !name.trim() || !installed.trim() || !/^[\w-]*$/.test(project) ||
+          !["release","beta","alpha"].includes(channel) ||
+          !["","Ready","Waiting","Fork","Unavailable","Optional"].includes(status) ||
+          (hash && !/^[a-f0-9]{128}$/.test(hash)) ||
+          (fork && (!URL.canParse(fork) || new URL(fork).protocol!=="https:")) ||
+          (status==="Fork" && !fork)) errors.push("Check mod "+(i+1)+" and use an HTTPS link for forks.");
+      if (project && seen.has(project)) errors.push("Duplicate project: "+project);
+      seen.add(project);
+    });
+    return errors;
+  }
+};
 return SETS;
 }

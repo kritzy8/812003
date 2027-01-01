@@ -1,11 +1,13 @@
-      import {zones} from "./geometry.mjs";
+      import {zones,districtFor,plotChoices} from "./geometry.mjs";
       import { LAW_TYPES as LAW_CATEGORIES, LAW_STATUS as STATUS, lawIdentity, resolveLaws, isSecondConstitution, usesFourTierRegister } from "/frozenserver2/js/law-register.mjs";
+      import {routingSpeeds,validRoutingSpeed} from "/frozenserver2/js/navigation.mjs";
       const $ = (id) => document.getElementById(id);
       const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
       let DEPTS = {}, DEPT_SHORT = {}, BRANCH_NAME = {};
       const loadDepts = async () => { const d = await api("departments"); DEPTS = Object.fromEntries(d.entries.map((e) => [e.key, e.name || e.en])); DEPT_SHORT = Object.fromEntries(d.entries.map((e) => [e.key, e.short || e.abbr])); BRANCH_NAME = Object.fromEntries(d.branches.map((x) => [x.id, x.en])); return d; };
       const LAW_TYPES = Object.fromEntries(Object.entries(LAW_CATEGORIES).map(([key, type]) => [key, type.label]));
       function flagSource(city,cities) {
+        if (!city) return "";
         const saved=cities.find(c=>c.name===city)?.flag;
         if (saved==="") return "";
         const slug=String(city).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -58,7 +60,7 @@
         },
         addresses: {
           label: "address", plural: "addresses", page: "/frozenserver2/addresses.html", fields: [
-            { k: "city", label: "City", type: "select", dynamic: "cities", half: true },
+            { k: "city", label: "District", type: "select", dynamic: "cities", half: true },
             { k: "no", label: "Number", type: "text", ph: "12", half: true },
             { k: "streetTh", label: "Street (Thai)", type: "text", lang: "th", half: true },
             { k: "street", label: "Street (English)", type: "text", half: true },
@@ -69,8 +71,9 @@
             { k: "zoning", label: "Zoning", type: "select", opt: true,
               options: { "": "Not set", ...Object.fromEntries(Object.keys(zones).map(name=>[name,name])) } },
             { k: "xyz", type: "xyz" },
+            { k: "plot", label: "Land plot", type: "plot", opt: true },
           ],
-          blank: () => ({ city: (state.data.cities[0] || {}).name || "", no: "", street: "", streetTh: "", name: "", nameTh: "", owner: "", ownerTh: "" }),
+          blank: () => ({ city: "", no: "", street: "", streetTh: "", name: "", nameTh: "", owner: "", ownerTh: "" }),
           title: (e) => `${e.no} ${e.streetTh || e.street} · ${e.nameTh || e.name}`, flag: true, sub: (e) => [flagImg(e.city) + esc(cityTh(e.city)), `<i class="fa-solid fa-location-dot loc ${e.x !== undefined ? "loc-yes" : "loc-no"}" title="${e.x !== undefined ? "Has a location" : "No location yet"}" aria-label="${e.x !== undefined ? "Has a location" : "No location yet"}"></i>`],
           sort: null, filterCity: true,
         },
@@ -103,7 +106,7 @@
       };
 
       const state = { tab: "announcements", data: null, sel: -1, dirty: false, fresh: new Set(), q: "", city: "" };
-      let places = [];
+      let places = [], districts = [], plots = [];
       let uid = 1;
       function today() { return new Date().toISOString().slice(0, 10); }
       function fmt(d) { return window.FS2 ? window.FS2.fmt(d) : d; }
@@ -121,12 +124,219 @@
 
       /* ---------- tabs ---------- */
       document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+      function atlasList() {
+        const query = $("atlasquery").value.trim().toLowerCase();
+        const nations = state.data.atlas;
+        const list = $("atlasitems");
+        list.replaceChildren();
+        nations.forEach((nation, i) => {
+          if (![nation.name, nation.th, ...nation.cities.map(c => c.name)].some(name => name.toLowerCase().includes(query))) return;
+          const item = document.createElement("li");
+          const count = nation.cities.filter(c => !c.future).length;
+          item.innerHTML = `<button type="button" aria-current="${state.sel === i}"><span class="sub">${count} ${count === 1 ? "city" : "cities"} · ${esc(nation.th)}</span><span class="ttl">${esc(nation.name || "New nation")}</span></button>`;
+          item.firstElementChild.onclick = () => {
+            state.sel = i;
+            renderAtlas();
+            $("nationlist").parentElement.scrollTop = 0;
+          };
+          list.append(item);
+        });
+        $("atlascount").textContent = list.children.length + " of " + nations.length;
+      }
+      $("atlasquery").oninput = atlasList;
+
+      function trashButton(label) {
+        const button = document.createElement("button");
+        button.className = "btn sm danger";
+        button.title = label;
+        button.setAttribute("aria-label", label);
+        button.innerHTML = '<i class="fa-regular fa-trash-can" aria-hidden="true"></i>';
+        return button;
+      }
+
+      function cityPhoto(city) {
+        const panel = document.createElement("div");
+        panel.className = "field";
+        const preview = document.createElement("img");
+        preview.className = "photo-preview";
+        preview.alt = city.alt || city.name;
+        preview.src = city.image ? "/frozenserver2/" + city.image : "";
+        preview.hidden = !city.image;
+        const actions = document.createElement("div");
+        actions.className = "photo-actions";
+        const choose = document.createElement("button");
+        choose.className = "btn sm";
+        choose.textContent = city.image ? "Replace photo" : "Upload photo";
+        if (!city.image) choose.classList.add("empty-photo");
+        const remove = trashButton("Remove photo from " + (city.name || "this city"));
+        remove.hidden = !city.image;
+        remove.onclick = () => {
+          city.image = city.alt = "";
+          dirty();
+          renderAtlas();
+        };
+        choose.onclick = async () => {
+          const file = await pickFile("image/png,image/jpeg,image/webp");
+          if (!file) return;
+          const data = state.data;
+          $("atlasview").inert = true;
+          choose.textContent = "Uploading…";
+          try {
+            const path = await uploadPic(file, city.name || "city");
+            if (path && state.tab === "atlas" && state.data === data) {
+              city.image = path;
+              dirty();
+              renderAtlas();
+            }
+          } catch (error) {
+            ui.alert(error.message, {title:"Could not upload photo", error:true});
+          } finally {
+            $("atlasview").inert = false;
+            choose.textContent = city.image ? "Replace photo" : "Upload photo";
+          }
+        };
+        actions.append(choose, remove);
+        panel.append(preview, actions);
+        return panel;
+      }
+
+      function renderAtlas() {
+        const nations = state.data.atlas;
+        atlasList();
+        const main = $("nationlist");
+        main.replaceChildren();
+        const nation = nations[state.sel];
+        if (!nation) {
+          main.textContent = "Select a nation or add one to get started.";
+          return;
+        }
+
+        function field(record, key, label, list = "") {
+          const wrap = document.createElement("label");
+          wrap.className = "field";
+          wrap.textContent = label;
+          const input = document.createElement("input");
+          input.type = typeof record[key] === "boolean" ? "checkbox" : "text";
+          if (list) input.setAttribute("list", list);
+          if (input.type === "checkbox") input.checked = record[key];
+          else input.value = record[key];
+          input.oninput = () => {
+            record[key] = input.type === "checkbox" ? input.checked : input.value.trim();
+            dirty();
+            atlasList();
+          };
+          wrap.append(input);
+          return wrap;
+        }
+        function action(label, run) {
+          const button = document.createElement("button");
+          button.className = "btn sm";
+          button.textContent = label;
+          button.onclick = () => {
+            run();
+            state.sel = nations.indexOf(nation);
+            dirty();
+            renderAtlas();
+            if (label === "Add city") main.querySelector(".city-grid").lastElementChild.querySelector("input").focus();
+          };
+          return button;
+        }
+        function controls(items, index) {
+          const row = document.createElement("div");
+          row.className = "bar-row";
+          for (const delta of [-1, 1]) {
+            const move = action(delta < 0 ? "Move up" : "Move down", () => {
+              items.splice(index + delta, 0, ...items.splice(index, 1));
+            });
+            move.disabled = !items[index + delta];
+            row.append(move);
+          }
+          const isNation = items === nations;
+          const remove = trashButton("Remove " + (isNation ? "nation " : "city ") + items[index].name);
+          remove.onclick = async () => {
+            if (await ui.confirm(isNation ? "This removes the nation and its cities from the homepage." : "This removes the city from the homepage. Its map and addresses stay available.", {title:"Remove " + items[index].name + "?", ok:"Remove", danger:true})) {
+              items.splice(index, 1);
+              state.sel = Math.min(state.sel, nations.length - 1);
+              dirty();
+              renderAtlas();
+            }
+          };
+          row.append(remove);
+          return row;
+        }
+        $("citynames").innerHTML = state.data.cities.map(c => `<option value="${esc(c.name)}"></option>`).join("");
+        main.innerHTML = '<h2>Nation</h2><div class="grid2"></div>';
+        main.querySelector(".grid2").append(field(nation,"name","English name"),field(nation,"th","Thai name"));
+        main.append(controls(nations,state.sel));
+        const heading = document.createElement("div");
+        heading.className = "bar-row";
+        heading.innerHTML = '<h2>Cities</h2>';
+        heading.append(action("Add city", () => nation.cities.push({name:"",image:"",alt:"",capital:false,future:false})));
+        main.append(heading);
+        main.insertAdjacentHTML("beforeend", '<p class="hint">Use the exact map name. Upload a landscape photo to include a city in the homepage carousel. Future districts appear only in the carousel.</p>');
+        const grid = document.createElement("div");
+        grid.className = "city-grid";
+        nation.cities.forEach((city, index) => {
+          const box = document.createElement("section");
+          box.className = "card2";
+          const options = document.createElement("div");
+          options.className = "city-options";
+          options.append(field(city,"capital","Capital"), field(city,"future","Future district"));
+          const photo = cityPhoto(city);
+          if (city.image) photo.append(field(city,"alt","Image description"));
+          box.append(field(city,"name","City name","citynames"), options, photo, controls(nation.cities,index));
+          grid.append(box);
+        });
+        main.append(grid);
+      }
+      $("addnation").onclick = () => {
+        $("atlasquery").value = "";
+        state.sel = state.data.atlas.length;
+        state.data.atlas.push({name:"",th:"",cities:[]});
+        dirty();
+        renderAtlas();
+        $("nationlist").querySelector("input").focus();
+      };
+      $("saveatlas").onclick = async () => {
+        if ($("atlasview").inert) return;
+        const button = $("saveatlas");
+        button.disabled = true;
+        const data = structuredClone(state.data);
+        try {
+          const result = await post("/frozenserver2/_admin/api/set", {name:"addresses",data});
+          savedMsg(result);
+          if (result.ok && state.tab === "atlas" && JSON.stringify(data) === JSON.stringify(state.data)) {
+            state.dirty = false;
+            updateState();
+          }
+        } finally {
+          button.disabled = false;
+        }
+      };
+
+
       async function switchTab(tab) {
+        if ($("atlasview").inert) return;
         if (state.dirty && !(await ui.confirm("The changes you have not saved will be lost.", { title: "Leave without saving?", ok: "Leave", cancel: "Stay", danger: true }))) return;
         state.tab = tab; state.sel = -1; state.dirty = false; state.fresh = new Set(); state.q = ""; state.city = "";
         $("q").value = "";
         document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === tab)));
         location.hash = tab;
+        $("atlasview").hidden = tab !== "atlas";
+        if (tab === "atlas") {
+          $("editor").hidden = $("mapsview").hidden = true;
+          $("openpage").href = "/frozenserver2/index.html#atlas";
+          $("atlasview").hidden = true;
+          const data = await api("addresses");
+          if (state.tab !== tab) return;
+          state.data = data;
+          state.sel = 0;
+          $("atlasquery").value = "";
+          renderAtlas();
+          updateState();
+          $("atlasview").hidden = false;
+          return;
+        }
         if (tab === "maps") { $("editor").hidden = true; $("mapsview").hidden = false; $("openpage").href = "/frozenserver2/map.html"; return loadMaps(); }
         $("mapsview").hidden = true; $("editor").hidden = false;
         $("openpage").href = SETS[tab].page;
@@ -144,12 +354,20 @@
 
       async function loadSet(name) {
         const d = await api(name);
+        if (name==="addresses") {
+          const response=await workspaceFetch("/frozenserver2/_admin/api/places",{cache:"no-store"});
+          const features=await response.json();
+          districts=features.filter(f=>f.type==="district");
+          plots=features.filter(f=>f.type==="plot").map(f=>({
+            ...f,name:f.unnamed?"Plot "+f.id.slice(0,6):f.name,nameTh:f.detail
+          }));
+        }
         if (name === "wiki") d.entries = d.articles;          // the list on the left works on "entries"
         if (name === "laws") d.entries.forEach((e) => Object.assign(e, lawIdentity(e), { status: e.status || "draft" }));
         d.entries.forEach((e) => (e._k = uid++));
         return d;
       }
-      function updateState() { $("state").innerHTML = state.dirty ? "<b>Unsaved changes</b>" : "All changes saved"; }
+      function updateState() { $(state.tab === "atlas" ? "atlasstate" : "state").innerHTML = state.dirty ? "<b>Unsaved changes</b>" : "All changes saved"; }
       function dirty() { state.dirty = true; updateState(); }
 
       /* ---------- list ---------- */
@@ -201,7 +419,7 @@
           if (f.half) { half.push(html); if (half.length === 2) flush(); } else { flush(); parts.push(html); }
         });
         flush();
-        if (state.tab === "addresses" && e.id) parts.push(`<p>${e.plot?"City and zoning are shared across this plot. ":""}<a href="/frozenserver2/_admin/land?id=${encodeURIComponent(e.id)}">Edit on map</a></p>`);
+        if (state.tab === "addresses" && e.id) parts.push(`<p>${e.plot?"District and zoning are shared across this plot. ":""}<a href="/frozenserver2/_admin/land?id=${encodeURIComponent(e.id)}">Edit on map</a></p>`);
         if (state.tab === "addresses") parts.push(`<details><summary style="cursor:pointer;font-weight:700">Cities</summary><div class="card2" style="margin-top:10px">${cityEditor()}</div></details>`);
         if (state.tab === "laws") {
           const register = resolveLaws(state.data.entries);
@@ -213,6 +431,12 @@
           }
         }
         $("edit").innerHTML = parts.join("");
+        if (state.tab==="addresses") {
+          $("f-city").insertAdjacentHTML("afterend",'<span class="hint" id="districtHint"></span>');
+          showDistrictHint(e);
+          $("plot-search").oninput=()=>refreshPlots(e);
+          refreshPlots(e);
+        }
         $("edit").querySelectorAll("[data-k]").forEach((el) => el.addEventListener("input", onField));
         $("edit").querySelectorAll("[data-clear]").forEach((b) => b.addEventListener("click", () => { delete e[b.dataset.clear]; dirty(); renderEdit(); }));
         const lf = $("logofile");
@@ -240,8 +464,10 @@
         }
         const id = "f-" + f.k, v = e[f.k] ?? "";
         let ctl;
-        if (f.type === "select") {
-          const opts = f.dynamic ? Object.fromEntries(state.data[f.dynamic].map((c) => [c.name, c.name])) : f.options;
+        if (f.type==="plot") {
+          ctl='<input type="search" id="plot-search" aria-label="Search land plots" placeholder="Search land plots"><select id="f-plot" data-k="plot"></select>';
+        } else if (f.type === "select") {
+          const opts = f.dynamic ? Object.fromEntries([["","Select district"],...state.data[f.dynamic].map((c) => [c.name, c.name])]) : f.options;
           ctl = `<select id="${id}" data-k="${f.k}">${Object.entries(opts).map(([k, l]) => `<option value="${esc(k)}"${k === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
         } else if (f.type === "law-links") {
           const selected = e[f.k] || [];
@@ -251,14 +477,44 @@
         else ctl = `<input id="${id}" data-k="${f.k}" type="${f.type}" value="${esc(v)}" ${f.min !== undefined ? `min="${f.min}"` : ""} ${f.ph ? `placeholder="${esc(f.ph)}"` : ""} ${f.lang ? `lang="${f.lang}"` : ""} autocomplete="off" />`;
         return `<div class="field"><label for="${id}">${esc(f.label)}${f.opt ? '<span class="opt">optional</span>' : ""}</label>${ctl}${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ""}</div>`;
       }
+      function refreshPlots(e) {
+        const query=$("plot-search").value.trim().toLowerCase();
+        const select=$("f-plot");
+        const options=[new Option("Choose…","")];
+        for (const plot of plotChoices(e,plots)) {
+          if (plot.id===e.plot || plot.search.includes(query)) options.push(new Option(plot.label,plot.id));
+        }
+        select.replaceChildren(...options);
+        select.value=e.plot || "";
+      }
+      function showDistrictHint(e) {
+        const district=districtFor(e,districts,state.data.cities);
+        $("districtHint").textContent=district && district!==e.city ? "Pin lies in "+district+". Check the district." : "";
+      }
       function onField(ev) {
         const e = cur(), k = ev.target.dataset.k;
         let v = ev.target.multiple ? [...ev.target.selectedOptions].map((option) => option.value) : ev.target.value;
         if (state.tab === "addresses" && ["street","streetTh"].includes(k)) delete e.road;
         if (["x", "y", "z"].includes(k)) { if (v === "") delete e[k]; else e[k] = Number(v); } else e[k] = v;
+        if (state.tab==="addresses" && ["x","z"].includes(k)) refreshPlots(e);
+        if (state.tab==="addresses" && k==="plot") {
+          if (!v) delete e.plot;
+          const sibling=v && state.data.entries.find(a=>a!==e && a.plot===v);
+          if (sibling) {
+            e.city=sibling.city;
+            e.zoning=sibling.zoning || "";
+          }
+          renderEdit();
+        }
+        if (state.tab==="addresses" && ["x","z"].includes(k) &&
+            !(e.plot && state.data.entries.some(a=>a!==e && a.plot===e.plot))) {
+          e.city=districtFor(e,districts,state.data.cities);
+          $("f-city").value=e.city;
+        }
         if (state.tab==="addresses" && e.plot && ["city","zoning"].includes(k)) {
           for (const a of state.data.entries) if (a.plot===e.plot) a[k]=v;
         }
+        if (state.tab==="addresses" && ["city","x","z"].includes(k)) showDistrictHint(e);
         if (state.tab === "announcements" || state.tab === "laws") if (k === "file") { const m = /\/d\/([\w-]{20,})/.exec(v); if (m) { e.file = m[1]; ev.target.value = m[1]; } }
         dirty();
         const b = $("items").querySelector(`[aria-current="true"] .ttl`);
@@ -364,7 +620,7 @@
         savedMsg(r);
         if (r.ok) { state.dirty = false; state.fresh = new Set(); const keep = state.sel; const n = state.tab; state.data = await loadSet(n); state.sel = Math.min(keep, state.data.entries.length - 1); if (n === "elections" || SETS[n].sort) state.sel = -1; renderList(); renderEdit(); updateState(); }
       });
-      window.addEventListener("keydown", (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === "s" && state.tab !== "maps") { ev.preventDefault(); $("save").click(); } });
+      window.addEventListener("keydown", (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === "s" && state.tab !== "maps") { ev.preventDefault(); $(state.tab === "atlas" ? "saveatlas" : "save").click(); } });
       window.addEventListener("beforeunload", (ev) => { if (state.dirty && !ui.leaving) { ev.preventDefault(); ev.returnValue = ""; } });
       ui.guard(() => state.dirty);
 
@@ -659,6 +915,33 @@
 
       /* ---------- maps ---------- */
       let maps = null;
+      const speedForm=$("routing-speeds"), speedInputs=[...speedForm.querySelectorAll("input")];
+      function updateSpeedState() {
+        const saved=routingSpeeds(maps?.routingSpeeds);
+        state.dirty=speedInputs.some(input=>input.valueAsNumber!==saved[input.name]);
+        speedForm.querySelector("button").disabled=!maps || !state.dirty;
+        $("speed-state").textContent=state.dirty?"Unsaved changes":"All changes saved";
+      }
+      speedForm.oninput=updateSpeedState;
+      speedForm.onsubmit=async event=>{
+        event.preventDefault();
+        if (!maps) return;
+        const speeds=Object.fromEntries(speedInputs.map(input=>[input.name,input.valueAsNumber]));
+        if (!Object.values(speeds).every(validRoutingSpeed))
+          return ui.toast("Enter a positive speed for each travel method.",{kind:"error"});
+        const data={...maps,routingSpeeds:speeds};
+        speedForm.inert=true;
+        try {
+          const result=await post("/frozenserver2/_admin/api/set",{name:"maps",data});
+          if (result.ok) {
+            maps=data;
+            if (state.tab==="maps") updateSpeedState();
+          }
+          savedMsg(result,"Navigation speeds saved as a draft.");
+        } catch (error) {
+          ui.alert(error.message,{title:"Could not save navigation speeds",error:true});
+        } finally { speedForm.inert=false; }
+      };
       const worldImport = mapImport.bind({
         source:$("w-zoom"), terrain:$("w-detail"), line:$("w-line"), file:$("w-src"),
         current:$("worldnow"), check:$("w-check")
@@ -671,6 +954,11 @@
       async function loadMaps() {
         const [mapData,addresses] = await Promise.all([api("maps"),api("addresses")]);
         maps = mapData;
+        if (!state.dirty) {
+          const saved=routingSpeeds(maps.routingSpeeds);
+          for (const input of speedInputs) input.value=saved[input.name];
+        }
+        updateSpeedState();
         directory = addresses.cities;
         const names = new Set([...maps.maps.map(m=>m.city),...directory.map(c=>c.name)]);
         const rows = [...names].map(name=>{
@@ -858,4 +1146,4 @@
         loadMaps();
       });
 
-      switchTab((location.hash || "#announcements").slice(1) in { ...SETS, maps: 1 } ? location.hash.slice(1) : "announcements");
+      switchTab((location.hash || "#announcements").slice(1) in { ...SETS, atlas: 1, maps: 1 } ? location.hash.slice(1) : "announcements");

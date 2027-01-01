@@ -1,15 +1,21 @@
+import { initialAtlas } from "./atlas.mjs";
 import fs from "node:fs";
+import {isDeepStrictEqual} from "node:util";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { rules, imageDims } from "./validate.mjs";
 import { validateLand, validateEntranceAddresses, places, mapOutput, atlasData, landStationDefaults } from "./land.mjs";
 import { syncEntranceAddresses } from "../frozenserver2/js/station-entrances.mjs";
 import { syncPlots } from "./linked-plots.mjs";
+import {createOutlineChecker} from "./geometry.mjs";
 import * as render from "./render.mjs";
 import {initializeStorage,mediaWriter,pack,unpack} from "./storage.mjs";
 
 export const source = path.resolve(import.meta.dirname, "../frozenserver2");
 const seed = JSON.parse(fs.readFileSync(path.join(import.meta.dirname,"seed.json")));
+const modsPrefix = "window.FS2_MODS = ";
+const defaultMods = fs.readFileSync(path.join(source,"data/mods.js"),"utf8").replaceAll("\r","");
+const initialMods = JSON.parse(defaultMods.trim().slice(modsPrefix.length,-1));
 const planKey = /^transit:[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export class Problem extends Error {
   constructor(message,status=400) { super(message); this.status=status; }
@@ -35,10 +41,17 @@ function mapTimes(previous,next,saved) {
   return {live,preview,admin};
 }
 
-function output(data) {
+function withReleases(mods) {
+  return mods.releases ? mods : {...mods, releases:initialMods.releases};
+}
+
+function output(data, preview=false) {
   const { _readme, plan, ...net } = data.transit;
+  const mods=withReleases(data.mods || initialMods);
+  const releases=mods.releases.filter(pack=>preview || pack.state!=="Testing");
   return new Map([
     ["data/news.js",render.render(data.news.entries)],
+    ["data/mods.js",data.mods ? modsPrefix+JSON.stringify({...mods,releases})+";\n" : defaultMods],
     ["data/announcements.js",render.renderAnnouncements(data.announcements.entries)],
     ["data/departments.js",render.renderDepartments(data.departments)],
     ["data/addresses.js",render.renderAddresses(data.addresses)],
@@ -51,6 +64,7 @@ function output(data) {
 }
 
 export class Store {
+  #outline=createOutlineChecker();
   constructor(dir) {
     fs.mkdirSync(dir,{recursive:true});
     const db=this.db=new DatabaseSync(path.join(dir,"fs2.sqlite"));
@@ -90,7 +104,7 @@ export class Store {
   refresh() {
     this.work={...this.state.live,...this.state.drafts};
     this.live=output(this.state.live);
-    this.preview=output(this.work);
+    this.preview=output(this.work,true);
   }
   record(action,next) {
     const saved=new Date().toISOString();
@@ -104,8 +118,10 @@ export class Store {
     if (version!==String(this.id)) throw new Problem("Another tab saved changes. Copy your edits and reload before trying again.",409);
   }
   info() { return {revision:this.id,drafts:Object.keys(this.state.drafts),mapUpdated:this.state.mapTimes.admin}; }
+  get publishedMods() { return this.state.live.mods || initialMods; }
   get(name) {
-    if (name==="addresses") return {...this.work.addresses,entries:this.land().addresses};
+    if (name==="mods") return withReleases(this.work.mods || initialMods);
+    if (name==="addresses") return {atlas:structuredClone(initialAtlas),...this.work.addresses,entries:this.land().addresses};
     if (Object.hasOwn(this.work,name)) return this.work[name];
     if (Object.hasOwn(this.state.plans,name)) return this.state.plans[name];
     throw new Problem("Unknown section.",404);
@@ -128,7 +144,7 @@ export class Store {
   commit(action,next,media=[],publish=false) {
     // Render first. Failed validation or rendering must never replace the active site.
     const work={...next.live,...next.drafts};
-    const live=output(next.live), preview=output(work);
+    const live=output(next.live), preview=output(work,true);
     const db=this.db, previous=this.id, state=this.state;
     db.exec("BEGIN IMMEDIATE");
     try {
@@ -233,7 +249,7 @@ export class Store {
         }
         if (!same(p.features,this.work.land || [])) next.drafts.land=p.features;
       }
-      const errors=validateLand({...this.work,land:p.features,addresses},p.plans);
+      const errors=validateLand({...this.work,land:p.features,addresses},p.plans,this.#outline);
       if (errors.length) return {ok:false,errors};
       if (p.transit || next.drafts.addresses) {
         const rule=rules(this.exists,this.work).transit;
@@ -260,13 +276,22 @@ export class Store {
     if (key!=="save" && key!=="set") throw new Problem("Unknown action.",404);
     const name=key==="save"?"news":p.name;
     const plan=typeof name==="string" && name.length<=100 && planKey.test(name);
-    if (!plan && (typeof name!=="string" || !Object.hasOwn(seed,name))) throw new Problem("Invalid section.");
+    if (!plan && name!=="mods" && (typeof name!=="string" || !Object.hasOwn(seed,name))) throw new Problem("Invalid section.");
     const rule=rules(src=>media.has(src) || this.exists(src),this.work)[plan?"transit":name];
     const data=rule.prepare(key==="save"?p:p.data);
     if (name==="addresses") {
       const features=structuredClone(this.work.land || []);
       syncPlots(features,data.entries,this.land().addresses);
       if (JSON.stringify(features)!==JSON.stringify(this.work.land || [])) next.drafts.land=features;
+    }
+    if (name==="mods") {
+      const prior=this.get("mods").releases;
+      data.releases ??= prior;
+      for (const pack of prior.filter(item=>item.state!=="Testing")) {
+        const saved=data.releases.find(item=>item.id===pack.id);
+        if (!saved || saved.state==="Testing" || !isDeepStrictEqual({...saved,state:pack.state},pack))
+          throw new Problem("Duplicate a tested release before changing its contents.");
+      }
     }
     const errors=rule.validate(data);
     if (errors.length) return {ok:false,errors};
@@ -279,7 +304,7 @@ export class Store {
       if (name==="addresses" && JSON.stringify(network)!==JSON.stringify(this.work.transit)) next.drafts.transit=network;
     }
     if (name==="addresses" || name==="wiki") {
-      const issues=validateLand({...this.work,...next.drafts,[name]:data},[]);
+      const issues=validateLand({...this.work,...next.drafts,[name]:data},[],this.#outline);
       if (issues.length) return {ok:false,errors:issues};
     }
     if (plan) next.plans[name]=data;

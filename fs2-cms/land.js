@@ -1,7 +1,7 @@
 import {placeIcons,placeIcon} from "/frozenserver2/js/place-icons.mjs";
 import {glyphs} from "/frozenserver2/js/place-glyphs.mjs";
 import {
-  boundsOf, spatialIndex, polygons, rings, checkLand,
+  boundsOf, spatialIndex, polygons, rings, checkLand, createOutlineChecker, districtFor, plotChoices,
   zones, waterTypes, shoreline, area, simple, edges, onEdge, distanceTo, locationIn, within, overlaps,
   roadSurface, roadSides, nearSurface, splitRoad, roadTypes, structures, roadConnections, joinRoads, roadSnap, connectNode, connectSelf, addressRoadGroups, divideRoad, mergeRoads, withoutRoadNode, closestEdge, roundaboutPoints
 } from "./geometry.mjs";
@@ -10,7 +10,7 @@ import {addressPoint, assignEntrance, entranceLabel, exitServesLine, mergeEntran
 import {syncPlots} from "./linked-plots.mjs";
 import {roadStyle,roadLegend} from "/frozenserver2/js/road-styles.mjs";
 import {roadCrossingColor,roadCrossingStripes} from "/frozenserver2/js/road-crossings.mjs";
-import {boundaryLabels,boundaryStyle,districtBorderSpans,sharedBoundaries} from "/frozenserver2/js/admin-boundaries.mjs?v=58c9063b0806";
+import {areaLabelAnchors,areaLabelFits,boundaryLabels,boundaryStyle,districtBorderSpans,sharedBoundaries} from "/frozenserver2/js/admin-boundaries.mjs?v=6ae1b1c60238";
 roadLegend(document.getElementById("roadLegend"));
 
 const $ = id => document.getElementById(id);
@@ -385,6 +385,7 @@ function visible(f) {
   if (type==="plot" && selected && current()?.plot===f.id && active.has("address")) return true;
   if (type==="address" && railAction==="linkDoorAddress") return true;
   if (type==="district" && drawing?.type==="district") return true;
+  if (f.international && view.s<scales.city && !drawing) return false;
   if (fullDetail()) {
     if (type==="district") return view.s>=.25;
     if (type==="address") return !!imageOptions || view.s>=.32;
@@ -622,7 +623,7 @@ function paintFeature(f,linked=false) {
     ctx.save();
     ctx.translate(X(0),Z(0));
     ctx.scale(view.s,view.s);
-    const border=borders.includes(type)?boundaryStyle(type,$("basemap").value):null;
+    const border=borders.includes(type)?boundaryStyle(f.international?"international":type,$("basemap").value):null;
     if (type!=="plan" && (!border || focus || proposed(f))) {
       const opacity=zoning ? (focus?"99":"70") : (focus?"44":"19");
       ctx.fillStyle=color+opacity;
@@ -1097,6 +1098,17 @@ function paintBorderNames(style) {
   ctx.lineWidth=3;
   ctx.fillStyle=style==="map"?"#263044":"#fff";
   ctx.strokeStyle=style==="map"?"#fafaf5":"#263044";
+  for (const f of visibleBorders) if (f.international && f.name && view.s>=scales.city) {
+    const shape=shapeOf(f);
+    shape.zoneAnchors ??=areaLabelAnchors(f.points);
+    ctx.font="650 13px system-ui";
+    const half=(ctx.measureText(f.name).width/2+3)/view.s;
+    const anchor=shape.zoneAnchors.find(a=>areaLabelFits(f.points,a,half,10/view.s));
+    if (!anchor) continue;
+    const [x,z]=anchor.point;
+    ctx.strokeText(f.name,X(x),Z(z));
+    ctx.fillText(f.name,X(x),Z(z));
+  }
   for (const {x,y,angle,font,names,offset:[dx,dy]} of boundaryLabels(borderPairs,([x,z])=>[X(x),Z(z)],width(),height())) {
     ctx.font=`650 ${font}px system-ui`;
     names.forEach((name,i)=>{
@@ -1344,11 +1356,24 @@ function snapped(p,type,skip) {
   }
   return [...target];
 }
+function detectDistrict(feature) {
+  const all=items();
+  const city=districtFor(feature,all,data.cities);
+  // A single moved entrance must not silently reassign a whole building.
+  if (feature.plot && all.some(a=>a.plot===feature.plot && a.id!==feature.id)) return;
+  const before={...feature};
+  feature.city=city;
+  if (feature.plot && city) {
+    const group=all.filter(x=>x.id===feature.plot || x.id===feature.id);
+    syncPlots(group,[feature],[before],editable);
+  }
+}
 function moveVertex(f,ring,index,p) {
   const old=rings(f)[ring][index];
   if (kind(f)==="address") {
     const target=editable(f);
     [target.x,target.z]=p.map(Math.floor);
+    detectDistrict(target);
     return;
   }
   const snap=f.type==="road" && snapTarget(p,f,index);
@@ -2009,6 +2034,7 @@ async function finish() {
   if (drawing.relocate) {
     const address=editable(byId(drawing.relocate));
     [address.x,address.z]=points[0];
+    detectDistrict(address);
     drawing=null;
     return select(selected);
   }
@@ -2032,7 +2058,7 @@ async function finish() {
       [f.x,f.z]=points[0];
       if (!plan()) delete f.type;
     }
-    if (["address","plot"].includes(type)) f.city=data.cities[0]?.name || "";
+    if (["address","plot"].includes(type)) f.city=districtFor(f,items(),data.cities);
     if (plan()) plan().items.push(f);
     else if (type==="address") data.addresses.push(f);
     else data.features.push(f);
@@ -2179,7 +2205,7 @@ function textForPlace(f) {
       .join(" ").toLowerCase();
     const suffix=f.city || f.code;
     const detail=f.type==="water" ? [f.category,size(f),"X "+f.points[0][0]+" · Z "+f.points[0][1]].join(" · ") :
-      [types[kind(f)] || "Area plan",suffix].filter(Boolean).join(" · ");
+      [f.international?"International zone":types[kind(f)] || "Area plan",suffix].filter(Boolean).join(" · ");
     text={label,search,detail,merged:suffix?"Address & plot · "+suffix:"Address & plot"};
     placeText.set(f,text);
   }
@@ -2551,7 +2577,7 @@ function inspector() {
   const combined=entrances.length>0;
   const f=focus;
   const type=kind(f);
-  const heading=combined ? "Address & plot" : types[type] || "Area plan";
+  const heading=combined ? "Address & plot" : f.international ? "International zone" : types[type] || "Area plan";
   const previousSections=new Map(panel.dataset.feature===f.id
     ? [...panel.querySelectorAll("details[data-section]")].map(section=>[section.dataset.section,section.open])
     : []);
@@ -2584,10 +2610,14 @@ function inspector() {
     else html=`<input type="${control}" data-key="${key}" value="${esc(record[key])}">`;
     fields.push(`<label class="${wide?"wide":""}">${label}${html}</label>`);
   }
-  function link(key,label) {
-    field(key,label,[["","Choose…"],...all.filter(x=>x.type===key).map(x=>[x.id,title(x)])],true);
-  }
+  let plots;
   const choices=names=>names.map(n=>[n,n]);
+  function districtField() {
+    field("city","District",[["","Select district"],...choices(data.cities.map(c=>c.name))]);
+    const district=districtFor(f,all,data.cities);
+    if (district && district!==f.city)
+      fields.push(`<small class="wide">Mapped district · ${esc(district)}. Check the selected district.</small>`);
+  }
   const roadSearch=new Map();
   let roadLink;
   if (type==="address") {
@@ -2614,7 +2644,7 @@ function inspector() {
       }
     };
     field("no","House number");
-    field("city","City",choices(data.cities.map(c=>c.name)));
+    districtField();
     roadLink("road","Linked street or soi","Choose…");
     field("street","Street or soi","text",true);
     field("streetTh","Street or soi (Thai)","text",true);
@@ -2646,8 +2676,11 @@ function inspector() {
     field("width","Default width (blocks)","number");
     section("road-geometry","Segments and nodes",{open:segment!==wholeRoad,extra:'<div class="road-geometry-controls"></div>'});
   }
-  if (type==="address") link("plot","Land plot");
-  if (type==="plot") field("city","City",choices(data.cities.map(c=>c.name)));
+  if (type==="address") {
+    plots=plotChoices(f,all.filter(x=>x.type==="plot"));
+    field("plot","Land plot",[["","Choose…"],...plots.map(p=>[p.id,p.label])],true);
+  }
+  if (type==="plot") districtField();
   if (["plot","address"].includes(type)) field("zoning","Zoning",[["","Not set"],...choices(Object.keys(zones))],true);
   if (lot) {
     field("use","Land use","text",true,lot);
@@ -2678,8 +2711,12 @@ function inspector() {
   if (borders.includes(type)) field("code","Code");
   if (type==="river") field("width","River width in blocks","number",true);
   if (type==="water") field("category","Water type",choices(waterTypes),true);
-  if (type==="country") field("color","Border color","color");
-  if (type==="district") link("country","Parent country");
+  if (type==="country") {
+    field("international","International zone","checkbox",true);
+    field("color","Border color","color");
+  }
+  if (type==="district" || f.international)
+    field("country",f.international?"Host country":"Parent country",[["","Choose…"],...all.filter(x=>x.type==="country" && !x.international && x.id!==f.id).map(x=>[x.id,title(x)])],true);
   if (type==="zone") {
     field("category","Zoning",choices(Object.keys(zones)),true);
     field("reserved","Reserved for future use","checkbox",true);
@@ -2748,10 +2785,7 @@ function inspector() {
       ...data.transit.lines.flatMap(line=>line.stops.filter(stop=>stop.st===value)
         .flatMap(stop=>[line.name,line.code,line.code+stop.n]))
     ].filter(Boolean).join(" "),
-    plot:value=>{
-      const plot=all.find(x=>x.id===value);
-      return plot ? [plot.id,plot.nameTh,plot.city].filter(Boolean).join(" ") : "";
-    }
+    plot:value=>plots?.find(p=>p.id===value)?.search
   };
   for (const el of panel.querySelectorAll("select[data-key],input[data-key=use]")) {
     const key=el.dataset.key;
@@ -2846,6 +2880,10 @@ function inspector() {
       const before={...target};
       if (el.type==="number" && !el.value) delete target[key];
       else target[key]=el.type==="number"?Number(el.value):el.type==="checkbox"?el.checked:el.value;
+      if (key==="international" && !target.international) {
+        delete target.international;
+        delete target.country;
+      }
       if (key==="name" && type==="address") panel.querySelector("[data-key=placeIcon]").updatePreview();
       if (key==="road" && target.road) {
         const road=all.find(x=>x.id===target.road);
@@ -2877,6 +2915,11 @@ function inspector() {
     };
     el.onblur=()=>{recorded=false;};
     el.onchange=()=>{
+      if (type==="address" && ["x","z"].includes(el.dataset.key)) {
+        detectDistrict(editable(byId(f.id)));
+        list();
+        inspector();
+      }
       if (type==="road" && !plan()) {
         syncRoads(data.features,data.addresses);
         list();
@@ -2917,7 +2960,7 @@ function checkInput() {
     id:f.id,type:kind(f),label:title(f),removed:f.removed,proposed:proposed(f),
     points:f.points,islands:f.islands,x:f.x,z:f.z,segments:f.segments,width:f.width,
     junctions:f.junctions,access:f.access,approach:f.approach,road:f.road,plot:f.plot,
-    country:f.country,category:f.category
+    country:f.country,international:f.international,category:f.category,city:f.city,name:f.type==="district"?f.name:undefined
   }));
   return {features,boundary:plan()?.points};
 }
@@ -2934,13 +2977,14 @@ function finishChecks({revision,result}) {
   performance.clearMeasures("land:checks");
   performance.measure("land:checks",{start});
 }
+const fallbackOutline=createOutlineChecker();
 function fallbackChecks(error) {
   checkWorker?.terminate();
   checkWorker=null;
   workerFailed=true;
   console.warn("Land checks worker unavailable. Running checks locally.",error);
   if (pendingCheck?.revision===checkRevision)
-    finishChecks({revision:checkRevision,result:checkLand(checkInput())});
+    finishChecks({revision:checkRevision,result:checkLand(checkInput(),fallbackOutline)});
   else pendingCheck=null;
 }
 function runChecks() {
@@ -2953,7 +2997,7 @@ function runChecks() {
   }
   pendingCheck={revision,start:performance.now()};
   const input=checkInput();
-  if (workerFailed) return finishChecks({revision,result:checkLand(input)});
+  if (workerFailed) return finishChecks({revision,result:checkLand(input,fallbackOutline)});
   try {
     if (!checkWorker) {
       const worker=checkWorker=new Worker(new URL("./geometry.mjs",import.meta.url),{type:"module"});

@@ -1,15 +1,16 @@
 import {placeIcons} from "../frozenserver2/js/place-icons.mjs";
-import { simple, shoreline, waterTypes, zones, roadSurface, roadTypes, structures, roadSides } from "./geometry.mjs";
+import {routingSpeeds} from "../frozenserver2/js/navigation.mjs";
+import { simple, shoreline, waterTypes, zones, roadSurface, roadTypes, structures, roadSides, within, locationIn } from "./geometry.mjs";
 
 const idOK = id => typeof id === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(id);
 const filled = value => typeof value === "string" && value.trim();
 const coordinate = n => Number.isSafeInteger(n) && Math.abs(n) <= 30000000;
 
-function checkShape(points,type) {
+function checkShape(points,type,outline) {
   const road = type === "road" || type === "river";
   return Array.isArray(points) && points.length >= (road ? 2 : 3) && points.length <= (type==="water"?100000:1000) &&
     points.every(p => Array.isArray(p) && p.length === 2 && p.every(coordinate)) &&
-    (road ? points.some(p => p[0] !== points[0][0] || p[1] !== points[0][1]) : simple(points));
+    (road ? points.some(p => p[0] !== points[0][0] || p[1] !== points[0][1]) : outline(points));
 }
 
 function index(items, errors) {
@@ -21,7 +22,7 @@ function index(items, errors) {
   return byId;
 }
 
-function checkItem(item, byId, errors, planning) {
+function checkItem(item, byId, errors, planning, outline) {
   const {type,points,name,id} = item;
   const label = name || id;
   if (item.access && !["Public","Private","Closed"].includes(item.access)) errors.push(label+" has invalid access.");
@@ -49,21 +50,32 @@ function checkItem(item, byId, errors, planning) {
     if (planning && (item.x!==undefined || item.z!==undefined) && ![item.x,item.z].every(coordinate)) errors.push(label+" needs X and Z.");
     return;
   }
-  if (!["plot","country","district","road","zone","water","river"].includes(type) || !checkShape(points,type))
+  if (!["plot","country","district","road","zone","water","river"].includes(type) || !checkShape(points,type,outline))
     errors.push(label+" needs valid geometry. Check crossing edges and duplicate points.");
   else if (type==="water") {
-    const coast=shoreline(points);
+    let coast;
     if (!waterTypes.includes(item.category) || !Array.isArray(item.islands) ||
-      !item.islands.every(r=>checkShape(r,type) && coast.contains(r))) errors.push(label+" needs a water type and valid island outlines.");
+      !item.islands.every(r=>checkShape(r,type,outline) && (coast??=shoreline(points)).contains(r))) errors.push(label+" needs a water type and valid island outlines.");
   }
   if (type==="river" && !(Number.isFinite(item.width) && item.width>0 && item.width<=10000))
     errors.push(label+" needs a river width above zero and up to 10,000 blocks.");
   if (["road","plot","water","river"].includes(type) && name!=null && typeof name!=="string") errors.push(id+" has an invalid name.");
   if (["country","district"].includes(type) && !filled(name)) errors.push(id+" needs a name.");
   if (type === "country" && (!/^#[0-9a-f]{6}$/i.test(item.color) ||
-      !Array.isArray(item.islands) || !item.islands.every(p => checkShape(p,type))))
+      !Array.isArray(item.islands) || !item.islands.every(p => checkShape(p,type,outline))))
     errors.push(label+" needs a color and valid island boundaries.");
-  if (!planning && type === "district" && byId.get(item.country)?.type !== "country")
+  if (item.international!==undefined && (type!=="country" || typeof item.international!=="boolean"))
+    errors.push(label+" has an invalid international zone designation.");
+  if (!planning && item.international===true) {
+    const host=byId.get(item.country);
+    if (host?.type!=="country" || host.international)
+      errors.push(label+" needs a sovereign host country.");
+    else if (checkShape(points,type,outline) && Array.isArray(item.islands) &&
+      ![points,...item.islands].every(r=>checkShape(r,type,outline) && [host.points,...(Array.isArray(host.islands)?host.islands:[])]
+        .some(h=>Array.isArray(h) && h.length>=3 && h.every(p=>Array.isArray(p) && p.length===2 && p.every(coordinate)) && within(r,h))))
+      errors.push(label+" must lie inside its host country.");
+  }
+  if (!planning && type === "district" && (byId.get(item.country)?.type !== "country" || byId.get(item.country)?.international))
     errors.push(label+" needs a parent country.");
   if (type === "zone" && !Object.hasOwn(zones,item.category)) errors.push(label+" needs a zoning category.");
   if (type === "road" && item.width !== undefined && !(Number.isFinite(item.width) && item.width > 0 && item.width <= 10000))
@@ -80,31 +92,31 @@ function checkItem(item, byId, errors, planning) {
   }
 }
 
-export function validateLand(work,plans) {
+export function validateLand(work,plans,outline=simple) {
   const errors = [];
   const features = work.land || [];
   const base = index([...features,...work.addresses.entries],errors);
   for (const f of features) {
     if (!f.type || f.type === "address") errors.push("Use the address directory for entrances.");
-    checkItem(f,base,errors,false);
+    checkItem(f,base,errors,false,outline);
   }
   for (const a of work.addresses.entries) {
     if (a.type || (a.x !== undefined && ![a.x,a.y,a.z].every(coordinate)))
       errors.push("Check the coordinates of "+a.id);
-    checkItem(a,base,errors,false);
+    checkItem(a,base,errors,false,outline);
   }
   for (const article of work.wiki.articles) {
     if (article.place && !base.has(article.place)) errors.push("Remove or replace the map card in "+article.id+" first.");
   }
   index(plans,errors);
   for (const plan of plans) {
-    if (plan.type !== "plan" || base.has(plan.id) || !filled(plan.name) || !checkShape(plan.points,"plan")) errors.push("Give each plan a name and valid boundary.");
+    if (plan.type !== "plan" || base.has(plan.id) || !filled(plan.name) || !checkShape(plan.points,"plan",outline)) errors.push("Give each plan a name and valid boundary.");
     const items = index(plan.items,errors);
     const combined = new Map([...base,...items]);
     for (const f of plan.items) {
       if (plan.id===f.id || !f.type || (base.has(f.id) && (base.get(f.id).type || "address") !== f.type))
         errors.push("Conflicting feature type in "+plan.name);
-      checkItem(f,combined,errors,true);
+      checkItem(f,combined,errors,true,outline);
     }
   }
   return errors;
@@ -125,7 +137,8 @@ export function places(data,editor=false) {
     const unnamed=optional && !name;
     items.push({id:f.id,type:f.type,name:unnamed?(f.type==="road"?"Unnamed road":f.type==="river"?"River":f.type==="water"?f.category:"Land plot"):name || f.category || f.id,
       ...(unnamed && {unnamed:true}),
-      detail:[f.nameTh!==name && f.nameTh,f.type!=="road" && f.city,f.code,f.name && f.category,f.use,f.status].filter(Boolean).join(" · "),
+      ...(f.international && {international:true,country:f.country}),
+      detail:[f.nameTh!==name && f.nameTh,f.international && "International zone",f.international && data.land.find(h=>h.id===f.country && (editor || h.visible))?.name,f.type!=="road" && f.city,f.code,f.name && f.category,f.use,f.status].filter(Boolean).join(" · "),
       points:f.points,islands:f.type==="country" || f.type==="water"?f.islands:undefined,
       color:f.type==="zone"?zones[f.category]:f.type==="country"?f.color:undefined,
       width:f.type==="road" || f.type==="river"?f.width:undefined,
@@ -175,14 +188,18 @@ export function atlasData(data,editor=false) {
   const {lines,stations}=data.transit;
   const addressStations=new Map(stations.flatMap(s=>(s.doors || []).filter(d=>d.address).map(d=>[d.address,s.id])));
   const visible=new Set((data.land || []).filter(f=>editor || f.visible===true).map(f=>f.id));
+  const internationalZones=(data.land || []).filter(f=>f.type==="country" && f.international && visible.has(f.id));
   const addresses=data.addresses.entries.map(a=>({
+    internationalZone:Number.isFinite(a.x) && Number.isFinite(a.z) ? internationalZones.find(f=>
+      [f.points,...f.islands].some(r=>locationIn([a.x+.5,a.z+.5],r)>=0))?.id : undefined,
     id:a.id, station:addressStations.get(a.id) ?? a.station ?? stationLinks[a.id], access:a.access, landmark:a.landmark, placeIcon:a.placeIcon || undefined,
     ...(editor && addressStations.has(a.id) && {legacyStation:stationLinks[a.id] ?? null}),
     road:visible.has(a.road)?a.road:undefined, plot:visible.has(a.plot)?a.plot:undefined,
     approach:visible.has(a.approach)?a.approach:undefined,
     blockedRoad:!!(a.approach || a.road) && !visible.has(a.approach || a.road)
   }));
-  return {addresses,stations,lines,features:editor ? places(data,true).filter(f=>f.type!=="address") : undefined};
+  return {addresses,stations,lines,routingSpeeds:routingSpeeds(data.maps?.routingSpeeds),
+    features:editor ? places(data,true).filter(f=>f.type!=="address") : undefined};
 }
 
 export function mapOutput(data) {

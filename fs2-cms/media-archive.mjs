@@ -36,7 +36,12 @@ function references(data) {
   return src=>paths.has(src) || [...tiles].some(prefix=>src.startsWith(prefix));
 }
 
-function inventory(db) {
+// Cache one byte per ordered media path per historical snapshot. Never keep
+// revision JSON, article text or image bytes alive between reports.
+const historyCache=new WeakMap();
+const maxCachedBytes=8*1024*1024;
+
+function inventory(db,cacheHistory) {
   // Keep image BLOBs out of sorting and window-function temporary tables.
   const rows=db.prepare(`SELECT src,public,blob_id,length(bytes) AS size
     FROM media JOIN blobs ON blobs.id=media.blob_id ORDER BY src`).all();
@@ -52,18 +57,35 @@ function inventory(db) {
     const used=references(data);
     for (const row of rows) if (!row.status && used(row.src)) row.status=status;
   }
+  const paths=cacheHistory ? hash(JSON.stringify(rows.map(row=>row.src))) : null;
+  const previous=historyCache.get(db);
+  const next=new Map();
   let current=true;
   for (const revision of db.prepare("SELECT content FROM revisions ORDER BY id DESC").iterate()) {
-    const state=JSON.parse(unpack(revision.content));
     if (current) {
+      const state=JSON.parse(unpack(revision.content));
       mark(state.live,"Active");
       mark(state.drafts,"Draft");
       const {live,drafts,...privateData}=state;
       mark(privateData,"Protected");
       current=false;
-    } else mark(state,"Protected");
+    } else if (!cacheHistory || next.size>=50 || (next.size+1)*rows.length>maxCachedBytes) {
+      mark(JSON.parse(unpack(revision.content)),"Protected");
+    } else {
+      const key=hash(revision.content);
+      let matches=next.get(key) ?? (previous?.paths===paths ? previous.entries.get(key) : undefined);
+      if (!matches) {
+        const used=references(JSON.parse(unpack(revision.content)));
+        // Include even currently active paths. They may be history-only after a save.
+        matches=Uint8Array.from(rows,row=>used(row.src));
+      }
+      next.set(key,matches);
+      for (let i=0;i<rows.length;i++) if (matches[i]) rows[i].status ??= "Protected";
+    }
   }
   if (current) throw new Problem("History is unavailable. Media cleanup is disabled.");
+  // Replace only after a complete scan, dropping revisions no longer retained.
+  if (cacheHistory) historyCache.set(db,{paths,entries:next});
   return {groups,rows};
 }
 
@@ -81,8 +103,8 @@ function summary(id,items) {
   return {id,tiles,cities,paths:items.length,size,reclaim};
 }
 
-function analyze(db) {
-  const {groups,rows}=inventory(db);
+function analyze(db,{cacheHistory=false}={}) {
+  const {groups,rows}=inventory(db,cacheHistory);
   const candidates=[],held=[];
   for (const [id,items] of groups) {
     const unused=items.filter(r=>!r.status);
@@ -107,7 +129,8 @@ function analyze(db) {
 }
 
 export function mediaUsage(db) {
-  const {groups, ...report}=analyze(db);
+  // Only the report uses cached references. Export and removal always rescan.
+  const {groups, ...report}=analyze(db,{cacheHistory:true});
   const exists=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='media_archives'").get();
   report.archives=exists?db.prepare("SELECT * FROM media_archives ORDER BY saved DESC").all():[];
   return report;
