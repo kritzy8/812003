@@ -1,0 +1,105 @@
+.proj-main figure {
+  margin: 0;
+  container-type: inline-size;
+}
+.proj-main figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.coop-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  align-items: start;
+}
+.coop-grid.cols-2 { --cols: 2; }
+.coop-grid.cols-3 { --cols: 3; }
+.coop-grid.cols-5 { --cols: 5; }
+@container (min-width: 500px) {
+  /* Match the height of the portrait to the two landscape photos and their gap. */
+  .coop-booth {
+    grid-template-columns: calc((100% + 4px) / 3) 1fr;
+  }
+  .coop-booth .shot:first-child {
+    grid-row: span 2;
+  }
+}
+.coop-grid .shot {
+  justify-self: center;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.coop-grid .shot img {
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: auto;
+  max-height: 480px;
+}
+.proj-main:has(img[src$="/fig-101.webp"], img[src$="/fig-56.webp"], img[src$="/fig-38.webp"]) .coop-grid,
+.coop-grid:has(img[src$="/fig-47.webp"], img[src$="/fig-50.webp"], img[src$="/fig-60.webp"]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.coop-booth :is(.shot, .shot img),
+.coop-grid:has(img[src$="/fig-53.webp"], img[src$="/fig-70.webp"]) :is(.shot, .shot img),
+.coop-grid:has(img[src$="/fig-95.webp"], img[src$="/fig-100.webp"]) :is(.shot, .shot img),
+.proj-main:has(img[src$="/fig-101.webp"], img[src$="/fig-56.webp"], img[src$="/fig-38.webp"]) .coop-grid :is(.shot, .shot img),
+.coop-grid:has(img[src$="/fig-47.webp"], img[src$="/fig-50.webp"], img[src$="/fig-60.webp"]) :is(.shot, .shot img) {
+  width: 100%;
+  max-height: none;
+}
+.coop-grid .shot img[src$="/fig-97.webp"] {
+  aspect-ratio: 667 / 835;
+  object-fit: cover;
+}
+.coop-grid .shot img:is([src$="/fig-42.webp"], [src$="/fig-54.webp"], [src$="/fig-55.webp"], [src$="/fig-99.webp"]) {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.coop-grid:has(img[src$="/fig-62.webp"]) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.coop-grid:has(img[src$="/fig-62.webp"]) .shot img,
+.coop-booth .shot img,
+.coop-grid .shot img[src$="/fig-53.webp"],
+.coop-grid .shot img[src$="/fig-77.webp"] {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}
+.coop-booth .shot:first-child img {
+  aspect-ratio: 1 / 2;
+}
+.coop-booth .shot img,
+.coop-grid .shot img[src$="/fig-64.webp"] {
+  object-position: center top;
+}
+.coop-grid img[src$="/fig-50.webp"],
+.lightbox img[src$="/fig-50.webp"] {
+  background-color: #fff;
+}
+.coop-grid .shot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@container (min-width: 391px) {
+  .coop-grid:has(img[src$="/fig-86.webp"]) {
+    grid-template-columns: 431fr 243fr;
+  }
+  .coop-grid:has(img[src$="/fig-86.webp"]) :is(.shot, .shot img) {
+    width: 100%;
+    max-height: none;
+  }
+}
+@container (max-width: 590px) {
+  .coop-grid.cols-5 { --cols: 3; }
+  .coop-grid.cols-3 { --cols: 2; }
+}
+@container (max-width: 390px) {
+  .coop-grid.cols-2, .coop-grid.cols-3 { --cols: 1; }
+  .coop-grid.cols-5 { --cols: 2; }
+}
