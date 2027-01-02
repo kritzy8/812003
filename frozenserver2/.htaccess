@@ -1,0 +1,28 @@
+RewriteEngine On
+
+# Local-only folders (admin tools, full-size original photos) must never be reachable online
+RewriteRule (^|/)(_admin|_originals)(/|$) - [F,L]
+
+# /index.html -> / (and /sub/index.html -> /sub/)
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+((?:[^\s?]*/)?)index\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=302,L]
+
+# /wiki.html?a=ID -> /wiki/ID  (and /wiki?a=ID -> /wiki/ID)
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+((?:[^\s?]*/)?)wiki(?:\.html)?\?a=([^&\s]+) [NC]
+RewriteRule ^ /%1wiki/%2? [R=302,L]
+
+# /page.html -> /page
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+([^\s?]+)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=302,L]
+
+# /wiki/ID -> /wiki.html?a=ID (internal)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^wiki/([^/]+)/?$ wiki.html?a=$1 [QSA,L]
+
+# /page -> /page.html (internal) when the file exists
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^ %{REQUEST_URI}.html [L]
+
+Options -Indexes

@@ -163,6 +163,12 @@ h3 {
   left: 14px;
   color: var(--faint);
 }
+.kz-profile {
+  transition: transform 200ms;
+}
+.kz-profile:hover {
+  transform: scale(1.025);
+}
 
 /* ---------- boxes with corner handles (the corners are added by the script at the bottom) ---------- */
 

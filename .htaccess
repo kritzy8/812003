@@ -7,92 +7,93 @@ AddType application/manifest+json .webmanifest
 # Local-only folders (admin tools, full-size original photos) must never be reachable online
 RewriteRule (^|/)(_admin|_originals)(/|$) - [F,L]
 
+# /index.html -> / (and /sub/index.html -> /sub/)
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+((?:[^\s?]*/)?)index\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
 # /x.html -> /x
-RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/([^\s?]+)\.html[\s?]
-RewriteRule ^ /%1 [R=302,L]
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+([^\s?]+)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
 
 # /x -> /x.html (internal) when the file exists
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^ %{REQUEST_URI}.html [L]
 
-RewriteRule ^me/?$ /pages/me.html
-RewriteRule ^th/?$ /index-th.html
-RewriteRule ^legacy/?$ /legacy/index.html
-RewriteRule ^legacy/th/?$ /legacy/index-th.html
-RewriteRule ^legacy/me/?$ /legacy/me.html
-RewriteRule ^legacy/th/me/?$ /legacy/me-th.html
-RewriteRule ^legacy/link/?$ /legacy/link.html
-RewriteRule ^legacy/404/?$ /legacy/404.html
-RewriteRule ^legacy/403/?$ /legacy/403.html
-RewriteRule ^th/me/?$ /pages/me-th.html
-RewriteRule ^card/?$ /pages/card.html
-RewriteRule ^link/?$ /pages/link.html
-RewriteRule ^mymidnight/?$ /pages/my_midnight.html
-RewriteRule ^intern/?$ /pages/kkuicinterncoopguide.html
-RewriteRule ^kkuiccourse/?$ /pages/kkuiccourse.html
-RewriteRule ^love/?$ /pages/love404.html
-RewriteRule ^404/?$ /error/404.html
-RewriteRule ^403/?$ /error/403.html
-RewriteRule ^500/?$ /error/500.html
+RewriteRule ^me/?$ /pages/me.html [L]
+RewriteRule ^th/?$ /index-th.html [L]
+RewriteRule ^legacy/?$ /legacy/index.html [L]
+RewriteRule ^legacy/th/?$ /legacy/index-th.html [L]
+RewriteRule ^legacy/me/?$ /legacy/me.html [L]
+RewriteRule ^legacy/th/me/?$ /legacy/me-th.html [L]
+RewriteRule ^legacy/link/?$ /legacy/link.html [L]
+RewriteRule ^legacy/404/?$ /legacy/404.html [L]
+RewriteRule ^legacy/403/?$ /legacy/403.html [L]
+RewriteRule ^th/me/?$ /pages/me-th.html [L]
+RewriteRule ^card/?$ /pages/card.html [L]
+RewriteRule ^link/?$ /pages/link.html [L]
+RewriteRule ^mymidnight/?$ /pages/my_midnight.html [L]
+RewriteRule ^intern/?$ /pages/kkuicinterncoopguide.html [L]
+RewriteRule ^kkuiccourse/?$ /pages/kkuiccourse.html [L]
+RewriteRule ^love/?$ /pages/love404.html [L]
+RewriteRule ^404/?$ /error/404.html [L]
+RewriteRule ^403/?$ /error/403.html [L]
+RewriteRule ^500/?$ /error/500.html [L]
 
-RewriteRule ^ttotwkatfp/?$ /ttotwkatfp/ttotwkatfp.html
-RewriteRule ^200yrs/?$ /200yrs/200yrs.html
-RewriteRule ^mynextdoorneighbor/?$ /mynextdoorneighbor/mynextdoorneighbor.html
-Redirect /mnnexample https://812003.xyz/mynextdoorneighbor/Example%20-%20My%20Next-door%20Neighbor.pdf
-# Frozen Server 2 website (folder /frozenserver2). Its pages use relative paths, so the short
-# links redirect to the real folder instead of rewriting internally.
-RewriteRule ^fs2/?$ /frozenserver2/ [R=302,L]
-RewriteRule ^fs2/news/?$ /frozenserver2/news [R=302,L]
-RewriteRule ^fs2/wiki/?$ /frozenserver2/wiki [R=302,L]
-RewriteRule ^fs2map/?$ /frozenserver2/fs2map
-RewriteRule ^lovster/?$ /lovster/lovster.html
-RewriteRule ^untiltheendoftime/?$ /untiltheendoftime/untiltheendoftime.html
+RewriteRule ^ttotwkatfp/?$ /ttotwkatfp/ttotwkatfp.html [L]
+RewriteRule ^200yrs/?$ /200yrs/200yrs.html [L]
+RewriteRule ^mynextdoorneighbor/?$ /mynextdoorneighbor/mynextdoorneighbor.html [L]
+RedirectMatch 302 ^/mnnexample/?$ https://812003.xyz/mynextdoorneighbor/Example%20-%20My%20Next-door%20Neighbor.pdf
+# Redirect 812003.xyz/fs2 and /frozenserver2 (and subpaths) to fs2.812003.xyz
+RewriteCond %{HTTP_HOST} !^fs2\.812003\.xyz$ [NC]
+RewriteRule ^(?:fs2|frozenserver2)(?:/(.*))?$ https://fs2.812003.xyz/$1 [R=301,L]
+RewriteRule ^lovster/?$ /lovster/lovster.html [L]
+RewriteRule ^untiltheendoftime/?$ /untiltheendoftime/untiltheendoftime.html [L]
 
-RewriteRule ^cooppaper/?$ /files/pdf/Process_of_making_visual_design_in_the_3DEXPERIENCE_Works_Innovation_Day_2025_event.pdf
-Redirect /coopslide https://www.canva.com/design/DAGbiEMAa4c/jwupmvxMic65SYiwjCdkDA/edit
-Redirect /cooplink https://drive.google.com/drive/u/1/folders/1-2sSW7y3RTSXQnIYJR8BisIIQ3_myzjm
+RewriteRule ^cooppaper/?$ /files/pdf/Process_of_making_visual_design_in_the_3DEXPERIENCE_Works_Innovation_Day_2025_event.pdf [L]
+RedirectMatch 302 ^/coopslide/?$ https://www.canva.com/design/DAGbiEMAa4c/jwupmvxMic65SYiwjCdkDA/edit
+RedirectMatch 302 ^/cooplink/?$ https://drive.google.com/drive/u/1/folders/1-2sSW7y3RTSXQnIYJR8BisIIQ3_myzjm
 
 ErrorDocument 404 /error/404.html
 ErrorDocument 403 /error/403.html
 ErrorDocument 500 /error/500.html
 
-Redirect /discord https://discord.gg/MemFf9WyCV
-Redirect /fb https://facebook.com/kritzy08
-Redirect /twt https://twitter.com/kritzy_8
-Redirect /ig https://instagram.com/kritzy_8
-Redirect /yt https://youtube.com/@kritzy_8
-Redirect /raw https://kritzy_8.readawrite.com
+RedirectMatch 302 ^/discord/?$ https://discord.gg/MemFf9WyCV
+RedirectMatch 302 ^/fb/?$ https://facebook.com/kritzy08
+RedirectMatch 302 ^/twt/?$ https://twitter.com/kritzy_8
+RedirectMatch 302 ^/ig/?$ https://instagram.com/kritzy_8
+RedirectMatch 302 ^/yt/?$ https://youtube.com/@kritzy_8
+RedirectMatch 302 ^/raw/?$ https://kritzy_8.readawrite.com
 
-Redirect /ttb2023-1 https://docs.google.com/spreadsheets/d/1xpki9dWfYuxkn6DqrlugvF5noZ-ktAhb
-Redirect /ttb2023-2 https://docs.google.com/spreadsheets/u/0/d/1nBi0CWdtPG_mqwO0_YqsXEw3QR-l-ILULrkiiTic2Gc/htmlview#gid=106940637
-Redirect /ttb2024-1 https://docs.google.com/spreadsheets/d/1F-Gxg4uCkuivPugho24HTzQKXGQWLHytHo-lqDbZLeo/edit?usp=sharing
-Redirect /ttb2024-2 https://docs.google.com/spreadsheets/d/1tu3tkV2SSkvHjHzmw_oVNe7Wh5JQWRBD_noqiL0Jw-s/edit?gid=0#gid=0
-Redirect /calendar2024 https://www.ic.kku.ac.th/wp-content/uploads/2024/12/KKUIC-Academic-Calendar-2024-%E2%80%93-Undergraduate-Degree-ENG-Issued-on-6-Dec-2024.pdf
-Redirect /hb2023 https://www.ic.kku.ac.th/wp-content/uploads/2023/08/KKUICStudentHandbook2023-updated-31-Aug-2023.pdf
-Redirect /hb2024 https://www.ic.kku.ac.th/wp-content/uploads/2024/09/KKUICStudent-Handbook-2024.pdf
-Redirect /sheout-mockup https://www.figma.com/proto/2qNM5w3WEiPIBLChSxJFnH/SHEOUT?type=design&node-id=61-2&t=NxpAqy5EUowYYMTS-1&scaling=scale-down&page-id=0%3A1&starting-point-node-id=61%3A2&mode=design
-Redirect /seminarfinance https://drive.google.com/drive/folders/10XM-HKzg4R6UgBgWN3ia4m0T3WYDdBSL?usp=sharing
+RedirectMatch 302 ^/ttb2023-1/?$ https://docs.google.com/spreadsheets/d/1xpki9dWfYuxkn6DqrlugvF5noZ-ktAhb
+RedirectMatch 302 ^/ttb2023-2/?$ https://docs.google.com/spreadsheets/u/0/d/1nBi0CWdtPG_mqwO0_YqsXEw3QR-l-ILULrkiiTic2Gc/htmlview#gid=106940637
+RedirectMatch 302 ^/ttb2024-1/?$ https://docs.google.com/spreadsheets/d/1F-Gxg4uCkuivPugho24HTzQKXGQWLHytHo-lqDbZLeo/edit?usp=sharing
+RedirectMatch 302 ^/ttb2024-2/?$ https://docs.google.com/spreadsheets/d/1tu3tkV2SSkvHjHzmw_oVNe7Wh5JQWRBD_noqiL0Jw-s/edit?gid=0#gid=0
+RedirectMatch 302 ^/calendar2024/?$ https://www.ic.kku.ac.th/wp-content/uploads/2024/12/KKUIC-Academic-Calendar-2024-%E2%80%93-Undergraduate-Degree-ENG-Issued-on-6-Dec-2024.pdf
+RedirectMatch 302 ^/hb2023/?$ https://www.ic.kku.ac.th/wp-content/uploads/2023/08/KKUICStudentHandbook2023-updated-31-Aug-2023.pdf
+RedirectMatch 302 ^/hb2024/?$ https://www.ic.kku.ac.th/wp-content/uploads/2024/09/KKUICStudent-Handbook-2024.pdf
+RedirectMatch 302 ^/sheout-mockup/?$ https://www.figma.com/proto/2qNM5w3WEiPIBLChSxJFnH/SHEOUT?type=design&node-id=61-2&t=NxpAqy5EUowYYMTS-1&scaling=scale-down&page-id=0%3A1&starting-point-node-id=61%3A2&mode=design
+RedirectMatch 302 ^/seminarfinance/?$ https://drive.google.com/drive/folders/10XM-HKzg4R6UgBgWN3ia4m0T3WYDdBSL?usp=sharing
 
-Redirect /ttotwkatfpdoc https://docs.google.com/document/d/1AK6HYn5_mKSbq9qLcJgfpOQx1834A2b4okX8Z7wHRvg/edit?usp=sharing
-Redirect /ttotwkatfpraw https://www.readawrite.com/a/ffbec068214cb538eff7d5641e948276
-Redirect /200yrsdoc https://docs.google.com/document/d/1vS7VcMIL_6PUfpYrPvsiHGxI7_sLA5g8e-6fnHH8Vz4/edit?usp=sharing
-Redirect /mnndoc https://docs.google.com/document/d/1HyJvv20sXfvqbnxDQsHDdDV-w4zBE_HplJJKcLHj9sA/edit?usp=sharing
-Redirect /mnn https://812003.xyz/mynextdoorneighbor
-Redirect /lovsterdoc https://docs.google.com/document/d/1Dl-gPPV9BVbiHOHE1wAiglPt9P21SZoNPXGHJNL85pA/edit?usp=sharing
-Redirect /lovsterraw https://www.readawrite.com/a/aca30166b840f1726c680c3311e51511
-Redirect /untiltheendoftimedoc https://docs.google.com/document/d/1Nci7q3WjK8u9vR9445Y9RwabIo3bZ20MPHTCH_Q2Kes/edit?usp=sharing
-Redirect /untiltheendoftimeraw https://www.readawrite.com/a/c0253a5b10ec99ee2847db20821d1a21
+RedirectMatch 302 ^/ttotwkatfpdoc/?$ https://docs.google.com/document/d/1AK6HYn5_mKSbq9qLcJgfpOQx1834A2b4okX8Z7wHRvg/edit?usp=sharing
+RedirectMatch 302 ^/ttotwkatfpraw/?$ https://www.readawrite.com/a/ffbec068214cb538eff7d5641e948276
+RedirectMatch 302 ^/200yrsdoc/?$ https://docs.google.com/document/d/1vS7VcMIL_6PUfpYrPvsiHGxI7_sLA5g8e-6fnHH8Vz4/edit?usp=sharing
+RedirectMatch 302 ^/mnndoc/?$ https://docs.google.com/document/d/1HyJvv20sXfvqbnxDQsHDdDV-w4zBE_HplJJKcLHj9sA/edit?usp=sharing
+RedirectMatch 302 ^/mnn/?$ https://812003.xyz/mynextdoorneighbor
+RedirectMatch 302 ^/lovsterdoc/?$ https://docs.google.com/document/d/1Dl-gPPV9BVbiHOHE1wAiglPt9P21SZoNPXGHJNL85pA/edit?usp=sharing
+RedirectMatch 302 ^/lovsterraw/?$ https://www.readawrite.com/a/aca30166b840f1726c680c3311e51511
+RedirectMatch 302 ^/untiltheendoftimedoc/?$ https://docs.google.com/document/d/1Nci7q3WjK8u9vR9445Y9RwabIo3bZ20MPHTCH_Q2Kes/edit?usp=sharing
+RedirectMatch 302 ^/untiltheendoftimeraw/?$ https://www.readawrite.com/a/c0253a5b10ec99ee2847db20821d1a21
 
-Redirect /checker https://script.google.com/macros/s/AKfycbzySE16f8Z_ixAxwzwbpap_wU5UbBXizqgqubyJzjlf3S_ydKRFC5zl-Gxtj_UCVgmtAA/exec
+RedirectMatch 302 ^/checker/?$ https://script.google.com/macros/s/AKfycbzySE16f8Z_ixAxwzwbpap_wU5UbBXizqgqubyJzjlf3S_ydKRFC5zl-Gxtj_UCVgmtAA/exec
 
-Redirect /hbd https://youtu.be/FXgBBsbKwMI?si=-2itD4hHLv8gpZyO&t=45
-RewriteRule ^valentine/?$ /pages/valentine.html
-RewriteRule ^election/?$ /webapp/thai-election-sim.html
-RewriteRule ^parliament/?$ /webapp/parliament/index.html
-RewriteRule ^transit/?$ /webapp/transit/index.html
-RewriteRule ^mccurve/?$ /webapp/mc-curve/index.html
-RewriteRule ^review/?$ /webapp/review/index.html
+RedirectMatch 302 ^/hbd/?$ https://youtu.be/FXgBBsbKwMI?si=-2itD4hHLv8gpZyO&t=45
+RewriteRule ^valentine/?$ /pages/valentine.html [L]
+RewriteRule ^election/?$ /webapp/thai-election-sim.html [L]
+RewriteRule ^parliament/?$ /webapp/parliament/index.html [L]
+RewriteRule ^transit/?$ /webapp/transit/index.html [L]
+RewriteRule ^mccurve/?$ /webapp/mc-curve/index.html [L]
+RewriteRule ^review/?$ /webapp/review/index.html [L]
 
 # Short links made on /link (see api/go.php). Anything else that is not a real file or folder
 # is looked up there, and shows the 404 page when nothing matches.
